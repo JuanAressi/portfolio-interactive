@@ -7,7 +7,7 @@ import sharp from 'sharp';
 const [dirA, dirB] = process.argv.slice(2);
 
 async function meanLuma(path) {
-    const { data, info } = await sharp(path).removeAlpha().greyscale().raw().toBuffer({ resolveWithObject: true });
+    const { data } = await sharp(path).removeAlpha().greyscale().raw().toBuffer({ resolveWithObject: true });
     let sum = 0;
     for (let i = 0; i < data.length; i++) sum += data[i];
     return sum / data.length;

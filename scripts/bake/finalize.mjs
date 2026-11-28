@@ -4,7 +4,7 @@
 //                                                 scales in the scene's extras
 //   src/assets/lightmaps/room-<map>-<size>.webp   8-bit sRGB irradiance, 2048 and 1024 (desktop and mobile)
 // Usage: node scripts/bake/finalize.mjs [--in .bake/out] [--size 2048]
-import { mkdir, readFile, stat, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, stat } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
