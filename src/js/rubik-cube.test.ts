@@ -56,6 +56,20 @@ describe('rubik cube', () => {
         }
     });
 
+    it('has its grooves in a dark grey, not black', () => {
+        const colors = body.geometry.getAttribute('color');
+        const normals = body.geometry.getAttribute('normal');
+        // Chamfers point between two faces: their normal has two components.
+        let checked = 0;
+        for (let i = 0; i < colors.count; i++) {
+            const nonZero = [normals.getX(i), normals.getY(i), normals.getZ(i)].filter(v => Math.abs(v) > 0.01);
+            if (nonZero.length < 2) continue;
+            checked++;
+            expect(colors.getX(i)).toBeCloseTo(new THREE.Color(0x3a3a3a).r, 5);
+        }
+        expect(checked).toBeGreaterThan(0);
+    });
+
     it('shows the logo\'s three greys around that corner', () => {
         const colors = body.geometry.getAttribute('color');
         const normals = body.geometry.getAttribute('normal');
@@ -67,7 +81,7 @@ describe('rubik cube', () => {
             seen.set(sign + axis, `#${new THREE.Color().setRGB(colors.getX(i), colors.getY(i), colors.getZ(i)).getHexString()}`);
         }
 
-        expect(seen.get('+y')).toBe('#a6a6a6');
+        expect(seen.get('+y')).toBe('#d8d8d8');
         expect(seen.get('+z')).toBe('#c9c9c9');
         expect(seen.get('+x')).toBe('#6b6b6b');
     });

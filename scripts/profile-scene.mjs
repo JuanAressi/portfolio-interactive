@@ -15,8 +15,11 @@ import { SECTIONS, renderComparison, renderMarkdown, summarize } from './profile
 
 const MODES = {
     'gl-egl': ['--use-angle=gl-egl', '--ignore-gpu-blocklist'],
+    d3d11: ['--use-angle=d3d11', '--ignore-gpu-blocklist'],
     swiftshader: ['--use-angle=swiftshader'],
 };
+// The real GPU's backend: D3D11 on Windows, GL/EGL elsewhere. The other one is not a real GPU here.
+const GPU_MODE = process.platform === 'win32' ? 'd3d11' : 'gl-egl';
 const VIEWPORTS = [
     { name: 'desktop', viewport: { width: 1440, height: 900 }, cpuThrottle: 1 },
     { name: 'mobile', viewport: { width: 390, height: 844 }, cpuThrottle: 4, isMobile: true },
@@ -34,7 +37,7 @@ function option(name, fallback) {
 }
 
 const inventoryOnly = process.argv.includes('--inventory-only');
-const modes = inventoryOnly ? ['gl-egl'] : option('modes', 'gl-egl,swiftshader').split(',');
+const modes = inventoryOnly ? [GPU_MODE] : option('modes', `${GPU_MODE},swiftshader`).split(',');
 const outBase = fileURLToPath(new URL(`../${option('out', 'docs/perf/baseline')}`, import.meta.url));
 
 for (const mode of modes) {
@@ -167,6 +170,12 @@ try {
                 const info = gl.getExtension('WEBGL_debug_renderer_info');
                 return gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER);
             });
+            // A real-GPU number measured on a software renderer would be a lie: refuse it.
+            if (mode !== 'swiftshader' && /swiftshader/i.test(environment.renderers[mode])) {
+                throw new Error(
+                    `Mode "${mode}" fell back to SwiftShader ("${environment.renderers[mode]}"): no real GPU here.`
+                );
+            }
 
             // The camera path and the geometry don't depend on the GPU: once is enough.
             if (!inventory && name === 'desktop') {

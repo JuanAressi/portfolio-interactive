@@ -47,7 +47,9 @@ await mkdir(outDir, { recursive: true });
 
 const server = await serve(distDir);
 const baseUrl = `http://127.0.0.1:${server.address().port}`;
-const browser = await chromium.launch({ args: ['--use-angle=gl-egl', '--ignore-gpu-blocklist'] });
+// The real GPU's backend: D3D11 on Windows, GL/EGL elsewhere (as `profile-scene.mjs`).
+const angle = process.platform === 'win32' ? 'd3d11' : 'gl-egl';
+const browser = await chromium.launch({ args: [`--use-angle=${angle}`, '--ignore-gpu-blocklist'] });
 
 try {
     for (const { name, viewport, isMobile } of VIEWPORTS) {
