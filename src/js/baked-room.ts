@@ -49,13 +49,21 @@ uniform sampler2D monitorMap;
 uniform float uBaseScale;
 uniform float uMonitorScale;
 uniform vec3 uMonitorColor;
-uniform float uMonitorIntensity;`
+uniform float uMonitorIntensity;
+uniform float uExposure;`
         )
         .replace(
             line,
-            `reflectedLight.indirectDiffuse += lightMapTexel.rgb * uBaseScale
-    + texture2D( monitorMap, vLightMapUv ).rgb * uMonitorScale * uMonitorColor * uMonitorIntensity;`
+            `reflectedLight.indirectDiffuse += (lightMapTexel.rgb * uBaseScale
+    + texture2D( monitorMap, vLightMapUv ).rgb * uMonitorScale * uMonitorColor * uMonitorIntensity) * uExposure;`
         );
+}
+
+/** Shared by every baked material: the tier sets it (scene-tier.ts). */
+const roomExposure = { value: 1 };
+
+export function setRoomExposure(value: number): void {
+    roomExposure.value = value;
 }
 
 export function createBakedMaterial(
@@ -73,6 +81,7 @@ export function createBakedMaterial(
         shader.uniforms.uMonitorScale = { value: scales.monitor };
         shader.uniforms.uMonitorColor = monitorLightUniforms.uMonitorColor;
         shader.uniforms.uMonitorIntensity = monitorLightUniforms.uMonitorIntensity;
+        shader.uniforms.uExposure = roomExposure;
         patchLightmapShader(shader);
     };
     return material;

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { getSceneTier } from './scene-tier.ts';
+import { getSceneTier, PHONE_EXPOSURE } from './scene-tier.ts';
 
 function setViewport(innerWidth: number, innerHeight: number, devicePixelRatio = 1): void {
     vi.stubGlobal('innerWidth', innerWidth);
@@ -18,7 +18,12 @@ describe('getSceneTier', () => {
     ])('uses the light scene on a %s viewport', (_name, width, height) => {
         setViewport(width, height, 3);
 
-        expect(getSceneTier()).toEqual({ pixelRatio: 1, chair: false, lightmapSize: 1024 });
+        expect(getSceneTier()).toEqual({
+            pixelRatio: 1,
+            chair: true,
+            lightmapSize: 1024,
+            exposure: PHONE_EXPOSURE,
+        });
     });
 
     it.each([
@@ -27,6 +32,6 @@ describe('getSceneTier', () => {
     ])('uses the full scene at %i×%i', (width, height, devicePixelRatio, pixelRatio) => {
         setViewport(width, height, devicePixelRatio);
 
-        expect(getSceneTier()).toEqual({ pixelRatio, chair: true, lightmapSize: 2048 });
+        expect(getSceneTier()).toEqual({ pixelRatio, chair: true, lightmapSize: 2048, exposure: 1 });
     });
 });

@@ -5,6 +5,7 @@ import { setupBlueTint, createHemisphereLight, createSpotLights, createWindowLig
 import { createMonitor } from './monitor.js';
 import { cameraPoseAt } from './camera-movement.js';
 import { getSceneTier } from './scene-tier.ts';
+import { setRoomExposure } from './baked-room.ts';
 import {
     MONITOR_GLOW_INTENSITY,
     MONITOR_WHITE,
@@ -195,6 +196,7 @@ export function startScene(scroll) {
             staticSource = buildStaticSource({ scene, onChange: requestRender });
         });
     } else {
+        setRoomExposure(tier.exposure);
         loadBakedRoom(tier.lightmapSize)
             .then(room => {
                 scene.add(room.group);
@@ -209,6 +211,7 @@ export function startScene(scroll) {
     function updateTier() {
         tier = getSceneTier();
         renderer.setPixelRatio(tier.pixelRatio);
+        setRoomExposure(tier.exposure);
         syncChair();
     }
 

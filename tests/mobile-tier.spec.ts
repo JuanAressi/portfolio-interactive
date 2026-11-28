@@ -139,7 +139,7 @@ test.describe('scene tier', () => {
         expect((await readStats(page)).shadowDraws).toBe(0);
     });
 
-    test('crossing the breakpoint switches the pixel ratio and the chair without reloading', async ({
+    test('crossing the breakpoint switches the pixel ratio without reloading', async ({
         page,
     }) => {
         await openScene(page, LIGHT);
@@ -150,8 +150,8 @@ test.describe('scene tier', () => {
         await page.setViewportSize(FULL);
         await expect.poll(() => canvasPixelRatio(page)).toBe(1.5);
         const fullDraws = await drawsAtTheBottom(page);
-        // The chair is the one piece the light tier leaves out of the room.
-        expect(fullDraws).toBe(lightDraws + 1);
+        // The chair is drawn on both tiers: its shadow is in the lightmaps, so the draws match.
+        expect(fullDraws).toBe(lightDraws);
 
         await page.setViewportSize(LIGHT);
         await expect.poll(() => canvasPixelRatio(page)).toBe(1);
