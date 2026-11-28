@@ -17,10 +17,12 @@ function readStats(page: Page): Promise<SceneStats> {
     }));
 }
 
-// SwiftShader, the software GPU of this suite, is a low-tier renderer by design (quality.ts). The
-// desktop tests name a real GPU, so they test the desktop tier.
+// SwiftShader, the software GPU of this suite, is a low-tier renderer by design (quality.ts), and so
+// is a machine with 4 cores or fewer (the CI runners have 4). The desktop tests name a real GPU and
+// a desktop's cores, so they test the desktop tier.
 async function namesRealGpu(page: Page): Promise<void> {
     await page.addInitScript(() => {
+        Object.defineProperty(navigator, 'hardwareConcurrency', { value: 12, configurable: true });
         const UNMASKED_RENDERER_WEBGL = 0x9246;
         const { getParameter } = WebGL2RenderingContext.prototype;
         WebGL2RenderingContext.prototype.getParameter = function (pname) {
