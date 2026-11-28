@@ -1,0 +1,849 @@
+{
+  "generatedAt": "2026-11-28T21:31:36.915Z",
+  "environment": {
+    "renderers": {
+      "gl-egl": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "swiftshader": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+    },
+    "chromium": "Chromium 149.0.7827.55",
+    "node": "v26.13.0",
+    "commit": "54f53f3"
+  },
+  "config": {
+    "modes": [
+      "gl-egl",
+      "swiftshader"
+    ],
+    "scrollMs": 5000,
+    "mobileCpuThrottle": 4
+  },
+  "results": [
+    {
+      "mode": "gl-egl",
+      "viewport": "desktop",
+      "section": "home",
+      "calls": 4,
+      "triangles": 22463,
+      "peak": {
+        "calls": 5,
+        "triangles": 22479
+      },
+      "main": {
+        "calls": 4,
+        "triangles": 22463
+      },
+      "shadow": {
+        "calls": 0,
+        "triangles": 0
+      },
+      "textures": 2,
+      "geometries": 5,
+      "programs": 3,
+      "renders": 74,
+      "frameMs": {
+        "n": 74,
+        "p50": 66.69999999999891,
+        "p95": 89.17499999999954,
+        "max": 100.10000000000218
+      },
+      "renderMs": {
+        "n": 74,
+        "p50": 0.5,
+        "p95": 0.7350000157952303,
+        "max": 0.9000000059604645
+      },
+      "heapMB": 3.5892066955566406
+    },
+    {
+      "mode": "gl-egl",
+      "viewport": "desktop",
+      "section": "work",
+      "calls": 5,
+      "triangles": 22479,
+      "peak": {
+        "calls": 7,
+        "triangles": 28993
+      },
+      "main": {
+        "calls": 5,
+        "triangles": 22479
+      },
+      "shadow": {
+        "calls": 0,
+        "triangles": 0
+      },
+      "textures": 2,
+      "geometries": 7,
+      "programs": 3,
+      "renders": 54,
+      "frameMs": {
+        "n": 53,
+        "p50": 100,
+        "p95": 116.69999999999709,
+        "max": 133.29999999999927
+      },
+      "renderMs": {
+        "n": 54,
+        "p50": 0.5,
+        "p95": 0.8350000098347659,
+        "max": 1
+      },
+      "heapMB": 3.7038307189941406
+    },
+    {
+      "mode": "gl-egl",
+      "viewport": "desktop",
+      "section": "about",
+      "calls": 7,
+      "triangles": 28993,
+      "peak": {
+        "calls": 7,
+        "triangles": 28993
+      },
+      "main": {
+        "calls": 7,
+        "triangles": 28993
+      },
+      "shadow": {
+        "calls": 0,
+        "triangles": 0
+      },
+      "textures": 2,
+      "geometries": 7,
+      "programs": 3,
+      "renders": 50,
+      "frameMs": {
+        "n": 49,
+        "p50": 100,
+        "p95": 116.70000000000073,
+        "max": 116.79999999999927
+      },
+      "renderMs": {
+        "n": 50,
+        "p50": 0.5,
+        "p95": 0.699999988079071,
+        "max": 0.800000011920929
+      },
+      "heapMB": 3.726116180419922
+    },
+    {
+      "mode": "gl-egl",
+      "viewport": "desktop",
+      "section": "contact",
+      "calls": 7,
+      "triangles": 28993,
+      "peak": {
+        "calls": 7,
+        "triangles": 28993
+      },
+      "main": {
+        "calls": 7,
+        "triangles": 28993
+      },
+      "shadow": {
+        "calls": 0,
+        "triangles": 0
+      },
+      "textures": 2,
+      "geometries": 7,
+      "programs": 3,
+      "renders": 49,
+      "frameMs": {
+        "n": 48,
+        "p50": 100.09999999999854,
+        "p95": 116.70000000000437,
+        "max": 116.79999999999563
+      },
+      "renderMs": {
+        "n": 49,
+        "p50": 0.5,
+        "p95": 0.699999988079071,
+        "max": 0.8999999761581421
+      },
+      "heapMB": 3.7367820739746094
+    },
+    {
+      "mode": "gl-egl",
+      "viewport": "mobile",
+      "section": "home",
+      "calls": 4,
+      "triangles": 22463,
+      "peak": {
+        "calls": 5,
+        "triangles": 22479
+      },
+      "main": {
+        "calls": 4,
+        "triangles": 22463
+      },
+      "shadow": {
+        "calls": 0,
+        "triangles": 0
+      },
+      "textures": 2,
+      "geometries": 5,
+      "programs": 3,
+      "renders": 176,
+      "frameMs": {
+        "n": 176,
+        "p50": 33.29999999999927,
+        "p95": 33.400000000000546,
+        "max": 50
+      },
+      "renderMs": {
+        "n": 176,
+        "p50": 1.5999999940395355,
+        "p95": 2.800000011920929,
+        "max": 4.299999982118607
+      },
+      "heapMB": 3.5518417358398438
+    },
+    {
+      "mode": "gl-egl",
+      "viewport": "mobile",
+      "section": "work",
+      "calls": 5,
+      "triangles": 22479,
+      "peak": {
+        "calls": 6,
+        "triangles": 28991
+      },
+      "main": {
+        "calls": 5,
+        "triangles": 22479
+      },
+      "shadow": {
+        "calls": 0,
+        "triangles": 0
+      },
+      "textures": 2,
+      "geometries": 6,
+      "programs": 3,
+      "renders": 138,
+      "frameMs": {
+        "n": 138,
+        "p50": 33.399999999999636,
+        "p95": 50,
+        "max": 50.10000000000218
+      },
+      "renderMs": {
+        "n": 138,
+        "p50": 1.2999999821186066,
+        "p95": 1.9000000059604645,
+        "max": 2.699999988079071
+      },
+      "heapMB": 3.558185577392578
+    },
+    {
+      "mode": "gl-egl",
+      "viewport": "mobile",
+      "section": "about",
+      "calls": 6,
+      "triangles": 28991,
+      "peak": {
+        "calls": 6,
+        "triangles": 28991
+      },
+      "main": {
+        "calls": 6,
+        "triangles": 28991
+      },
+      "shadow": {
+        "calls": 0,
+        "triangles": 0
+      },
+      "textures": 2,
+      "geometries": 6,
+      "programs": 3,
+      "renders": 133,
+      "frameMs": {
+        "n": 132,
+        "p50": 33.39999999999782,
+        "p95": 50.04499999999934,
+        "max": 50.10000000000218
+      },
+      "renderMs": {
+        "n": 133,
+        "p50": 1.2000000178813934,
+        "p95": 1.9400000035762779,
+        "max": 3.600000023841858
+      },
+      "heapMB": 3.6730422973632812
+    },
+    {
+      "mode": "gl-egl",
+      "viewport": "mobile",
+      "section": "contact",
+      "calls": 6,
+      "triangles": 28991,
+      "peak": {
+        "calls": 6,
+        "triangles": 28991
+      },
+      "main": {
+        "calls": 6,
+        "triangles": 28991
+      },
+      "shadow": {
+        "calls": 0,
+        "triangles": 0
+      },
+      "textures": 2,
+      "geometries": 6,
+      "programs": 3,
+      "renders": 134,
+      "frameMs": {
+        "n": 133,
+        "p50": 33.39999999999782,
+        "p95": 50,
+        "max": 50.10000000000218
+      },
+      "renderMs": {
+        "n": 134,
+        "p50": 1.0999999940395355,
+        "p95": 1.635000011324882,
+        "max": 1.9000000059604645
+      },
+      "heapMB": 3.6809654235839844
+    },
+    {
+      "mode": "swiftshader",
+      "viewport": "desktop",
+      "section": "home",
+      "calls": 4,
+      "triangles": 22463,
+      "peak": {
+        "calls": 5,
+        "triangles": 22479
+      },
+      "main": {
+        "calls": 4,
+        "triangles": 22463
+      },
+      "shadow": {
+        "calls": 0,
+        "triangles": 0
+      },
+      "textures": 2,
+      "geometries": 5,
+      "programs": 3,
+      "renders": 85,
+      "frameMs": {
+        "n": 85,
+        "p50": 66.60000000000036,
+        "p95": 133.37999999999994,
+        "max": 183.3000000000011
+      },
+      "renderMs": {
+        "n": 85,
+        "p50": 0.5999999940395355,
+        "p95": 2.3800000011920925,
+        "max": 3.899999976158142
+      },
+      "heapMB": 3.381725311279297
+    },
+    {
+      "mode": "swiftshader",
+      "viewport": "desktop",
+      "section": "work",
+      "calls": 5,
+      "triangles": 22479,
+      "peak": {
+        "calls": 7,
+        "triangles": 28993
+      },
+      "main": {
+        "calls": 5,
+        "triangles": 22479
+      },
+      "shadow": {
+        "calls": 0,
+        "triangles": 0
+      },
+      "textures": 2,
+      "geometries": 7,
+      "programs": 3,
+      "renders": 44,
+      "frameMs": {
+        "n": 43,
+        "p50": 116.69999999999891,
+        "p95": 199.99000000000015,
+        "max": 233.40000000000146
+      },
+      "renderMs": {
+        "n": 44,
+        "p50": 0.5,
+        "p95": 0.9849999964237215,
+        "max": 45.599999994039536
+      },
+      "heapMB": 3.4655990600585938
+    },
+    {
+      "mode": "swiftshader",
+      "viewport": "desktop",
+      "section": "about",
+      "calls": 7,
+      "triangles": 28993,
+      "peak": {
+        "calls": 7,
+        "triangles": 28993
+      },
+      "main": {
+        "calls": 7,
+        "triangles": 28993
+      },
+      "shadow": {
+        "calls": 0,
+        "triangles": 0
+      },
+      "textures": 2,
+      "geometries": 7,
+      "programs": 3,
+      "renders": 41,
+      "frameMs": {
+        "n": 40,
+        "p50": 133.29999999999927,
+        "p95": 250,
+        "max": 266.59999999999854
+      },
+      "renderMs": {
+        "n": 41,
+        "p50": 0.4000000059604645,
+        "p95": 2.199999988079071,
+        "max": 3.7999999821186066
+      },
+      "heapMB": 3.5011138916015625
+    },
+    {
+      "mode": "swiftshader",
+      "viewport": "desktop",
+      "section": "contact",
+      "calls": 7,
+      "triangles": 28993,
+      "peak": {
+        "calls": 7,
+        "triangles": 28993
+      },
+      "main": {
+        "calls": 7,
+        "triangles": 28993
+      },
+      "shadow": {
+        "calls": 0,
+        "triangles": 0
+      },
+      "textures": 2,
+      "geometries": 7,
+      "programs": 3,
+      "renders": 46,
+      "frameMs": {
+        "n": 45,
+        "p50": 116.59999999999854,
+        "p95": 199.9599999999989,
+        "max": 216.70000000000073
+      },
+      "renderMs": {
+        "n": 46,
+        "p50": 0.4000000059604645,
+        "p95": 2.025000013411045,
+        "max": 3.9000000059604645
+      },
+      "heapMB": 3.526935577392578
+    },
+    {
+      "mode": "swiftshader",
+      "viewport": "mobile",
+      "section": "home",
+      "calls": 4,
+      "triangles": 22463,
+      "peak": {
+        "calls": 5,
+        "triangles": 22479
+      },
+      "main": {
+        "calls": 4,
+        "triangles": 22463
+      },
+      "shadow": {
+        "calls": 0,
+        "triangles": 0
+      },
+      "textures": 2,
+      "geometries": 5,
+      "programs": 3,
+      "renders": 207,
+      "frameMs": {
+        "n": 208,
+        "p50": 16.699999999999818,
+        "p95": 49.900000000001135,
+        "max": 66.60000000000036
+      },
+      "renderMs": {
+        "n": 207,
+        "p50": 0.699999988079071,
+        "p95": 6.199999988079071,
+        "max": 30.200000017881393
+      },
+      "heapMB": 3.5964012145996094
+    },
+    {
+      "mode": "swiftshader",
+      "viewport": "mobile",
+      "section": "work",
+      "calls": 5,
+      "triangles": 22479,
+      "peak": {
+        "calls": 6,
+        "triangles": 28991
+      },
+      "main": {
+        "calls": 5,
+        "triangles": 22479
+      },
+      "shadow": {
+        "calls": 0,
+        "triangles": 0
+      },
+      "textures": 2,
+      "geometries": 6,
+      "programs": 3,
+      "renders": 152,
+      "frameMs": {
+        "n": 153,
+        "p50": 33.29999999999927,
+        "p95": 66.70000000000073,
+        "max": 83.30000000000109
+      },
+      "renderMs": {
+        "n": 152,
+        "p50": 0.5,
+        "p95": 2.58999999463558,
+        "max": 26.80000001192093
+      },
+      "heapMB": 3.573040008544922
+    },
+    {
+      "mode": "swiftshader",
+      "viewport": "mobile",
+      "section": "about",
+      "calls": 6,
+      "triangles": 28991,
+      "peak": {
+        "calls": 6,
+        "triangles": 28991
+      },
+      "main": {
+        "calls": 6,
+        "triangles": 28991
+      },
+      "shadow": {
+        "calls": 0,
+        "triangles": 0
+      },
+      "textures": 2,
+      "geometries": 6,
+      "programs": 3,
+      "renders": 129,
+      "frameMs": {
+        "n": 128,
+        "p50": 33.39999999999782,
+        "p95": 66.70000000000073,
+        "max": 100
+      },
+      "renderMs": {
+        "n": 129,
+        "p50": 0.5999999940395355,
+        "p95": 4.1599999785423245,
+        "max": 19
+      },
+      "heapMB": 3.6874465942382812
+    },
+    {
+      "mode": "swiftshader",
+      "viewport": "mobile",
+      "section": "contact",
+      "calls": 6,
+      "triangles": 28991,
+      "peak": {
+        "calls": 6,
+        "triangles": 28991
+      },
+      "main": {
+        "calls": 6,
+        "triangles": 28991
+      },
+      "shadow": {
+        "calls": 0,
+        "triangles": 0
+      },
+      "textures": 2,
+      "geometries": 6,
+      "programs": 3,
+      "renders": 133,
+      "frameMs": {
+        "n": 132,
+        "p50": 33.30000000000291,
+        "p95": 66.70000000000073,
+        "max": 100
+      },
+      "renderMs": {
+        "n": 133,
+        "p50": 0.4000000059604645,
+        "p95": 3.7800000011920742,
+        "max": 17.5
+      },
+      "heapMB": 3.695240020751953
+    }
+  ],
+  "inventory": {
+    "meshes": [
+      {
+        "path": "Group[0]/Group[0]/monitor-bezel",
+        "origin": "monitor.js",
+        "geometry": "BufferGeometry",
+        "vertices": 60,
+        "triangles": 30,
+        "material": {
+          "id": "m1",
+          "type": "MeshStandardMaterial",
+          "color": "#acbac1",
+          "side": "front",
+          "metalness": 0.1,
+          "roughness": 0.8
+        },
+        "castShadow": false,
+        "receiveShadow": false,
+        "visible": true,
+        "seenFrom": {
+          "desktop": true,
+          "ultrawide": true,
+          "mobile": true
+        },
+        "faces": {
+          "hiddenTriangles": 0,
+          "hiddenFaces": []
+        }
+      },
+      {
+        "path": "Group[0]/Group[0]/monitor-screen",
+        "origin": "monitor.js",
+        "geometry": "PlaneGeometry",
+        "vertices": 4,
+        "triangles": 2,
+        "material": {
+          "id": "m2",
+          "type": "MeshBasicMaterial",
+          "color": "#141414",
+          "side": "front",
+          "metalness": null,
+          "roughness": null
+        },
+        "castShadow": false,
+        "receiveShadow": false,
+        "visible": true,
+        "seenFrom": {
+          "desktop": true,
+          "ultrawide": true,
+          "mobile": true
+        },
+        "faces": {
+          "hiddenTriangles": 0,
+          "hiddenFaces": []
+        }
+      },
+      {
+        "path": "Group[0]/Group[1]/monitor-stand",
+        "origin": "monitor.js",
+        "geometry": "BufferGeometry",
+        "vertices": 12,
+        "triangles": 6,
+        "material": {
+          "id": "m3",
+          "type": "MeshStandardMaterial",
+          "color": "#acbac1",
+          "side": "front",
+          "metalness": 0.3,
+          "roughness": 0.6
+        },
+        "castShadow": false,
+        "receiveShadow": false,
+        "visible": true,
+        "seenFrom": {
+          "desktop": true,
+          "ultrawide": true,
+          "mobile": true
+        },
+        "faces": {
+          "hiddenTriangles": 0,
+          "hiddenFaces": []
+        }
+      },
+      {
+        "path": "Group[0]/Group[1]/monitor-base",
+        "origin": "monitor.js",
+        "geometry": "BufferGeometry",
+        "vertices": 32,
+        "triangles": 16,
+        "material": {
+          "id": "m4",
+          "type": "MeshStandardMaterial",
+          "color": "#acbac1",
+          "side": "front",
+          "metalness": 0.1,
+          "roughness": 0.9
+        },
+        "castShadow": false,
+        "receiveShadow": false,
+        "visible": true,
+        "seenFrom": {
+          "desktop": true,
+          "ultrawide": true,
+          "mobile": true
+        },
+        "faces": {
+          "hiddenTriangles": 0,
+          "hiddenFaces": []
+        }
+      },
+      {
+        "path": "room/static",
+        "origin": "room.glb",
+        "geometry": "BufferGeometry",
+        "vertices": 38887,
+        "triangles": 22425,
+        "material": {
+          "id": "m5",
+          "type": "MeshBasicMaterial",
+          "color": "#ffffff",
+          "side": "double",
+          "metalness": null,
+          "roughness": null
+        },
+        "castShadow": false,
+        "receiveShadow": false,
+        "visible": true,
+        "seenFrom": {
+          "desktop": true,
+          "ultrawide": true,
+          "mobile": true
+        }
+      },
+      {
+        "path": "room/chair",
+        "origin": "room.glb",
+        "geometry": "BufferGeometry",
+        "vertices": 4581,
+        "triangles": 6512,
+        "material": {
+          "id": "m5",
+          "type": "MeshBasicMaterial",
+          "color": "#ffffff",
+          "side": "double",
+          "metalness": null,
+          "roughness": null
+        },
+        "castShadow": false,
+        "receiveShadow": false,
+        "visible": true,
+        "seenFrom": {
+          "desktop": true,
+          "ultrawide": true,
+          "mobile": true
+        }
+      },
+      {
+        "path": "room/cube-glow",
+        "origin": "room.glb",
+        "geometry": "BufferGeometry",
+        "vertices": 6,
+        "triangles": 2,
+        "material": {
+          "id": "m6",
+          "type": "MeshBasicMaterial",
+          "color": "#ff5a1f",
+          "side": "front",
+          "metalness": null,
+          "roughness": null
+        },
+        "castShadow": false,
+        "receiveShadow": false,
+        "visible": true,
+        "seenFrom": {
+          "desktop": true,
+          "ultrawide": true,
+          "mobile": false
+        },
+        "faces": {
+          "hiddenTriangles": 0,
+          "hiddenFaces": []
+        }
+      }
+    ],
+    "lights": [
+      {
+        "path": "Group[0]/Group[0]/monitor-line-light-top",
+        "type": "RectAreaLight",
+        "color": "#acbac1",
+        "intensity": 1,
+        "castShadow": false,
+        "shadowMapSize": null
+      },
+      {
+        "path": "Group[0]/Group[0]/monitor-line-light-bottom",
+        "type": "RectAreaLight",
+        "color": "#acbac1",
+        "intensity": 1,
+        "castShadow": false,
+        "shadowMapSize": null
+      },
+      {
+        "path": "Group[0]/Group[0]/monitor-line-light-left",
+        "type": "RectAreaLight",
+        "color": "#acbac1",
+        "intensity": 1,
+        "castShadow": false,
+        "shadowMapSize": null
+      },
+      {
+        "path": "Group[0]/Group[0]/monitor-line-light-right",
+        "type": "RectAreaLight",
+        "color": "#acbac1",
+        "intensity": 1,
+        "castShadow": false,
+        "shadowMapSize": null
+      },
+      {
+        "path": "room-hemisphere-light",
+        "type": "HemisphereLight",
+        "color": "#ffffff",
+        "intensity": 0.2,
+        "castShadow": false,
+        "shadowMapSize": null
+      },
+      {
+        "path": "room-spot-key",
+        "type": "SpotLight",
+        "color": "#ffffff",
+        "intensity": 1,
+        "castShadow": false,
+        "shadowMapSize": 512
+      },
+      {
+        "path": "room-spot-warm",
+        "type": "SpotLight",
+        "color": "#a5804a",
+        "intensity": 2,
+        "castShadow": false,
+        "shadowMapSize": 512
+      },
+      {
+        "path": "room-window-light",
+        "type": "DirectionalLight",
+        "color": "#ffffff",
+        "intensity": 0.33,
+        "castShadow": false,
+        "shadowMapSize": 512
+      }
+    ]
+  }
+}
