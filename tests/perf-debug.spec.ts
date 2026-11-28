@@ -38,5 +38,5 @@ test('?debug=perf exposes what the renderer drew and the scene inventory', async
     );
     const origins = new Set(inventory.meshes.map(mesh => mesh.origin));
 
-    expect([...origins]).toEqual(expect.arrayContaining(['room.ts', 'desk.js', 'monitor.js']));
+    expect([...origins]).toEqual(expect.arrayContaining(['room.glb', 'monitor.js']));
 });

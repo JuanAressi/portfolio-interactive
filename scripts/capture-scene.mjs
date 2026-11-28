@@ -3,11 +3,11 @@
 // Usage: npm run scene:capture -- --out <dir> [--dist dist] [--viewport desktop|mobile] [--points 6,7]
 //        npm run scene:diff -- <dirA> <dirB> [--out <dir>]   (compares two captures)
 // A page of another commit is built with `SITE=… npm run build` in a worktree and passed as --dist.
-import { createReadStream, existsSync, statSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import { mkdir } from 'node:fs/promises';
-import { createServer } from 'node:http';
-import { extname, join, normalize, resolve } from 'node:path';
+import { join, resolve } from 'node:path';
 import { chromium } from '@playwright/test';
+import { serve } from './static-server.mjs';
 
 const VIEWPORTS = [
     { name: 'desktop', viewport: { width: 1440, height: 900 } },
@@ -19,37 +19,9 @@ const SETTLE_MS = 2500;
 const READY_TIMEOUT_MS = 180_000;
 const STABLE_POLLS = 3;
 
-const TYPES = {
-    '.html': 'text/html; charset=utf-8',
-    '.js': 'text/javascript',
-    '.css': 'text/css',
-    '.json': 'application/json',
-    '.glb': 'model/gltf-binary',
-    '.png': 'image/png',
-    '.webp': 'image/webp',
-    '.svg': 'image/svg+xml',
-    '.ico': 'image/x-icon',
-    '.woff2': 'font/woff2',
-    '.xml': 'application/xml',
-    '.txt': 'text/plain',
-};
-
 function option(name, fallback) {
     const index = process.argv.indexOf(`--${name}`);
     return index === -1 ? fallback : process.argv[index + 1];
-}
-
-function serve(root) {
-    const server = createServer((request, response) => {
-        const pathname = decodeURIComponent(new URL(request.url, 'http://x').pathname);
-        let file = join(root, normalize(pathname));
-        if (!file.startsWith(root)) return response.writeHead(403).end();
-        if (existsSync(file) && statSync(file).isDirectory()) file = join(file, 'index.html');
-        if (!existsSync(file)) return response.writeHead(404).end();
-        response.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream' });
-        createReadStream(file).pipe(response);
-    });
-    return new Promise(done => server.listen(0, '127.0.0.1', () => done(server)));
 }
 
 // The scene adds models as they arrive: it is ready when the mesh count stops changing.
@@ -90,7 +62,7 @@ try {
         const problems = [];
         page.on('pageerror', error => problems.push(error.message));
 
-        await page.goto(`${baseUrl}/?debug=perf`);
+        await page.goto(`${baseUrl}/?debug=perf${option('query', '') ? `&${option('query')}` : ''}`);
         await waitForScene(page);
         await page.evaluate(() => document.fonts.ready);
 

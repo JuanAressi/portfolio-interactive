@@ -1,0 +1,23 @@
+{
+    "resolution": 2048,
+    "samples": 96,
+    "bakeMarginPixels": 12,
+    "islandMargin": 0.003,
+    "density": {
+        "room": 1.0,
+        "desk": 1.5,
+        "props": 2.0
+    },
+    "lights": {
+        "spotRadius": 0.06,
+        "monitorRadius": 0.15,
+        "sunAngleDegrees": 3.0,
+        "pointRadius": 0.004
+    },
+    "cubeGlowStrength": 30.0,
+    "monitorBakeBounces": 6,
+    "adaptiveThreshold": 0.02,
+    "minSamples": 16,
+    "smartProjectAngle": 80,
+    "hemisphereGain": 1.35
+}

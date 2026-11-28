@@ -18,7 +18,7 @@ describe('getSceneTier', () => {
     ])('uses the light scene on a %s viewport', (_name, width, height) => {
         setViewport(width, height, 3);
 
-        expect(getSceneTier()).toEqual({ pixelRatio: 1, shadows: false, chair: false });
+        expect(getSceneTier()).toEqual({ pixelRatio: 1, chair: false, lightmapSize: 1024 });
     });
 
     it.each([
@@ -27,6 +27,6 @@ describe('getSceneTier', () => {
     ])('uses the full scene at %i×%i', (width, height, devicePixelRatio, pixelRatio) => {
         setViewport(width, height, devicePixelRatio);
 
-        expect(getSceneTier()).toEqual({ pixelRatio, shadows: true, chair: true });
+        expect(getSceneTier()).toEqual({ pixelRatio, chair: true, lightmapSize: 2048 });
     });
 });

@@ -2,13 +2,15 @@
 // scene.js only when the URL has ?debug=perf, so a normal visit never downloads or runs it.
 import * as THREE from 'three';
 import { cameraPoseAt } from './camera-movement.js';
+import { setMonitorLight } from './monitor-light.ts';
+import { INVENTORY_VIEWPORTS, isFaceLevel } from './inventory-config.ts';
 import { buildInventory, type Inventory } from './scene-inventory.ts';
 
 export interface PerfDebugContext {
     renderer: THREE.WebGLRenderer;
     scene: THREE.Scene;
     camera: THREE.PerspectiveCamera;
-    parts: { room: THREE.Object3D; desk: THREE.Object3D; monitor: THREE.Object3D };
+    parts: { monitor: THREE.Object3D };
 }
 
 export interface DrawStats {
@@ -47,24 +49,10 @@ export interface PerfRecording {
     frames: FrameInfo[];
 }
 
-// Viewports the camera path is checked from. The touch one never sways with the mouse. The
-// ultrawide one has the widest frustum a visitor is likely to have: anything the narrower
-// viewports see is inside it, so it is what makes a face safe to delete.
-// Meshes with fewer indices than this are checked triangle by triangle.
-const FACE_LEVEL_MAX_INDICES = 1500;
-
-const INVENTORY_VIEWPORTS = [
-    { name: 'desktop', aspect: 1440 / 900, mouse: [-1, 0, 1] },
-    { name: 'ultrawide', aspect: 2560 / 1080, mouse: [-1, 0, 1] },
-    { name: 'mobile', aspect: 390 / 844, mouse: [0] },
-];
-
-function originOfMesh(mesh: THREE.Mesh, { room, desk, monitor }: PerfDebugContext['parts']): string {
+// The baked room is one GLB (room.glb); the monitor is made in code.
+function originOfMesh(mesh: THREE.Mesh, { monitor }: PerfDebugContext['parts']): string {
     for (let node: THREE.Object3D | null = mesh; node; node = node.parent) {
-        if (node === room) return 'room.ts';
         if (node === monitor) return 'monitor.js';
-        // The handles on the drawers are the one GLB merged into the desk.
-        if (node === desk) return mesh.name === 'desk-handles' ? 'desk.js (door_handle.glb)' : 'desk.js';
         if (node.parent?.type === 'Scene' && node.name) return `${node.name}.glb`;
     }
     return 'unknown';
@@ -175,15 +163,12 @@ export function installPerfDebug({ renderer, scene, camera, parts }: PerfDebugCo
                 fov: camera.fov,
                 near: camera.near,
                 far: camera.far,
-                // What is built here is a few hundred triangles; the models are checked per mesh.
-                faceLevel: mesh =>
-                    mesh.userData.bakeGroup !== 'props' &&
-                    (mesh.geometry.getIndex()?.count ?? mesh.geometry.getAttribute('position').count) <
-                        FACE_LEVEL_MAX_INDICES,
+                faceLevel: isFaceLevel,
                 originOf: mesh => originOfMesh(mesh, parts),
             });
         },
     };
 
-    Object.assign(window, { __perf: api });
+    // `__scene` is what a page can ask of the scene; the captures use it to light the room.
+    Object.assign(window, { __perf: api, __scene: { setMonitorLight } });
 }

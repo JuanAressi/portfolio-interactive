@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 
 export type ModelMaterial =
@@ -27,6 +28,11 @@ function applyMaterial(mesh: THREE.Mesh, material: ModelMaterial): void {
     } else {
         mesh.material = new THREE.MeshStandardMaterial(material.replace);
     }
+}
+
+/** The loaded file as it is, for the ones that set their own materials up. */
+export function loadGltf(url: string): Promise<GLTF> {
+    return new Promise((resolve, reject) => loader.load(url, resolve, undefined, reject));
 }
 
 export function loadModel(

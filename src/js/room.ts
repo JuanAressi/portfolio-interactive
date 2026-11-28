@@ -2,14 +2,14 @@ import * as THREE from 'three';
 import { boxPart, mergeParts, tagMesh } from './geometry-parts.ts';
 import { getSceneMaterials } from './scene-materials.ts';
 
-const ROOM_WIDTH = 5;
-const ROOM_HEIGHT = 3;
-const ROOM_DEPTH = 5;
+export const ROOM_WIDTH = 5;
+export const ROOM_HEIGHT = 3;
+export const ROOM_DEPTH = 5;
 const WALL_THICKNESS = 0.075;
 
 const WINDOW_WIDTH = 2;
-const WINDOW_HEIGHT = 1.2;
-const WINDOW_Y = 0.85;
+export const WINDOW_HEIGHT = 1.2;
+export const WINDOW_Y = 0.85;
 
 // Every wall keeps all its faces, the ones no camera ever sees included: the walls keep the
 // light of two sources out (the window light and the second spotlight stand outside the room). The
@@ -59,24 +59,14 @@ export function createRoom(x = 0, y = 0, z = 0) {
     walls.receiveShadow = true;
     roomGroup.add(tagMesh(walls, 'room-walls', { bakeGroup: 'room', isStatic: true }));
 
+    // Facing up: the bake lights a face from the side its normal points to.
     const floorGeometry = new THREE.PlaneGeometry(ROOM_WIDTH, ROOM_DEPTH);
-    floorGeometry.rotateX(Math.PI / 2);
+    floorGeometry.rotateX(-Math.PI / 2);
     floorGeometry.deleteAttribute('uv');
     const floorMesh = new THREE.Mesh(floorGeometry, floor);
     floorMesh.castShadow = true;
     floorMesh.receiveShadow = true;
     roomGroup.add(tagMesh(floorMesh, 'room-floor', { bakeGroup: 'room', isStatic: true }));
-
-    const windowLight = new THREE.DirectionalLight(0xffffff, 0.33);
-    windowLight.position.set(
-        ROOM_WIDTH / 2 + 1,
-        WINDOW_Y + WINDOW_HEIGHT / 2,
-        -ROOM_DEPTH / 2 + 0.5
-    );
-    windowLight.castShadow = true;
-    windowLight.lookAt(0, WINDOW_Y + WINDOW_HEIGHT / 2, 0);
-    windowLight.name = 'room-window-light';
-    roomGroup.add(windowLight);
 
     return roomGroup;
 }
