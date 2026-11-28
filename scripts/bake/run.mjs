@@ -9,6 +9,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 function option(name, fallback) {
     const index = process.argv.indexOf(`--${name}`);
@@ -22,7 +23,8 @@ function run(label, command, args) {
 }
 
 function findBlender() {
-    const candidates = [option('blender'), process.env.BLENDER, join(homedir(), '.local/opt/blender/blender')];
+    const exe = process.platform === 'win32' ? 'blender.exe' : 'blender';
+    const candidates = [option('blender'), process.env.BLENDER, join(homedir(), '.local/opt/blender', exe)];
     for (const candidate of candidates) if (candidate && existsSync(candidate)) return candidate;
     const { status } = spawnSync('blender', ['--version'], { stdio: 'ignore' });
     if (status === 0) return 'blender';
@@ -34,8 +36,10 @@ const out = join(work, 'out');
 const extra = ['samples', 'resolution'].flatMap(name => (option(name) ? [`--${name}`, option(name)] : []));
 const blender = findBlender();
 
-if (!process.argv.includes('--skip-build')) run('astro build', 'node_modules/.bin/astro', ['build']);
-run('export the scene', 'node', ['scripts/bake/export-scene.mjs', '--out', work]);
+// Astro is started through node with its bin file: the .bin shims are shell scripts on Windows.
+const astro = fileURLToPath(new URL('../../node_modules/astro/bin/astro.mjs', import.meta.url));
+if (!process.argv.includes('--skip-build')) run('astro build', process.execPath, [astro, 'build']);
+run('export the scene', process.execPath, ['scripts/bake/export-scene.mjs', '--out', work]);
 run('bake in Blender', blender, [
     '-b',
     '--factory-startup',
@@ -50,7 +54,7 @@ run('bake in Blender', blender, [
     out,
     ...extra,
 ]);
-run('write the site assets', 'node', [
+run('write the site assets', process.execPath, [
     'scripts/bake/finalize.mjs',
     '--in',
     out,
