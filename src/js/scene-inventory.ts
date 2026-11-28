@@ -27,6 +27,8 @@ export interface InventoryOptions {
     /** Meshes whose triangles are checked one by one; the rest only get a yes/no. */
     faceLevel: (mesh: THREE.Mesh) => boolean;
     originOf: (mesh: THREE.Mesh) => string;
+    /** Called for every face-level mesh with the indices of the triangles no camera ever sees. */
+    onHiddenTriangles?: (mesh: THREE.Mesh, triangles: number[]) => void;
 }
 
 export interface MaterialRecord {
@@ -353,6 +355,7 @@ export function buildInventory(scene: THREE.Object3D, options: InventoryOptions)
                 const face = faceName(entry.mesh, triangle);
                 hiddenByFace.set(face, (hiddenByFace.get(face) ?? 0) + 1);
             }
+            options.onHiddenTriangles?.(entry.mesh, hiddenEverywhere);
             record.faces = {
                 hiddenTriangles: hiddenEverywhere.length,
                 hiddenFaces: [...hiddenByFace]

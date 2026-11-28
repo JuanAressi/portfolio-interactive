@@ -1,4 +1,4 @@
-import { expect, test, type Page, type Route } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { collectConsoleProblems } from './console-problems.ts';
 import { waitForSceneRendered } from './scene-ready.ts';
 
@@ -7,7 +7,6 @@ import { waitForSceneRendered } from './scene-ready.ts';
 const FULL = { width: 800, height: 800 };
 const LIGHT = { width: 760, height: 800 };
 
-const CHAIR = '**/rounded_chair.*.glb';
 const CANVAS = '#canvas-container canvas';
 
 type SceneStats = { mainFrame: number; lastMainFrame: number; shadowDraws: number };
@@ -77,27 +76,16 @@ async function expectNoShadowPass(page: Page): Promise<void> {
     expect((await readStats(page)).shadowDraws).toBe(before);
 }
 
-async function expectShadowPass(page: Page): Promise<void> {
-    const before = (await readStats(page)).shadowDraws;
-    await expect(async () => {
-        await page.mouse.move(100 + Math.random() * 300, 100);
-        await page.waitForTimeout(100);
-        expect((await readStats(page)).shadowDraws).toBeGreaterThan(before);
-    }).toPass();
-}
-
 test.describe('scene tier', () => {
     test.use({ deviceScaleFactor: 2 });
 
     let problems: string[];
-    let requestedModels: string[];
+    let requests: string[];
 
     test.beforeEach(async ({ page }) => {
         problems = collectConsoleProblems(page);
-        requestedModels = [];
-        page.on('request', request => {
-            if (request.url().endsWith('.glb')) requestedModels.push(request.url());
-        });
+        requests = [];
+        page.on('request', request => requests.push(request.url()));
         await countDraws(page);
     });
 
@@ -105,16 +93,20 @@ test.describe('scene tier', () => {
         expect(problems).toEqual([]);
     });
 
-    const chairRequests = () => requestedModels.filter(url => url.includes('rounded_chair')).length;
+    const requested = (pattern: RegExp) => requests.filter(url => pattern.test(url)).length;
+    const ROOM = /\/room\.[\w-]+\.glb/;
+    const MAPS_1024 = /room-(base|monitor)-1024\.[\w-]+\.webp/;
+    const MAPS_2048 = /room-(base|monitor)-2048\.[\w-]+\.webp/;
 
-    test('a phone gets the light scene: 1x, no shadows, no chair', async ({ page }) => {
+    test('a phone gets the light scene: 1x, lightmaps of 1024, no shadows', async ({ page }) => {
         await page.setViewportSize({ width: 390, height: 844 });
         await page.goto('./');
         await waitForSceneRendered(page);
-        await expect.poll(() => requestedModels.length).toBe(4);
         await page.waitForLoadState('networkidle');
 
-        expect(chairRequests()).toBe(0);
+        expect(requested(ROOM)).toBe(1);
+        expect(requested(MAPS_1024)).toBe(2);
+        expect(requested(MAPS_2048)).toBe(0);
         expect(await canvasPixelRatio(page)).toBe(1);
         expect((await readStats(page)).shadowDraws).toBe(0);
     });
@@ -123,9 +115,10 @@ test.describe('scene tier', () => {
         await page.setViewportSize({ width: 1280, height: 599 });
         await page.goto('./');
         await waitForSceneRendered(page);
-        await expect.poll(() => requestedModels.length).toBe(4);
+        await page.waitForLoadState('networkidle');
 
-        expect(chairRequests()).toBe(0);
+        expect(requested(MAPS_1024)).toBe(2);
+        expect(requested(MAPS_2048)).toBe(0);
     });
 
     async function openScene(page: Page, viewport: { width: number; height: number }) {
@@ -135,76 +128,42 @@ test.describe('scene tier', () => {
         await page.waitForLoadState('networkidle');
     }
 
-    test('crossing the breakpoint switches tier both ways without reloading', async ({ page }) => {
+    test('a desktop gets lightmaps of 2048 and no shadow pass, ever', async ({ page }) => {
+        await openScene(page, FULL);
+
+        expect(requested(MAPS_2048)).toBe(2);
+        expect(requested(MAPS_1024)).toBe(0);
+        expect(await canvasPixelRatio(page)).toBe(1.5);
+        await drawsAtTheBottom(page);
+        await expectNoShadowPass(page);
+        expect((await readStats(page)).shadowDraws).toBe(0);
+    });
+
+    test('crossing the breakpoint switches the pixel ratio and the chair without reloading', async ({
+        page,
+    }) => {
         await openScene(page, LIGHT);
         await page.evaluate(() => Object.assign(window, { sameDocument: true }));
 
         const lightDraws = await drawsAtTheBottom(page);
-        await expectNoShadowPass(page);
 
         await page.setViewportSize(FULL);
-        await expect.poll(() => chairRequests()).toBe(1);
         await expect.poll(() => canvasPixelRatio(page)).toBe(1.5);
-        await page.waitForLoadState('networkidle');
-        await expectShadowPass(page);
         const fullDraws = await drawsAtTheBottom(page);
-        expect(fullDraws).toBeGreaterThan(lightDraws);
+        // The chair is the one piece the light tier leaves out of the room.
+        expect(fullDraws).toBe(lightDraws + 1);
 
         await page.setViewportSize(LIGHT);
         await expect.poll(() => canvasPixelRatio(page)).toBe(1);
         expect(await drawsAtTheBottom(page)).toBe(lightDraws);
-        await expectNoShadowPass(page);
 
         await page.setViewportSize(FULL);
         await expect.poll(() => canvasPixelRatio(page)).toBe(1.5);
         expect(await drawsAtTheBottom(page)).toBe(fullDraws);
-        await expectShadowPass(page);
 
-        expect(chairRequests()).toBe(1);
+        // Nothing was asked for again: the room and its maps were loaded once.
+        expect(requested(ROOM)).toBe(1);
+        expect(requested(/room-.*\.webp/)).toBe(2);
         expect(await page.evaluate(() => 'sameDocument' in window)).toBe(true);
-    });
-
-    test('a chair that arrives after going back to mobile stays hidden', async ({ page }) => {
-        let chair: Route | undefined;
-        await page.route(CHAIR, route => {
-            chair = route;
-        });
-
-        await openScene(page, LIGHT);
-        const lightDraws = await drawsAtTheBottom(page);
-
-        await page.setViewportSize(FULL);
-        await expect.poll(() => chair).toBeDefined();
-        await page.setViewportSize(LIGHT);
-        await expect.poll(() => canvasPixelRatio(page)).toBe(1);
-        await chair!.continue();
-        await page.waitForLoadState('networkidle');
-
-        expect(await drawsAtTheBottom(page)).toBe(lightDraws);
-    });
-
-    test('resizing while the chair loads does not add a second one', async ({ page }) => {
-        let chair: Route | undefined;
-        await page.route(CHAIR, route => {
-            chair = route;
-        });
-
-        await page.setViewportSize(FULL);
-        await page.goto('./');
-        await expect.poll(() => chair).toBeDefined();
-        await page.setViewportSize({ ...FULL, width: FULL.width + 40 });
-        await page.setViewportSize(FULL);
-        await waitForSceneRendered(page);
-
-        await chair!.continue();
-        await page.waitForLoadState('networkidle');
-        const draws = await drawsAtTheBottom(page);
-
-        // three.js merges requests for a model already on its way, so the network can't tell: a
-        // second load is a second chair in the scene.
-        const reference = await page.context().newPage();
-        await countDraws(reference);
-        await openScene(reference, FULL);
-        expect(draws).toBe(await drawsAtTheBottom(reference));
     });
 });

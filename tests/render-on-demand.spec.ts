@@ -1,6 +1,7 @@
 import { expect, test, type Page, type Route } from '@playwright/test';
 
-const MODELS = ['keyboard', 'mouse', 'books', 'rounded_chair', 'door_handle'];
+// What the room is made of: the model and its two lightmaps. It is drawn once they are all in.
+const PIECES = ['**/room.*.glb', '**/room-base-*.webp', '**/room-monitor-*.webp'];
 const IDLE_WINDOW_MS = 500;
 
 // Keeps the WebGL calls but not their cost (a software frame takes seconds), and exposes how many
@@ -49,30 +50,23 @@ async function waitForIdleLoop(page: Page): Promise<DrawStats> {
     return previous;
 }
 
-test('a model that loads while the loop is idle ends up rendered without any input', async ({
+test('a room that loads while the loop is idle ends up rendered without any input', async ({
     page,
 }) => {
     const heldRoutes = new Map<string, Route>();
-    await page.route('**/*.glb', route => {
-        const model = MODELS.find(name => route.request().url().includes(`/${name}.`));
-        if (!model) throw new Error(`Unexpected model: ${route.request().url()}`);
-        heldRoutes.set(model, route);
-    });
+    for (const piece of PIECES) await page.route(piece, route => heldRoutes.set(piece, route));
 
     await countDrawCalls(page);
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('./');
-    await expect.poll(() => heldRoutes.size).toBe(MODELS.length);
+    await expect.poll(() => heldRoutes.size).toBe(PIECES.length);
 
-    let idle = await waitForIdleLoop(page);
+    const idle = await waitForIdleLoop(page);
 
-    for (const model of MODELS) {
-        await heldRoutes.get(model)!.continue();
+    for (const piece of PIECES) await heldRoutes.get(piece)!.continue();
 
-        await expect
-            .poll(async () => (await readDrawStats(page)).lastFrame, `${model} was not drawn`)
-            .toBeGreaterThan(idle.lastFrame);
-
-        idle = await waitForIdleLoop(page);
-    }
+    await expect
+        .poll(async () => (await readDrawStats(page)).lastFrame, 'the room was not drawn')
+        .toBeGreaterThan(idle.lastFrame);
+    await waitForIdleLoop(page);
 });

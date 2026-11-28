@@ -1,13 +1,16 @@
 import * as THREE from 'three';
 import { CSS3DRenderer, CSS3DObject } from 'three/examples/jsm/renderers/CSS3DRenderer.js';
-import { addDoorHandles, createDesk } from './desk.js';
-import { loadModel } from './load-model.ts';
-import { createRoom } from './room.ts';
-import { tagModel } from './geometry-parts.ts';
-import { setupBlueTint, createHemisphereLight, createSpotLights } from './lighting.ts';
+import { loadBakedRoom } from './baked-room.ts';
+import { setupBlueTint, createHemisphereLight, createSpotLights, createWindowLight } from './lighting.ts';
 import { createMonitor } from './monitor.js';
 import { cameraPoseAt } from './camera-movement.js';
 import { getSceneTier } from './scene-tier.ts';
+import {
+    MONITOR_GLOW_INTENSITY,
+    MONITOR_WHITE,
+    onMonitorLightChange,
+    setMonitorLight,
+} from './monitor-light.ts';
 import {
     WORK_CARD_MONITOR_SIZE,
     createMonitorJobCard,
@@ -15,10 +18,9 @@ import {
     setMonitorJobIdle,
 } from './work-card.ts';
 import { getJobPreview, getLangCode, isDenseJobPreview } from './jobs-data.ts';
-const keyboard = new URL('../assets/models/keyboard.glb', import.meta.url).href;
-const mouse = new URL('../assets/models/mouse.glb', import.meta.url).href;
-const books = new URL('../assets/models/books.glb', import.meta.url).href;
-const roundedChair = new URL('../assets/models/rounded_chair.glb', import.meta.url).href;
+
+// Where a page tints the room with the color of what the monitor shows (T9).
+export { setMonitorLight };
 
 export function startScene(scroll) {
     // Scene configuration.
@@ -35,8 +37,7 @@ export function startScene(scroll) {
     let tier = getSceneTier();
     renderer.setPixelRatio(tier.pixelRatio);
     renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.shadowMap.enabled = tier.shadows;
-    renderer.shadowMap.type = THREE.PCFShadowMap;
+    // No real-time shadows: what is static is lit by its lightmaps.
 
     const cssRenderer = new CSS3DRenderer();
     cssRenderer.setSize(window.innerWidth, window.innerHeight);
@@ -52,15 +53,9 @@ export function startScene(scroll) {
     camera.lookAt(1.62, 0.988, -2.43);
     camera.zoom = 1;
 
-    // Room.
-    const room = createRoom(0, 0, 0);
-    scene.add(room);
-
-    // Desk.
-    const desk = createDesk(1.29, 0, -2.44);
-    desk.scale.set(0.9, 0.9, 0.9);
-    scene.add(desk);
-    addDoorHandles(desk).then(requestRender);
+    // The bake exports the scene as it is made (static-source.js) instead of loading the result.
+    const debugMode = new URLSearchParams(location.search).get('debug');
+    const isBake = debugMode === 'bake';
 
     // Monitor.
     const monitor = createMonitor(1.12, 0.988, -2.43);
@@ -80,31 +75,30 @@ export function startScene(scroll) {
     }
 
     // Screen power-on glow: same 350ms window as the CSS3D card's opacity fade
-    // (.monitor-job-card transition in styles.css), driven off the same show/clear hooks.
+    // (.monitor-job-card transition in styles.css), driven off the same show/clear hooks. The
+    // light it gives the room is the monitor lightmap (monitor-light.ts), not a real light.
     const SCREEN_IDLE_COLOR = new THREE.Color(0x141414);
     const SCREEN_ACTIVE_COLOR = new THREE.Color(0xf5f5f0);
-    const GLOW_ACTIVE_INTENSITY = 0.12;
     const GLOW_FADE_MS = 350;
     let glowAnimFrame = null;
 
     function setScreenGlow(active) {
-        const bezelGroup = monitor.userData.bezelGroup;
         const screen = monitor.userData.screen;
-        const glowLight = bezelGroup?.userData.glowLight;
-        if (!screen || !glowLight) return;
+        if (!screen) return;
 
         if (glowAnimFrame !== null) cancelAnimationFrame(glowAnimFrame);
 
         const startColor = screen.material.color.clone();
-        const startIntensity = glowLight.intensity;
         const targetColor = active ? SCREEN_ACTIVE_COLOR : SCREEN_IDLE_COLOR;
-        const targetIntensity = active ? GLOW_ACTIVE_INTENSITY : 0;
         const start = performance.now();
+
+        setMonitorLight(MONITOR_WHITE, active ? MONITOR_GLOW_INTENSITY : 0, {
+            duration: GLOW_FADE_MS,
+        });
 
         function tick(now) {
             const t = Math.min((now - start) / GLOW_FADE_MS, 1);
             screen.material.color.copy(startColor).lerp(targetColor, t);
-            glowLight.intensity = startIntensity + (targetIntensity - startIntensity) * t;
             requestRender();
             if (t < 1) {
                 glowAnimFrame = requestAnimationFrame(tick);
@@ -184,84 +178,37 @@ export function startScene(scroll) {
     mountCss3dWorkCard();
     bindCompanyHoverPreview();
 
-    // Items.
-    const ITEM_COLOR = 0xacbac1;
-    const TINTED_ITEM = { tint: ITEM_COLOR };
-    const MATTE_ITEM = { replace: { color: ITEM_COLOR, metalness: 0.1, roughness: 0.8 } };
-
-    async function addModel(url, options) {
-        try {
-            const model = await loadModel(url, options);
-            tagModel(model, options.name);
-            scene.add(model);
-            requestRender();
-            return model;
-        } catch (error) {
-            console.error('Error cargando GLB:', error);
-            return null;
-        }
-    }
-
-    addModel(keyboard, {
-        name: 'keyboard',
-        position: [1.12, 0.721, -2.095],
-        scale: 1.25,
-        material: TINTED_ITEM,
-    });
-    addModel(mouse, {
-        name: 'mouse',
-        position: [1.4, 0.711, -2.095],
-        scale: 0.04,
-        rotation: [0, -1.25, 0],
-        material: MATTE_ITEM,
-    });
-    addModel(books, {
-        name: 'books',
-        position: [1.75, 0.698, -2.25],
-        scale: 0.066,
-        rotation: [0, 0.5, 0],
-        material: TINTED_ITEM,
-    });
-
+    // The static scene: the baked room, or its source when the bake asks for it.
     let chair = null;
-    let isChairRequested = false;
+    let staticSource = null;
 
-    // The chair is the one model the mobile tier skips, so it can show up mid-session when the
-    // viewport crosses the breakpoint. Once loaded it stays in memory and is only hidden.
+    // The chair is the one piece the mobile tier skips, so it can show up mid-session when the
+    // viewport crosses the breakpoint. It stays in memory and is only hidden.
     function syncChair() {
-        if (chair) {
-            chair.visible = tier.chair;
-            requestRender();
-        } else if (tier.chair && !isChairRequested) {
-            isChairRequested = true;
-            addModel(roundedChair, {
-                name: 'chair',
-                position: [1.4, 0, -1.66],
-                scale: 0.3,
-                rotation: [0, -2.5, 0],
-                material: MATTE_ITEM,
-            }).then(model => {
-                chair = model;
-                syncChair();
-            });
-        }
+        if (!chair) return;
+        chair.visible = tier.chair;
+        requestRender();
     }
 
-    syncChair();
+    if (isBake) {
+        import('./static-source.js').then(({ buildStaticSource }) => {
+            staticSource = buildStaticSource({ scene, onChange: requestRender });
+        });
+    } else {
+        loadBakedRoom(tier.lightmapSize)
+            .then(room => {
+                scene.add(room.group);
+                chair = room.chair;
+                syncChair();
+            })
+            .catch(error => {
+                console.error('Error cargando el cuarto:', error);
+            });
+    }
 
     function updateTier() {
-        const next = getSceneTier();
-        const shadowsChanged = next.shadows !== tier.shadows;
-        tier = next;
-
+        tier = getSceneTier();
         renderer.setPixelRatio(tier.pixelRatio);
-        if (shadowsChanged) {
-            renderer.shadowMap.enabled = tier.shadows;
-            // Shadow support is compiled into the shaders.
-            scene.traverse(object => {
-                if (object.isMesh) object.material.needsUpdate = true;
-            });
-        }
         syncChair();
     }
 
@@ -273,12 +220,18 @@ export function startScene(scroll) {
     const hemiLight = createHemisphereLight();
     scene.add(hemiLight);
 
-    // SpotLights
-    const { spotLight, spotLight2, target, target2 } = createSpotLights();
+    // The lights are for the monitor, the one thing that is not baked (the bake takes them from
+    // here too). None casts a shadow: the static scene has them in its lightmaps.
+    const { spotLight, spotLight2, target, target2 } = createSpotLights({ shadows: false });
     scene.add(spotLight);
     scene.add(spotLight2);
     scene.add(target);
     scene.add(target2);
+    scene.add(createWindowLight({ shadows: false }));
+
+    // The light of the screen is its lightmap; the real one is only there for the bake to read.
+    if (!isBake) monitor.userData.bezelGroup?.userData.glowLight?.removeFromParent();
+    onMonitorLightChange(requestRender);
 
     const lookAtTarget = new THREE.Vector3(1.12, 0.988, -2.43);
     let idleFrames = 0;
@@ -331,10 +284,16 @@ export function startScene(scroll) {
         requestRender();
     });
 
-    // Diagnostics (window.__perf) only exist on request; a normal visit never loads them.
-    if (new URLSearchParams(location.search).get('debug') === 'perf') {
+    // Diagnostics (window.__perf) and the bake's export only exist on request; a normal visit
+    // never loads them.
+    if (debugMode === 'perf') {
         import('./perf-debug.ts').then(({ installPerfDebug }) =>
-            installPerfDebug({ renderer, scene, camera, parts: { room, desk, monitor } })
+            installPerfDebug({ renderer, scene, camera, parts: { monitor } })
+        );
+    }
+    if (isBake) {
+        import('./bake-export.ts').then(({ installBakeExport }) =>
+            installBakeExport({ scene, camera, ready: () => staticSource?.loaded })
         );
     }
 }

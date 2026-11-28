@@ -23,14 +23,13 @@ describe('room', () => {
         }
     });
 
-    it('keeps the window light, the only light of the room', () => {
-        const lights: THREE.Light[] = [];
+    it('has no lights: the window light is a lighting.ts one', () => {
+        let lights = 0;
         createRoom().traverse(child => {
-            if ((child as THREE.Light).isLight) lights.push(child as THREE.Light);
+            if ((child as THREE.Light).isLight) lights += 1;
         });
 
-        expect(lights.map(light => light.name)).toEqual(['room-window-light']);
-        expect(lights[0].castShadow).toBe(true);
+        expect(lights).toBe(0);
     });
 
     it('moves with the position it is given', () => {

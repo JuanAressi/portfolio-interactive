@@ -93,20 +93,42 @@ keys (`src/i18n/dictionaries.test.ts`). The monitor's job cards stay in `src/js/
   inventory. Takes about 10 minutes,
   most of it SwiftShader; do not run anything else meanwhile or the times are not comparable
 
+- `npm run scene:bake [-- --samples 192 --resolution 2048 --blender <path> --skip-build]` — lights the
+  static scene in Blender and writes what the site loads: `src/assets/models/room.glb` (the room,
+  desk, props and cube as three meshes with the lightmap's uv set in `TEXCOORD_1`) and
+  `src/assets/lightmaps/room-{base,monitor}-{2048,1024}.webp`. Steps (`scripts/bake/`): `astro build`;
+  `export-scene.mjs` opens `?debug=bake`, which builds the scene's source (`src/js/static-source.js`)
+  and takes out its geometry (`userData.bakeOnly` for what no camera ever sees: it blocks light and
+  takes no room in the atlas) and its lights; `bake.py` runs in headless Blender 5.2 LTS (Cycles on
+  the CPU, OpenImageDenoise through the compositor; settings in `bake-config.json`) and bakes two
+  maps, A (every light but the screen's) and B (the screen's, with a white light); `finalize.mjs`
+  optimizes. Takes about 10 minutes on 12 cores. Blender: `--blender`, `$BLENDER`,
+  `~/.local/opt/blender/blender` or `blender` in the PATH. The result is committed, like the OG
+  images. **If the static geometry or the lights change (room, desk, props, cube, light
+  parameters), run it in the same ticket**: the scene does not build them at run time any more.
+  Light units, calibration and numbers: `docs/perf/bake-notes.md`
 - `npm run scene:capture -- --out <dir> [--dist dist] [--viewport desktop|mobile] [--points 6,7]` —
   screenshots of the scene at nine points of the camera path, 1440×900 and 390×844, on the real GPU,
   from any built `dist/` (to compare against `main`, build it in a worktree and pass its `dist`).
   `npm run scene:diff -- <dirA> <dirB> [--out <dir>]` counts the pixels that differ per image and
   writes a side-by-side of each pair. Two captures of the same build differ by at most 1 level
 
-Scene conventions (T14): the procedural pieces are merged by material (`src/js/geometry-parts.ts`,
-shared materials in `src/js/scene-materials.ts`). Every mesh has a stable `name` and
-`userData.static` / `userData.bakeGroup` (`room`, `desk`, `monitor`, `props`); the monitor, its screen
-and its glow light are dynamic. New geometry should follow that, because T15 bakes by `bakeGroup`.
+Scene conventions (T14, T15): the static scene is not built at run time: `src/js/baked-room.ts` loads
+`room.glb` and two lightmaps and draws albedo (vertex colors) × (map A + map B × `uMonitorColor` ×
+`uMonitorIntensity`) with a patched `MeshBasicMaterial`, no real-time lights or shadows for it. The
+procedural pieces (`src/js/geometry-parts.ts`, shared materials in `src/js/scene-materials.ts`) and
+the models are only built by `static-source.js`, for the bake. Every mesh has a stable `name` and
+`userData.static` / `userData.bakeGroup` (`room`, `desk`, `monitor`, `props`); new static geometry
+goes there and gets baked. The monitor, its screen and the real lights stay dynamic (the lights only
+light the monitor now). The room takes the color of what the monitor shows with
+`setMonitorLight(color, intensity)` (exported by `src/js/scene.js`, 400 ms, none with reduced
+motion): 1 is the screen's light as it was baked (`MONITOR_BAKE_INTENSITY`), 0 is off.
 
 Loading any page with `?debug=perf` loads `src/js/perf-debug.ts` (a separate chunk) and exposes
-`window.__perf` (`snapshot()`, `start()`/`stop()` for a recording, `inventory()`). A normal visit
-neither loads nor exposes it (`tests/perf-debug.spec.ts`).
+`window.__perf` (`snapshot()`, `start()`/`stop()` for a recording, `inventory()`) and
+`window.__scene.setMonitorLight` (what `scene:capture` uses). A normal visit neither loads nor
+exposes it (`tests/perf-debug.spec.ts`). `?debug=bake` builds the scene's source instead of loading
+the baked one and exposes `window.__bake.export()` (`scene:bake` only).
 
 Absolute URLs (canonical, hreflang, `og:image`, JSON-LD, robots, sitemap) come from `site` and
 `base` in `astro.config.mjs`. The head text is under `meta` in the dictionaries, and the links
@@ -189,7 +211,7 @@ Phase C — scene performance (no visual changes; compare against `main` with sc
 - [x] T13 Measurement: `?debug=perf` hook, `npm run scene:profile`, baseline and budget in `docs/perf/`
 - [x] T14 Geometry: static pieces merged by material (draw calls −52% on desktop), monitor's hidden faces dropped, bake-ready names and `userData`. Walls and desk keep their hidden faces: they draw the shadow maps (`docs/perf/geometry-notes.md`)
 - [x] T14b Props: every GLB is one mesh (keyboard, mouse, books, chair, handles), handles 2,144 → 1,220 triangles; desktop 31–36 draw calls (`docs/perf/props-notes.md`)
-- [ ] T15 Baked lights
+- [x] T15 Baked lights: static scene baked in Blender (two lightmaps, 2048 desktop / 1024 mobile), no real-time shadows, Rubik cube on the books, `setMonitorLight` (`docs/perf/bake-notes.md`)
 - [ ] T16 Adaptive quality
 
 Phase D — client pages
