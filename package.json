@@ -23,6 +23,7 @@
         "models:optimize": "node scripts/optimize-models.mjs",
         "icons:generate": "node scripts/generate-icons.mjs",
         "og:generate": "node scripts/generate-og.mjs",
+    "poster:generate": "node scripts/generate-posters.mjs",
         "captures:generate": "node scripts/generate-captures.mjs",
         "scene:profile": "node scripts/profile-scene.mjs",
         "scene:bake": "node scripts/bake/run.mjs",

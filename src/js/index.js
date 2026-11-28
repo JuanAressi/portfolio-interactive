@@ -1,4 +1,4 @@
-import { afterFirstPaint, supportsWebGL2 } from './scene-boot.ts';
+import { afterFirstPaint, supportsWebGL2, wantsSaveData } from './scene-boot.ts';
 import { initScroll } from './scroll.ts';
 import { playEntranceGlitch } from './text-glitch.ts';
 
@@ -6,7 +6,8 @@ const scroll = initScroll();
 playEntranceGlitch();
 
 afterFirstPaint(() => {
-    if (!supportsWebGL2()) return;
+    // Without WebGL or with Save-Data the poster stays and the scene is never downloaded.
+    if (wantsSaveData() || !supportsWebGL2()) return;
 
     import('./scene.js')
         .then(({ startScene }) => startScene(scroll))

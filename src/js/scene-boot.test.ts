@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { afterFirstPaint, supportsWebGL2 } from './scene-boot.ts';
+import { afterFirstPaint, readRendererName, supportsWebGL2, wantsSaveData } from './scene-boot.ts';
 
 describe('afterFirstPaint', () => {
     let paint: () => void;
@@ -81,5 +81,51 @@ describe('supportsWebGL2', () => {
         vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({} as never);
 
         expect(supportsWebGL2()).toBe(true);
+    });
+});
+
+describe('wantsSaveData', () => {
+    afterEach(() => {
+        vi.unstubAllGlobals();
+    });
+
+    it('is true only when the browser reports saveData', () => {
+        vi.stubGlobal('navigator', { connection: { saveData: true } });
+        expect(wantsSaveData()).toBe(true);
+    });
+
+    it('is false without a connection or without the flag', () => {
+        vi.stubGlobal('navigator', {});
+        expect(wantsSaveData()).toBe(false);
+        vi.stubGlobal('navigator', { connection: { saveData: false } });
+        expect(wantsSaveData()).toBe(false);
+    });
+});
+
+describe('readRendererName', () => {
+    afterEach(() => {
+        vi.restoreAllMocks();
+    });
+
+    it('is undefined when there is no webgl2 context', () => {
+        vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+        expect(readRendererName()).toBeUndefined();
+    });
+
+    it('reads the unmasked renderer and releases the probe context', () => {
+        const loseContext = vi.fn();
+        const gl = {
+            UNMASKED_RENDERER_WEBGL: 0x9246,
+            getExtension: vi.fn((name: string) => {
+                if (name === 'WEBGL_debug_renderer_info') return { UNMASKED_RENDERER_WEBGL: 0x9246 };
+                if (name === 'WEBGL_lose_context') return { loseContext };
+                return null;
+            }),
+            getParameter: vi.fn(() => 'ANGLE (NVIDIA GeForce RTX 3060)'),
+        };
+        vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(gl as never);
+
+        expect(readRendererName()).toBe('ANGLE (NVIDIA GeForce RTX 3060)');
+        expect(loseContext).toHaveBeenCalled();
     });
 });

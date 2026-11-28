@@ -71,6 +71,10 @@ keys (`src/i18n/dictionaries.test.ts`). The monitor's job cards stay in `src/js/
 - `npm run og:generate` — captures the internal `/og/<locale>/` pages into `public/og-<locale>.png`
   (1200×630) over its own dev server. Rerun it when the name, the role (`meta.role`) or the scene
   change; the PNGs are committed and neither the build nor CI generates them
+- `npm run poster:generate` — captures the scene's first frame (Home, no text) at 1440×900 and 390×844
+  into `public/posters/poster-{desktop,mobile}.webp`, the still the page shows until the scene renders,
+  without WebGL, and with Save-Data (`navigator.connection.saveData`). Needs a fresh build; committed.
+  Rerun when the scene, the lights or the Home camera change.
 - `npm run icons:generate` — builds `favicon.ico` and `apple-touch-icon.png` from
   `public/favicon.svg`; also committed
 - `npm run captures:generate [-- <slug> ...]` — captures the client projects (list in
@@ -212,7 +216,10 @@ Phase C — scene performance (no visual changes; compare against `main` with sc
 - [x] T14 Geometry: static pieces merged by material (draw calls −52% on desktop), monitor's hidden faces dropped, bake-ready names and `userData`. Walls and desk keep their hidden faces: they draw the shadow maps (`docs/perf/geometry-notes.md`)
 - [x] T14b Props: every GLB is one mesh (keyboard, mouse, books, chair, handles), handles 2,144 → 1,220 triangles; desktop 31–36 draw calls (`docs/perf/props-notes.md`)
 - [x] T15 Baked lights: static scene baked in Blender (two lightmaps, 2048 desktop / 1024 mobile), no real-time shadows, Rubik cube on the books, `setMonitorLight` (`docs/perf/bake-notes.md`)
-- [ ] T16 Adaptive quality
+- [x] T16 Adaptive quality: the quality controller (`src/js/quality.ts`) picks the tier from the layout,
+  cores, memory and GPU name; the low tier is 1024 lightmaps, pixel ratio 1 and no antialias; the pixel
+  ratio follows the frame time within the tier's range; posters for the first paint and for no WebGL or
+  Save-Data
 
 Phase D — client pages
 
