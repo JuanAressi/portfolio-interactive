@@ -37,7 +37,24 @@ const t = dictionaries[locale];
     <body>
         <div class="FakeScroll" aria-hidden="true"></div>
 
-        <div id="canvas-container"></div>
+        <div id="canvas-container">
+            <!-- The poster of the scene: shown until its first frame (no WebGL, Save-Data, loading). -->
+            <picture class="scene-poster" aria-hidden="true">
+                <source
+                    media="(max-width: 767px), (max-height: 599px)"
+                    srcset={`${import.meta.env.BASE_URL}posters/poster-mobile.webp`}
+                    width="390"
+                    height="844"
+                />
+                <img
+                    src={`${import.meta.env.BASE_URL}posters/poster-desktop.webp`}
+                    width="1440"
+                    height="900"
+                    alt=""
+                    decoding="async"
+                />
+            </picture>
+        </div>
 
         <div id="scroll-wrapper">
             <div

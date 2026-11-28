@@ -5,6 +5,8 @@ import { setupBlueTint, createHemisphereLight, createSpotLights, createWindowLig
 import { createMonitor } from './monitor.js';
 import { cameraPoseAt } from './camera-movement.js';
 import { getSceneTier } from './scene-tier.ts';
+import { createQualityController } from './quality.ts';
+import { readRendererName } from './scene-boot.ts';
 import { setRoomExposure } from './baked-room.ts';
 import {
     MONITOR_GLOW_INTENSITY,
@@ -34,9 +36,13 @@ export function startScene(scroll) {
     );
 
     // Renderers: WebGL + CSS3D (job preview on the monitor).
-    const renderer = new THREE.WebGLRenderer();
-    let tier = getSceneTier();
-    renderer.setPixelRatio(tier.pixelRatio);
+    // The tier is read before the renderer: antialias is fixed when the renderer is created.
+    const rendererName = readRendererName();
+    let tier = getSceneTier(rendererName);
+    const renderer = new THREE.WebGLRenderer({ antialias: tier.settings.antialias });
+    // The pixel ratio follows the frame time within the tier's range (quality.ts).
+    let quality = createQualityController(tier.settings);
+    renderer.setPixelRatio(quality.pixelRatio);
     renderer.setSize(window.innerWidth, window.innerHeight);
     // No real-time shadows: what is static is lit by its lightmaps.
 
@@ -197,7 +203,7 @@ export function startScene(scroll) {
         });
     } else {
         setRoomExposure(tier.exposure);
-        loadBakedRoom(tier.lightmapSize)
+        loadBakedRoom(tier.settings.lightmapSize)
             .then(room => {
                 scene.add(room.group);
                 chair = room.chair;
@@ -209,8 +215,9 @@ export function startScene(scroll) {
     }
 
     function updateTier() {
-        tier = getSceneTier();
-        renderer.setPixelRatio(tier.pixelRatio);
+        tier = getSceneTier(rendererName);
+        quality = createQualityController(tier.settings);
+        renderer.setPixelRatio(quality.pixelRatio);
         setRoomExposure(tier.exposure);
         syncChair();
     }
@@ -253,6 +260,23 @@ export function startScene(scroll) {
         camera.lookAt(lookAtTarget);
     }
 
+    // Frame times of the rendered frames feed the quality controller. A gap longer than this is
+    // not one frame after another: the loop was idle, or the tab was in the background.
+    const MAX_FRAME_GAP_MS = 100;
+    let lastRenderAt = null;
+
+    function sampleFrame() {
+        const now = performance.now();
+        if (lastRenderAt !== null && now - lastRenderAt < MAX_FRAME_GAP_MS) {
+            const next = quality.sample(now - lastRenderAt, now);
+            if (next !== null) {
+                renderer.setPixelRatio(next);
+                requestRender();
+            }
+        }
+        lastRenderAt = now;
+    }
+
     scroll.onFrame(({ progress, settled }) => {
         mouseX += (targetMouseX - mouseX) * 0.1;
         updateCameraPosition(progress);
@@ -267,10 +291,15 @@ export function startScene(scroll) {
 
         const shouldRender =
             idleFrames < IDLE_SKIP_AFTER || pendingRenderFrames > 0 || Boolean(activeJobId);
-        if (shouldRender) {
+        if (!shouldRender) {
+            lastRenderAt = null;
+        } else {
+            sampleFrame();
             renderer.render(scene, camera);
-            // The canvas starts hidden (global.css): the first frame is what fades it in.
+            // The canvas starts hidden (global.css): the first frame is what fades it in, and it
+            // takes the poster away with it.
             renderer.domElement.classList.add('is-rendered');
+            canvasContainer.classList.add('is-rendered');
             if (cssObject) {
                 cssRenderer.render(scene, camera);
             }

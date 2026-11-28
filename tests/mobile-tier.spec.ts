@@ -17,6 +17,29 @@ function readStats(page: Page): Promise<SceneStats> {
     }));
 }
 
+// SwiftShader, the software GPU of this suite, is a low-tier renderer by design (quality.ts). The
+// desktop tests name a real GPU, so they test the desktop tier.
+async function namesRealGpu(page: Page): Promise<void> {
+    await page.addInitScript(() => {
+        const UNMASKED_RENDERER_WEBGL = 0x9246;
+        const { getParameter } = WebGL2RenderingContext.prototype;
+        WebGL2RenderingContext.prototype.getParameter = function (pname) {
+            if (pname === UNMASKED_RENDERER_WEBGL) return 'ANGLE (e2e test GPU)';
+            return getParameter.call(this, pname);
+        };
+    });
+}
+
+// The pixel ratio moves within the tier's range while frames are slow (the quality controller).
+async function expectRatioWithin(page: Page, min: number, max: number): Promise<void> {
+    await expect
+        .poll(async () => {
+            const ratio = await canvasPixelRatio(page);
+            return ratio >= min && ratio <= max;
+        })
+        .toBe(true);
+}
+
 // Replaces draw calls with counters. Whatever is drawn into a framebuffer is the shadow pass.
 async function countDraws(page: Page): Promise<void> {
     await page.addInitScript(() => {
@@ -129,11 +152,12 @@ test.describe('scene tier', () => {
     }
 
     test('a desktop gets lightmaps of 2048 and no shadow pass, ever', async ({ page }) => {
+        await namesRealGpu(page);
         await openScene(page, FULL);
 
         expect(requested(MAPS_2048)).toBe(2);
         expect(requested(MAPS_1024)).toBe(0);
-        expect(await canvasPixelRatio(page)).toBe(1.5);
+        await expectRatioWithin(page, 0.75, 1.5);
         await drawsAtTheBottom(page);
         await expectNoShadowPass(page);
         expect((await readStats(page)).shadowDraws).toBe(0);
@@ -142,23 +166,24 @@ test.describe('scene tier', () => {
     test('crossing the breakpoint switches the pixel ratio without reloading', async ({
         page,
     }) => {
+        await namesRealGpu(page);
         await openScene(page, LIGHT);
         await page.evaluate(() => Object.assign(window, { sameDocument: true }));
 
         const lightDraws = await drawsAtTheBottom(page);
 
         await page.setViewportSize(FULL);
-        await expect.poll(() => canvasPixelRatio(page)).toBe(1.5);
+        await expectRatioWithin(page, 0.75, 1.5);
         const fullDraws = await drawsAtTheBottom(page);
         // The chair is drawn on both tiers: its shadow is in the lightmaps, so the draws match.
         expect(fullDraws).toBe(lightDraws);
 
         await page.setViewportSize(LIGHT);
-        await expect.poll(() => canvasPixelRatio(page)).toBe(1);
+        await expectRatioWithin(page, 0.6, 1);
         expect(await drawsAtTheBottom(page)).toBe(lightDraws);
 
         await page.setViewportSize(FULL);
-        await expect.poll(() => canvasPixelRatio(page)).toBe(1.5);
+        await expectRatioWithin(page, 0.75, 1.5);
         expect(await drawsAtTheBottom(page)).toBe(fullDraws);
 
         // Nothing was asked for again: the room and its maps were loaded once.
