@@ -87,9 +87,10 @@ keys (`src/i18n/dictionaries.test.ts`). The monitor's job cards stay in `src/js/
   Playwright's paused clock and `Math.random` is seeded, so two runs give the same frames. Needs
   network; takes a few minutes
 
-- `npm run scene:profile [-- --modes gl-egl,swiftshader] [--out docs/perf/<name>]` — measures the
+- `npm run scene:profile [-- --modes d3d11,swiftshader] [--out docs/perf/<name>]` — measures the
   scene per section (Home, Work, About, Contact) at 1440×900 and 390×844 (CPU 4× slower), on the
-  real GPU (`--use-angle=gl-egl`) and on SwiftShader: draw calls and triangles (shadow passes
+  real GPU (`d3d11` on Windows, `gl-egl` elsewhere; default `<gpu>,swiftshader`) and on SwiftShader.
+  It refuses a real-GPU mode whose renderer is SwiftShader. Draw calls and triangles (shadow passes
   included), textures, frame and render time p50/p95 over 5 s of scroll, JS heap, plus an inventory
   of every mesh with what the camera path never sees (desktop, ultrawide and mobile aspects). Needs a fresh build; writes
   `docs/perf/baseline.{json,md}` (the T13 numbers and the proposed budget). `--compare
@@ -220,6 +221,12 @@ Phase C — scene performance (no visual changes; compare against `main` with sc
   cores, memory and GPU name; the low tier is 1024 lightmaps, pixel ratio 1 and no antialias; the pixel
   ratio follows the frame time within the tier's range; posters for the first paint and for no WebGL or
   Save-Data
+- [x] T0 Cube and real-GPU profile: grey cube (top a little lighter than the sides, grooves dark grey),
+  one orange sticker (top of the corner piece) whose light the cube's other pieces do not get (light
+  linking in `bake.py`), re-baked. Real GPU measured on Windows with D3D11 (AMD Radeon RX 5500 XT),
+  `docs/perf/gpu-d3d11.{json,md}`: frame p50 16.7 ms and p95 16.7–16.8 ms on desktop and on mobile
+  (CPU 4× slower), draw calls 4–7 desktop / 4–6 mobile, triangles 22–29k. About crop in
+  `docs/perf/bake-cube-crop.png`
 
 Phase D — client pages
 

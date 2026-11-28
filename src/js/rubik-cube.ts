@@ -19,17 +19,19 @@ export const CUBE_GLOW_LIGHT_INTENSITY = 0.0007;
 // +y up, +z on the left, +x on the right when the corner (+x, +y, +z) points at the viewer.
 const CORNER = [1, 1, 1] as const;
 
-// One grey per color of a real cube (Cubrama's cube-white … cube-blue). The orange face is the
-// top, yellow is +z (left), green +x (right); white, blue and red are the three hidden faces.
+// Greys of the logo, not the colors of a real cube: the top is a little lighter than the two
+// visible sides (+z is the logo's left, +x its right), so the three faces read as three planes.
+// The top sticker of the corner piece is the orange one; every other sticker keeps its grey.
 const STICKER_COLORS = {
-    '+y': 0xa6a6a6,
+    '+y': 0xd8d8d8,
     '+z': 0xc9c9c9,
     '+x': 0x6b6b6b,
     '-z': 0xededed,
     '-x': 0x595959,
     '-y': 0x888888,
 } as const;
-const BODY_COLOR = 0x111111;
+// The grooves between pieces: a dark grey, not black, so the cube reads as grey from every side.
+const BODY_COLOR = 0x3a3a3a;
 
 type Axis = 0 | 1 | 2;
 type Face = keyof typeof STICKER_COLORS;

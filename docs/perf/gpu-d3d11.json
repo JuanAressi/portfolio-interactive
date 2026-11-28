@@ -1,0 +1,559 @@
+{
+  "generatedAt": "2026-11-28T22:18:22.406Z",
+  "environment": {
+    "renderers": {
+      "d3d11": "ANGLE (AMD, AMD Radeon RX 5500 XT (0x00007340) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    },
+    "chromium": "Chromium 149.0.7827.55",
+    "node": "v26.13.0",
+    "commit": "3c41fe2"
+  },
+  "config": {
+    "modes": [
+      "d3d11"
+    ],
+    "scrollMs": 5000,
+    "mobileCpuThrottle": 4
+  },
+  "results": [
+    {
+      "mode": "d3d11",
+      "viewport": "desktop",
+      "section": "home",
+      "calls": 4,
+      "triangles": 22463,
+      "peak": {
+        "calls": 5,
+        "triangles": 22479
+      },
+      "main": {
+        "calls": 4,
+        "triangles": 22463
+      },
+      "shadow": {
+        "calls": 0,
+        "triangles": 0
+      },
+      "textures": 2,
+      "geometries": 5,
+      "programs": 3,
+      "renders": 299,
+      "frameMs": {
+        "n": 300,
+        "p50": 16.69999999999891,
+        "p95": 16.700000000000728,
+        "max": 16.80000000000109
+      },
+      "renderMs": {
+        "n": 299,
+        "p50": 0.19999998807907104,
+        "p95": 0.30000001192092896,
+        "max": 0.5
+      },
+      "heapMB": 3.7988014221191406
+    },
+    {
+      "mode": "d3d11",
+      "viewport": "desktop",
+      "section": "work",
+      "calls": 5,
+      "triangles": 22479,
+      "peak": {
+        "calls": 7,
+        "triangles": 28993
+      },
+      "main": {
+        "calls": 5,
+        "triangles": 22479
+      },
+      "shadow": {
+        "calls": 0,
+        "triangles": 0
+      },
+      "textures": 2,
+      "geometries": 7,
+      "programs": 3,
+      "renders": 300,
+      "frameMs": {
+        "n": 300,
+        "p50": 16.69999999999709,
+        "p95": 16.700000000000728,
+        "max": 16.80000000000291
+      },
+      "renderMs": {
+        "n": 300,
+        "p50": 0.19999998807907104,
+        "p95": 0.20000001788139343,
+        "max": 0.5999999940395355
+      },
+      "heapMB": 3.8924102783203125
+    },
+    {
+      "mode": "d3d11",
+      "viewport": "desktop",
+      "section": "about",
+      "calls": 7,
+      "triangles": 28993,
+      "peak": {
+        "calls": 7,
+        "triangles": 28993
+      },
+      "main": {
+        "calls": 7,
+        "triangles": 28993
+      },
+      "shadow": {
+        "calls": 0,
+        "triangles": 0
+      },
+      "textures": 2,
+      "geometries": 7,
+      "programs": 3,
+      "renders": 300,
+      "frameMs": {
+        "n": 300,
+        "p50": 16.69999999999709,
+        "p95": 16.799999999999272,
+        "max": 16.80000000000291
+      },
+      "renderMs": {
+        "n": 300,
+        "p50": 0.10000002384185791,
+        "p95": 0.20000001788139343,
+        "max": 0.30000001192092896
+      },
+      "heapMB": 3.7720489501953125
+    },
+    {
+      "mode": "d3d11",
+      "viewport": "desktop",
+      "section": "contact",
+      "calls": 7,
+      "triangles": 28993,
+      "peak": {
+        "calls": 7,
+        "triangles": 28993
+      },
+      "main": {
+        "calls": 7,
+        "triangles": 28993
+      },
+      "shadow": {
+        "calls": 0,
+        "triangles": 0
+      },
+      "textures": 2,
+      "geometries": 7,
+      "programs": 3,
+      "renders": 299,
+      "frameMs": {
+        "n": 300,
+        "p50": 16.69999999999709,
+        "p95": 16.799999999995634,
+        "max": 16.80000000000291
+      },
+      "renderMs": {
+        "n": 299,
+        "p50": 0.10000002384185791,
+        "p95": 0.20000001788139343,
+        "max": 0.4000000059604645
+      },
+      "heapMB": 3.7711029052734375
+    },
+    {
+      "mode": "d3d11",
+      "viewport": "mobile",
+      "section": "home",
+      "calls": 4,
+      "triangles": 22463,
+      "peak": {
+        "calls": 5,
+        "triangles": 22479
+      },
+      "main": {
+        "calls": 4,
+        "triangles": 22463
+      },
+      "shadow": {
+        "calls": 0,
+        "triangles": 0
+      },
+      "textures": 2,
+      "geometries": 5,
+      "programs": 3,
+      "renders": 300,
+      "frameMs": {
+        "n": 300,
+        "p50": 16.699999999999818,
+        "p95": 16.700000000000728,
+        "max": 16.80000000000109
+      },
+      "renderMs": {
+        "n": 300,
+        "p50": 0.800000011920929,
+        "p95": 1.2999999821186066,
+        "max": 3.5999999940395355
+      },
+      "heapMB": 3.6257362365722656
+    },
+    {
+      "mode": "d3d11",
+      "viewport": "mobile",
+      "section": "work",
+      "calls": 5,
+      "triangles": 22479,
+      "peak": {
+        "calls": 6,
+        "triangles": 28991
+      },
+      "main": {
+        "calls": 5,
+        "triangles": 22479
+      },
+      "shadow": {
+        "calls": 0,
+        "triangles": 0
+      },
+      "textures": 2,
+      "geometries": 6,
+      "programs": 3,
+      "renders": 300,
+      "frameMs": {
+        "n": 300,
+        "p50": 16.69999999999891,
+        "p95": 16.799999999999272,
+        "max": 16.80000000000291
+      },
+      "renderMs": {
+        "n": 300,
+        "p50": 0.5999999940395355,
+        "p95": 1,
+        "max": 2.0999999940395355
+      },
+      "heapMB": 3.7232322692871094
+    },
+    {
+      "mode": "d3d11",
+      "viewport": "mobile",
+      "section": "about",
+      "calls": 6,
+      "triangles": 28991,
+      "peak": {
+        "calls": 6,
+        "triangles": 28991
+      },
+      "main": {
+        "calls": 6,
+        "triangles": 28991
+      },
+      "shadow": {
+        "calls": 0,
+        "triangles": 0
+      },
+      "textures": 2,
+      "geometries": 6,
+      "programs": 3,
+      "renders": 300,
+      "frameMs": {
+        "n": 300,
+        "p50": 16.69999999999891,
+        "p95": 16.799999999999272,
+        "max": 16.80000000000291
+      },
+      "renderMs": {
+        "n": 300,
+        "p50": 0.5999999940395355,
+        "p95": 0.9000000059604645,
+        "max": 1.4000000059604645
+      },
+      "heapMB": 3.579498291015625
+    },
+    {
+      "mode": "d3d11",
+      "viewport": "mobile",
+      "section": "contact",
+      "calls": 6,
+      "triangles": 28991,
+      "peak": {
+        "calls": 6,
+        "triangles": 28991
+      },
+      "main": {
+        "calls": 6,
+        "triangles": 28991
+      },
+      "shadow": {
+        "calls": 0,
+        "triangles": 0
+      },
+      "textures": 2,
+      "geometries": 6,
+      "programs": 3,
+      "renders": 299,
+      "frameMs": {
+        "n": 300,
+        "p50": 16.700000000000728,
+        "p95": 16.700000000000728,
+        "max": 16.80000000000291
+      },
+      "renderMs": {
+        "n": 299,
+        "p50": 0.5999999940395355,
+        "p95": 0.8999999791383744,
+        "max": 1.300000011920929
+      },
+      "heapMB": 3.563739776611328
+    }
+  ],
+  "inventory": {
+    "meshes": [
+      {
+        "path": "Group[0]/Group[0]/monitor-bezel",
+        "origin": "monitor.js",
+        "geometry": "BufferGeometry",
+        "vertices": 60,
+        "triangles": 30,
+        "material": {
+          "id": "m1",
+          "type": "MeshStandardMaterial",
+          "color": "#acbac1",
+          "side": "front",
+          "metalness": 0.1,
+          "roughness": 0.8
+        },
+        "castShadow": false,
+        "receiveShadow": false,
+        "visible": true,
+        "seenFrom": {
+          "desktop": true,
+          "ultrawide": true,
+          "mobile": true
+        },
+        "faces": {
+          "hiddenTriangles": 0,
+          "hiddenFaces": []
+        }
+      },
+      {
+        "path": "Group[0]/Group[0]/monitor-screen",
+        "origin": "monitor.js",
+        "geometry": "PlaneGeometry",
+        "vertices": 4,
+        "triangles": 2,
+        "material": {
+          "id": "m2",
+          "type": "MeshBasicMaterial",
+          "color": "#141414",
+          "side": "front",
+          "metalness": null,
+          "roughness": null
+        },
+        "castShadow": false,
+        "receiveShadow": false,
+        "visible": true,
+        "seenFrom": {
+          "desktop": true,
+          "ultrawide": true,
+          "mobile": true
+        },
+        "faces": {
+          "hiddenTriangles": 0,
+          "hiddenFaces": []
+        }
+      },
+      {
+        "path": "Group[0]/Group[1]/monitor-stand",
+        "origin": "monitor.js",
+        "geometry": "BufferGeometry",
+        "vertices": 12,
+        "triangles": 6,
+        "material": {
+          "id": "m3",
+          "type": "MeshStandardMaterial",
+          "color": "#acbac1",
+          "side": "front",
+          "metalness": 0.3,
+          "roughness": 0.6
+        },
+        "castShadow": false,
+        "receiveShadow": false,
+        "visible": true,
+        "seenFrom": {
+          "desktop": true,
+          "ultrawide": true,
+          "mobile": true
+        },
+        "faces": {
+          "hiddenTriangles": 0,
+          "hiddenFaces": []
+        }
+      },
+      {
+        "path": "Group[0]/Group[1]/monitor-base",
+        "origin": "monitor.js",
+        "geometry": "BufferGeometry",
+        "vertices": 32,
+        "triangles": 16,
+        "material": {
+          "id": "m4",
+          "type": "MeshStandardMaterial",
+          "color": "#acbac1",
+          "side": "front",
+          "metalness": 0.1,
+          "roughness": 0.9
+        },
+        "castShadow": false,
+        "receiveShadow": false,
+        "visible": true,
+        "seenFrom": {
+          "desktop": true,
+          "ultrawide": true,
+          "mobile": true
+        },
+        "faces": {
+          "hiddenTriangles": 0,
+          "hiddenFaces": []
+        }
+      },
+      {
+        "path": "room/static",
+        "origin": "room.glb",
+        "geometry": "BufferGeometry",
+        "vertices": 38886,
+        "triangles": 22425,
+        "material": {
+          "id": "m5",
+          "type": "MeshBasicMaterial",
+          "color": "#ffffff",
+          "side": "double",
+          "metalness": null,
+          "roughness": null
+        },
+        "castShadow": false,
+        "receiveShadow": false,
+        "visible": true,
+        "seenFrom": {
+          "desktop": true,
+          "ultrawide": true,
+          "mobile": true
+        }
+      },
+      {
+        "path": "room/chair",
+        "origin": "room.glb",
+        "geometry": "BufferGeometry",
+        "vertices": 4582,
+        "triangles": 6512,
+        "material": {
+          "id": "m5",
+          "type": "MeshBasicMaterial",
+          "color": "#ffffff",
+          "side": "double",
+          "metalness": null,
+          "roughness": null
+        },
+        "castShadow": false,
+        "receiveShadow": false,
+        "visible": true,
+        "seenFrom": {
+          "desktop": true,
+          "ultrawide": true,
+          "mobile": true
+        }
+      },
+      {
+        "path": "room/cube-glow",
+        "origin": "room.glb",
+        "geometry": "BufferGeometry",
+        "vertices": 6,
+        "triangles": 2,
+        "material": {
+          "id": "m6",
+          "type": "MeshBasicMaterial",
+          "color": "#ff5a1f",
+          "side": "front",
+          "metalness": null,
+          "roughness": null
+        },
+        "castShadow": false,
+        "receiveShadow": false,
+        "visible": true,
+        "seenFrom": {
+          "desktop": true,
+          "ultrawide": true,
+          "mobile": false
+        },
+        "faces": {
+          "hiddenTriangles": 0,
+          "hiddenFaces": []
+        }
+      }
+    ],
+    "lights": [
+      {
+        "path": "Group[0]/Group[0]/monitor-line-light-top",
+        "type": "RectAreaLight",
+        "color": "#acbac1",
+        "intensity": 1,
+        "castShadow": false,
+        "shadowMapSize": null
+      },
+      {
+        "path": "Group[0]/Group[0]/monitor-line-light-bottom",
+        "type": "RectAreaLight",
+        "color": "#acbac1",
+        "intensity": 1,
+        "castShadow": false,
+        "shadowMapSize": null
+      },
+      {
+        "path": "Group[0]/Group[0]/monitor-line-light-left",
+        "type": "RectAreaLight",
+        "color": "#acbac1",
+        "intensity": 1,
+        "castShadow": false,
+        "shadowMapSize": null
+      },
+      {
+        "path": "Group[0]/Group[0]/monitor-line-light-right",
+        "type": "RectAreaLight",
+        "color": "#acbac1",
+        "intensity": 1,
+        "castShadow": false,
+        "shadowMapSize": null
+      },
+      {
+        "path": "room-hemisphere-light",
+        "type": "HemisphereLight",
+        "color": "#ffffff",
+        "intensity": 0.2,
+        "castShadow": false,
+        "shadowMapSize": null
+      },
+      {
+        "path": "room-spot-key",
+        "type": "SpotLight",
+        "color": "#ffffff",
+        "intensity": 1,
+        "castShadow": false,
+        "shadowMapSize": 512
+      },
+      {
+        "path": "room-spot-warm",
+        "type": "SpotLight",
+        "color": "#a5804a",
+        "intensity": 2,
+        "castShadow": false,
+        "shadowMapSize": 512
+      },
+      {
+        "path": "room-window-light",
+        "type": "DirectionalLight",
+        "color": "#ffffff",
+        "intensity": 0.33,
+        "castShadow": false,
+        "shadowMapSize": 512
+      }
+    ]
+  }
+}

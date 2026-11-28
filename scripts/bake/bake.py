@@ -411,6 +411,23 @@ def pick_scale(linear):
     return float(np.quantile(lit, 0.9995)) if lit.size else 1.0
 
 
+# --- what the cube's orange reaches ----------------------------------------------------------------
+# The orange sticker and the small light over it light the books and the room, not the cube's own
+# pieces: the grey stickers around the orange one stay grey. Light linking (Blender 3.2+) gives each
+# source a receiver collection; the cube's pieces are left out of it.
+def link_cube_glow():
+    pieces = {obj for obj in receivers if obj.name.startswith('cube')}
+    collection = bpy.data.collections.new('cube-glow-receivers')
+    for obj in receivers:
+        if obj not in pieces:
+            collection.objects.link(obj)
+    sources = list(emitters) + [obj for group in lights.values() for obj in group if obj.name == 'cube-glow-light']
+    for source in sources:
+        source.light_linking.receiver_collection = collection
+    log(f'cube glow: {len(sources)} sources, {len(pieces)} cube pieces left out of their light')
+
+
+link_cube_glow()
 unwrap()
 base = bake_pass('base', lit={'base'}, hemisphere_on=True, emission_on=True)
 monitor = bake_pass('monitor', lit={'monitor'}, hemisphere_on=False, emission_on=False)
