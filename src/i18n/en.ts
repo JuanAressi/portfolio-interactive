@@ -7,9 +7,12 @@ export const en: Dictionary = {
             'Systems Engineer and full stack developer from Argentina. I design and build websites and web systems with motion and interaction.',
         role: 'Full stack developer',
     },
-    header: {
-        title: 'Systems Engineer',
-        profession: 'Full Stack Developer',
+    hero: {
+        role: 'SYSTEMS ENGINEER · FULL STACK DEVELOPER',
+        pitch: 'I design and build websites and web systems with motion and interaction.',
+        work: 'See work',
+        contact: "Let's talk",
+        scroll: 'SCROLL',
     },
     work: {
         title: 'My Work Experience',

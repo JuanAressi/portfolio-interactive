@@ -123,6 +123,8 @@ describe('monitor job card', () => {
         expect(el.querySelectorAll('[data-work-field="bullets"] li')).toHaveLength(0);
         expect(el.dataset.activeJob).toBeUndefined();
         expect(el.getAttribute('data-idle')).toBe('true');
+        expect(el.style.opacity).toBe('1');
+        expect(el.querySelectorAll('.monitor-saver__row')).toHaveLength(6);
     });
 
     it('rebuilds tech rail when switching jobs (no leftover icons)', () => {

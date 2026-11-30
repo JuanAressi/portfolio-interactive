@@ -97,8 +97,18 @@ export function initScroll(): ScrollHandle {
         if (maxScroll !== previousMaxScroll) layoutChanged = true;
     }
 
+    /** A nav click or a CTA makes its section active at once, until the scroll gets there (T8). */
+    let pendingScroll: { index: number; top: number; until: number } | null = null;
+
     /** Sets the active section (nav, aria-current, hash) for the anchors the scroll is in. */
     function updateActiveSection(scrollPosition: number, anchors: readonly number[]): void {
+        if (pendingScroll) {
+            if (performance.now() < pendingScroll.until && Math.abs(scrollPosition - pendingScroll.top) > 2) {
+                setActive(pendingScroll.index);
+                return;
+            }
+            pendingScroll = null;
+        }
         let nextIndex = 0;
         for (let index = 0; index < anchors.length; index++) {
             if (scrollPosition >= anchors[index]) nextIndex = index;
@@ -110,6 +120,10 @@ export function initScroll(): ScrollHandle {
             nextIndex = anchors.length - 1;
         }
 
+        setActive(nextIndex);
+    }
+
+    function setActive(nextIndex: number): void {
         if (nextIndex === activeIndex) return;
         activeIndex = nextIndex;
         const id = NAV_SECTION_IDS[nextIndex];
@@ -146,9 +160,10 @@ export function initScroll(): ScrollHandle {
         });
     }
 
-    function scrollToSection(id: string, behavior: ScrollBehavior = 'smooth'): void {
+    /** Scrolls to a section; returns the scroll position it goes to, or null for an unknown section. */
+    function scrollToSection(id: string, behavior: ScrollBehavior = 'smooth'): number | null {
         const section = document.getElementById(id);
-        if (!section) return;
+        if (!section) return null;
         updateFakeScroll();
         // On the phone, a section lands under the band that hides the window's edge (T7): Home is
         // the top of the page, the others start 16 px below the band.
@@ -158,7 +173,9 @@ export function initScroll(): ScrollHandle {
                 ? 0
                 : section.getBoundingClientRect().top + readScrollY() - bandBottom - 16
             : section.offsetTop;
-        window.scrollTo({ top: Math.max(0, Math.min(top, maxScroll || top)), behavior });
+        const clamped = Math.max(0, Math.min(top, maxScroll || top));
+        window.scrollTo({ top: clamped, behavior });
+        return clamped;
     }
 
     /** Moves everything to the scroll position at once, skipping the easing. */
@@ -210,9 +227,25 @@ export function initScroll(): ScrollHandle {
         for (const listener of listeners) listener(frame);
     }
 
+    /** Scrolls to a section and makes it the active one at once (nav and hero buttons). */
+    function goToSection(index: number): void {
+        const top = scrollToSection(NAV_SECTION_IDS[index]);
+        if (top === null) return;
+        pendingScroll = { index, top, until: performance.now() + 1500 };
+        setActive(index);
+    }
+
     navButtons.forEach((button, index) => {
-        button?.addEventListener('click', () => {
-            scrollToSection(NAV_SECTION_IDS[index]);
+        button?.addEventListener('click', () => goToSection(index));
+    });
+
+    // The hero's buttons take the same path; the browser's own jump to the hash is cancelled (T8).
+    document.querySelectorAll<HTMLElement>('[data-scroll-to]').forEach(link => {
+        link.addEventListener('click', event => {
+            const index = NAV_SECTION_IDS.indexOf(link.getAttribute('data-scroll-to') ?? '');
+            if (index === -1) return;
+            event.preventDefault();
+            goToSection(index);
         });
     });
 
@@ -220,6 +253,8 @@ export function initScroll(): ScrollHandle {
         'scroll',
         () => {
             targetScrollY = readScrollY();
+            // The hero's scroll cue goes with the first scroll (global.css).
+            document.documentElement.classList.toggle('is-scrolled', targetScrollY > 0);
             updateActiveSection(targetScrollY, readAnchors());
         },
         { passive: true }

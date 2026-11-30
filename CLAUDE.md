@@ -241,10 +241,21 @@ Phase B — redesign
   share image is the Contact pose and its framing is unchanged. `scripts/generate-og.mjs` now writes
   its output with `fileURLToPath` (the `URL` pathname broke on Windows). Screenshots in
   `docs/screens/t7b/`. e2e: `tests/section-camera.spec.ts`; units: `camera-poses.test.ts`.
-- [ ] T8 Hero
-  - Nav entrance blocks clicks for ~1.46s (1.3s delay + pointer-events: none during animation). Fix as part of the hero entrance choreography.
-  - Hero subtitle uses text-gray, which doesn't exist (no color applied). Define it as part of the hero redesign.
-  - Home shows the monitor's idle screen (#141414) filling the right side: the initial camera pose is too close to the monitor. Define a new start pose for the hero.
+- [x] T8 Hero: the name (80 px desktop, 44 px phone, with the entrance glitch), the role in mono (14 px,
+  uppercase, `--color-meta`), the pitch, two `Button`s ("Ver trabajos" / "Hablemos", through `data-scroll-to`)
+  and one `LineSignature` active in blue. The rotating texts and the `header` copy are gone. The scroll cue
+  is a 2 px line (`rgba(255,255,255,0.14)`) filled with `--gradient-blue` in a loop, with "SCROLL" in mono;
+  the first scroll hides it (`is-scrolled` on the root), static with reduced motion.
+  Entrance: everything ends by 800 ms (`tests/hero.spec.ts` reads the animations); the nav joins at 300 ms
+  and takes clicks from the first frame (no `pointer-events: none`); a click is marked at once (the
+  scroll controller keeps that section active until the scroll arrives), so the nav answers in under
+  300 ms from the load. The subtitle's `text-gray` is `--color-meta` now. The start pose is T7b's Home
+  (the monitor small on the right, the whole desk), so the camera did not change in T8.
+  Monitor at rest: a screen saver in the CSS3D card (`src/js/work-card.ts`): six rows of the line motif in
+  gray on `#0b1016`, one row lit at a time, every 4 s; still with reduced motion. Posters: no visible
+  change (the poster is captured without the CSS3D card and the framing did not move). OG: not
+  regenerated here, see the report of T8: this machine renders the room at the low tier, and the
+  output differs from the committed images with the same framing. Screenshots in `docs/screens/t8/`.
 - [ ] T9 Projects with the monitor
 - [ ] T10 Accessible experience
 - [ ] T11 About and Contact
