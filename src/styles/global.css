@@ -228,15 +228,6 @@ body::-webkit-scrollbar {
     filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.45));
 }
 
-/* #experience's heading/company names can visually sit over the monitor's white
-   screen when a dense job is active — same dark shadow the icons above use,
-   so the light text keeps contrast against a white background, not just the
-   dark room. Invisible against the dark room, load-bearing against the screen. */
-#experience h2,
-#experience .company-item {
-    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
-}
-
 .company-item .line {
     width: 0;
 }
@@ -455,7 +446,6 @@ body::-webkit-scrollbar {
 }
 
 @media (min-width: 1024px) {
-    #experience,
     #contact {
         align-items: flex-end;
     }
@@ -470,7 +460,7 @@ body::-webkit-scrollbar {
     }
 }
 
-/* Job preview on CSS3D monitor (hover from .company-item).
+/* Job preview on CSS3D monitor (the active row of the Experience list, T10).
    system-ui intentional CSS3D exception — Manrope revisit is a TODO. */
 .monitor-job-card {
     box-sizing: border-box;

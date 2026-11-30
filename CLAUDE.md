@@ -137,7 +137,8 @@ motion): 1 is the screen's light as it was baked (`MONITOR_BAKE_INTENSITY`), 0 i
 
 Loading any page with `?debug=perf` loads `src/js/perf-debug.ts` (a separate chunk) and exposes
 `window.__perf` (`snapshot()`, `start()`/`stop()` for a recording, `inventory()`, `scroll()` for the
-eased scroll and whether it settled, `monitorScreen()` for where the monitor's screen lands in the
+eased scroll and whether it settled, `cubeInFrame()` for the box of the cube on the desk (T10: the Experience panel
+must not cover it), `monitorScreen()` for where the monitor's screen lands in the
 frame: the section camera's rules are checked on it) and
 `window.__scene.setMonitorLight` (what `scene:capture` uses) and `monitorLight()` (the light the screen gives
 the room now, `{ color, intensity }`: T9's e2e reads it). A normal visit neither loads nor
@@ -283,7 +284,17 @@ Phase B — redesign
   Posters and OG regenerated (the room's idle light changed). e2e: `tests/projects.spec.ts`; units:
   `projects-state`, `projects-dom`, `project-screen`, `project-explore`, `src/data/projects`. Screenshots in
   `docs/screens/t9/`. The "Ver caso" links go to the project pages of T9b.
-- [ ] T10 Accessible experience
+- [x] T10 Experience: the list of jobs (`src/components/Portfolio.astro`, `src/styles/experience.css`). Persiscal
+  runs "Feb 2025 — Nov 2026" in both languages (`src/js/jobs-data.ts`). Desktop: a solid panel on the right, the rows
+  are buttons (hover, focus and click select; the first is active on entering), the active row has a green
+  `LineSignature`, and the monitor shows the active job while the section is in view (store
+  `src/js/experience-state.ts`, controller `src/js/experience-dom.ts`, the scene reads the store). The panel sits high
+  enough to end above the cube at 1440×900 (checked on the projected box, `cubeInFrame()`). Phone: an accordion, the
+  open row shows role, outcome and technologies, and its line signature (one row per section, T7c). e2e:
+  `tests/experience.spec.ts`; units: `experience-state`, `experience-dom`, `jobs-data`. Screenshots in `docs/screens/t10/`.
+  Known, outside T10: a page opened on `#experience` on the phone lands with the section’s top under the window
+  (the browser’s own fragment jump runs after `scroll.ts` placed it, so the 16 px under the band is lost).
+  Not changed here: it is the same in `main`.
 - [ ] T11 About and Contact
 - [ ] T12 Final QA and Lighthouse
   - npm audit: 15 dev-only vulnerabilities (eslint, @gltf-transform/cli).

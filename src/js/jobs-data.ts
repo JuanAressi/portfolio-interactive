@@ -32,7 +32,7 @@ const jobsEn: Record<string, JobPreview> = {
         id: 'persiscal',
         company: 'Persiscal',
         role: 'Full Stack Web Developer',
-        years: 'Feb 2025 — Present',
+        years: 'Feb 2025 — Nov 2026',
         outcome: 'Working on a product where quality directly affects paying customers.',
         bullets: [
             "Built customer-facing features for the trip-management system's core paid product.",
@@ -105,7 +105,7 @@ const jobsEs: Record<string, JobPreview> = {
         id: 'persiscal',
         company: 'Persiscal',
         role: 'Desarrollador Full Stack Web',
-        years: 'Feb 2025 — Actualidad',
+        years: 'Feb 2025 — Nov 2026',
         outcome:
             'Trabajé en un producto donde la calidad afecta directamente a clientes que pagan.',
         bullets: [
@@ -180,6 +180,21 @@ const jobsEs: Record<string, JobPreview> = {
 export function getJobPreview(id: string, language?: string | null): JobPreview | null {
     const table = language === 'es' ? jobsEs : jobsEn;
     return table[id] ?? null;
+}
+
+/** The order of the Experience list, newest first (T10). Both languages list the same jobs. */
+export const EXPERIENCE_ORDER = ['persiscal', 'ignitix', 'capgemini', 'secco', 'sacsi'] as const;
+export type JobId = (typeof EXPERIENCE_ORDER)[number];
+
+export function isJobId(value: string | null | undefined): value is JobId {
+    return (EXPERIENCE_ORDER as readonly string[]).includes(value ?? '');
+}
+
+/** The Experience list in its order, for the page's markup (build time) and the tests. */
+export function getExperienceJobs(language?: string | null): JobPreview[] {
+    return EXPERIENCE_ORDER.map(id => getJobPreview(id, language)).filter(
+        (job): job is JobPreview => job !== null
+    );
 }
 
 export function getLangCode(): 'en' | 'es' {

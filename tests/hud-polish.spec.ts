@@ -36,7 +36,7 @@ async function expectActiveCardFits(page: Page, jobId: (typeof DENSE_JOB_IDS)[nu
     const result = await page.evaluate(
         ({ activeJob, cardSelector }) => {
             const item = document.querySelector<HTMLElement>(
-                `.company-item[data-job-id="${activeJob}"]`
+                `[data-job-row="${activeJob}"]`
             );
             item?.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
 
@@ -61,9 +61,6 @@ async function expectActiveCardFits(page: Page, jobId: (typeof DENSE_JOB_IDS)[nu
                     root.scrollHeight > root.clientHeight + tolerance ||
                     root.scrollWidth > root.clientWidth + tolerance,
             };
-            document
-                .getElementById("experience")
-                ?.dispatchEvent(new MouseEvent('mouseleave', { bubbles: false }));
             return metrics;
         },
         { activeJob: jobId, cardSelector: CARD_SELECTOR }
@@ -78,7 +75,7 @@ test.describe('HUD polish', () => {
     for (const language of LANGUAGES) {
         test(`all dense job cards fit in ${language}`, async ({ page }) => {
             await page.setViewportSize({ width: 1280, height: 800 });
-            await openPortfolio(page, ROUTES[language]);
+            await openPortfolio(page, `${ROUTES[language]}#experience`);
 
             for (const jobId of DENSE_JOB_IDS) {
                 await expectActiveCardFits(page, jobId);
@@ -88,17 +85,14 @@ test.describe('HUD polish', () => {
 
     test('mouseenter wiring still activates the monitor preview', async ({ page }) => {
         await page.setViewportSize({ width: 1280, height: 800 });
-        await openPortfolio(page);
+        await openPortfolio(page, `${ROUTES.es}#experience`);
 
         const activeJob = await page.evaluate(cardSelector => {
             document
-                .querySelector('.company-item[data-job-id="ignitix"]')
+                .querySelector('[data-job-row="ignitix"]')
                 ?.dispatchEvent(new MouseEvent('mouseenter'));
             const card = document.querySelector<HTMLElement>(cardSelector);
             const result = card?.dataset.activeJob;
-            document
-                .getElementById("experience")
-                ?.dispatchEvent(new MouseEvent('mouseleave', { bubbles: false }));
             return result;
         }, CARD_SELECTOR);
         expect(activeJob).toBe('ignitix');
@@ -106,7 +100,7 @@ test.describe('HUD polish', () => {
 
     test('monitor card uses the lit palette and primary icon color', async ({ page }) => {
         await page.setViewportSize({ width: 1280, height: 800 });
-        await openPortfolio(page);
+        await openPortfolio(page, `${ROUTES.es}#experience`);
 
         const palette = await page.evaluate(cardSelector => {
             const card = document.querySelector<HTMLElement>(cardSelector);
@@ -114,7 +108,7 @@ test.describe('HUD polish', () => {
             const idleOpacity = getComputedStyle(card).opacity;
 
             document
-                .querySelector('.company-item[data-job-id="ignitix"]')
+                .querySelector('[data-job-row="ignitix"]')
                 ?.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
             const techIcon = card.querySelector<SVGElement>('[data-work-field="techs"] svg');
             if (!techIcon) throw new Error('Active monitor card not found');
@@ -126,9 +120,6 @@ test.describe('HUD polish', () => {
                 foreground: getComputedStyle(card).color,
                 techColor: getComputedStyle(techIcon).color,
             };
-            document
-                .getElementById("experience")
-                ?.dispatchEvent(new MouseEvent('mouseleave', { bubbles: false }));
             return result;
         }, CARD_SELECTOR);
 
@@ -144,39 +135,10 @@ test.describe('HUD polish', () => {
         await page.setViewportSize({ width: 1280, height: 800 });
         await openPortfolio(page);
 
-        const panel = await page.locator('#experience .work-panel').boundingBox();
+        const panel = await page.locator('#experience .experience__panel').boundingBox();
         expect(panel).not.toBeNull();
         expect(panel!.x).toBeGreaterThan(1280 * 0.65);
         expect(panel!.x + panel!.width).toBeLessThanOrEqual(1280);
-    });
-
-    test('Work layout is mirrored: dots on the right, hover grows leftwards', async ({ page }) => {
-        await page.setViewportSize({ width: 1280, height: 800 });
-        await openPortfolio(page);
-
-        const layout = await page.evaluate(() => {
-            const wrapper = document.querySelector<HTMLElement>('#experience .vertical-line-wrapper');
-            const item = document.querySelector<HTMLElement>(
-                '#experience .company-item[data-job-id="ignitix"]'
-            );
-            const line = item?.querySelector<HTMLElement>('.line');
-            const label = item?.querySelector<HTMLElement>('.text-2xl');
-            if (!wrapper || !item || !line || !label) {
-                throw new Error('Work layout elements not found');
-            }
-
-            return {
-                wrapperRight: wrapper.getBoundingClientRect().right,
-                itemRight: item.getBoundingClientRect().right,
-                lineLeft: line.getBoundingClientRect().left,
-                labelRight: label.getBoundingClientRect().right,
-            };
-        });
-
-        // The dots/vertical line column sits to the right of the company items.
-        expect(layout.wrapperRight).toBeGreaterThan(layout.itemRight);
-        // The growing line sits on the right side of the label.
-        expect(layout.lineLeft).toBeGreaterThanOrEqual(layout.labelRight);
     });
 
     test('scroll position updates the active section and aria-current (incl. Contact)', async ({

@@ -99,7 +99,7 @@ for (const { locale, route, other, otherPath } of ROUTES) {
             await page.goto(`${route}#experience`);
             await page.locator(CARD).waitFor({ state: 'attached' });
 
-            await page.locator('.company-item[data-job-id="capgemini"]').hover();
+            await page.locator('[data-job-row="capgemini"]').hover();
 
             const card = page.locator(CARD);
             await expect(card.locator('[data-work-field="role"]')).toHaveText(

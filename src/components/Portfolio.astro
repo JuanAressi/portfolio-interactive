@@ -2,6 +2,7 @@
 import { getRelativeLocaleUrl } from 'astro:i18n';
 import '../styles/global.css';
 import '../styles/projects.css';
+import '../styles/experience.css';
 import manropeUrl from '../assets/fonts/Manrope/Manrope-Variable-latin.woff2?url';
 import SeoHead from './SeoHead.astro';
 import { GITHUB_URL, LINKEDIN_URL } from '../data/profile.ts';
@@ -9,6 +10,8 @@ import { dictionaries, type Locale } from '../i18n/index.ts';
 import Button from './ui/Button.astro';
 import LineSignature from './ui/LineSignature.astro';
 import { PROJECTS, projectPath, type Project } from '../data/projects.ts';
+import { getExperienceJobs } from '../js/jobs-data.ts';
+import { getTechTitle } from '../js/tech-icons.ts';
 
 interface Props {
     locale: Locale;
@@ -21,6 +24,13 @@ const LANGUAGES: Array<{ locale: Locale; label: string }> = [
 
 const { locale } = Astro.props;
 const t = dictionaries[locale];
+// The Experience list, newest first, and the line motif of its rows: green when the row is active (T10).
+const jobs = getExperienceJobs(locale);
+const ROW_LINES = [
+    { kind: 'bar' as const, gradient: 'green' as const },
+    { kind: 'square' as const, gradient: 'green' as const },
+    { kind: 'dot' as const, gradient: 'green' as const },
+];
 const statusLabel = (project: Project) =>
     project.status === 'live' ? t.projects.statusLive : t.projects.statusDevelopment;
 // The first project is the one the monitor shows at first (T9).
@@ -237,92 +247,62 @@ const cardLines = (project: Project) => [
                     </ul>
                 </section>
 
-                <!-- Experience -->
-                <div id="experience" class="flex flex-col justify-center min-h-screen">
-                    <div class="work-panel right-aligned-panel flex gap-6">
-                        <!-- Vertical line -->
-                        <div
-                            class="vertical-line-wrapper flex flex-col items-center gap-3 pt-4 pb-2"
+                <!-- Experience (T10): the list on a solid panel on the right. The monitor in the scene shows the
+                     active job; on the phone each row opens its own detail (an accordion). -->
+                <section id="experience" class="experience" aria-labelledby="experience-title">
+                    <div class="experience__panel">
+                        <h2 id="experience-title" data-glitch class="experience__title">{t.experience.title}</h2>
+                        <ul class="experience__list" aria-label={t.experience.title}>
+                            {
+                                jobs.map((job, index) => (
+                                    <li class="experience__item">
+                                        <button
+                                            type="button"
+                                            class="experience__row"
+                                            data-job-row={job.id}
+                                            aria-expanded={index === 0 ? 'true' : 'false'}
+                                            aria-controls={`job-${job.id}`}
+                                        >
+                                            <LineSignature class="experience__lines" items={ROW_LINES} />
+                                            <span class="experience__text">
+                                                <span class="experience__company">{job.company}</span>
+                                                <span class="experience__years">{job.years}</span>
+                                            </span>
+                                        </button>
+                                        <div
+                                            id={`job-${job.id}`}
+                                            class="experience__detail"
+                                            role="region"
+                                            aria-label={`${job.company}: ${job.role}`}
+                                            hidden={index !== 0}
+                                        >
+                                            <!-- On the phone the row's signature is left out: the open detail shows it (T7c). -->
+                                            <LineSignature
+                                                class="experience__lines experience__lines--detail"
+                                                items={ROW_LINES}
+                                                active
+                                            />
+                                            <p class="experience__role">{job.role}</p>
+                                            <p class="experience__outcome">{job.outcome}</p>
+                                            <ul class="experience__techs">
+                                                {job.techs.map(slug => (
+                                                    <li>{getTechTitle(slug)}</li>
+                                                ))}
+                                            </ul>
+                                        </div>
+                                    </li>
+                                ))
+                            }
+                        </ul>
+                        <a
+                            class="experience__cv"
+                            href={`${import.meta.env.BASE_URL}assets/Juan-Aressi-CV.pdf`}
+                            download
                         >
-                            <span class="little-dot"></span>
-                            <span class="vertical-line"></span>
-                            <span class="little-dot"></span>
-                        </div>
-
-                        <div class="flex flex-col gap-6">
-                            <h2 data-glitch class="m-0 text-5xl horizontal-fade-in horizontal-fade-in-1">
-                                {t.experience.title}
-                            </h2>
-
-                            <div class="flex flex-col gap-3 section-signature">
-                                <div class="flex gap-4 delay-1">
-                                    <span
-                                        class="line line-5 gradient-blue horizontal-fade-in horizontal-fade-in-1"
-                                    ></span>
-                                    <span
-                                        class="square horizontal-fade-in horizontal-fade-in-2"
-                                    ></span>
-                                    <span
-                                        class="line line-2 gradient-orange horizontal-fade-in horizontal-fade-in-3"
-                                    ></span>
-                                    <span
-                                        class="dot horizontal-fade-in horizontal-fade-in-4"
-                                    ></span>
-                                </div>
-
-                                <div class="flex gap-4 delay-2">
-                                    <span
-                                        class="dot horizontal-fade-in horizontal-fade-in-1"
-                                    ></span>
-                                    <span
-                                        class="line line-2 gradient-gray horizontal-fade-in horizontal-fade-in-2"
-                                    ></span>
-                                    <span
-                                        class="square horizontal-fade-in horizontal-fade-in-3"
-                                    ></span>
-                                    <span
-                                        class="line line-3 gradient-pink horizontal-fade-in horizontal-fade-in-4"
-                                    ></span>
-                                    <span
-                                        class="dot horizontal-fade-in horizontal-fade-in-5"
-                                    ></span>
-                                </div>
-                            </div>
-
-                            <div class="flex flex-col gap-3">
-                                <!-- Persiscal -->
-                                <div class="flex items-center company-item" data-job-id="persiscal">
-                                    <span class="line line-5 gradient-pink w-0"></span>
-                                    <span class="text-2xl">Persiscal</span>
-                                </div>
-
-                                <!-- Ignitix -->
-                                <div class="flex items-center company-item" data-job-id="ignitix">
-                                    <span class="line line-4 gradient-green w-0"></span>
-                                    <span class="text-2xl">Ignitix</span>
-                                </div>
-
-                                <!-- Capgemini -->
-                                <div class="flex items-center company-item" data-job-id="capgemini">
-                                    <span class="line line-5 gradient-blue w-0"></span>
-                                    <span class="text-2xl">Capgemini</span>
-                                </div>
-
-                                <!-- Secco -->
-                                <div class="flex items-center company-item" data-job-id="secco">
-                                    <span class="line line-3 gradient-pink w-0"></span>
-                                    <span class="text-2xl">Secco</span>
-                                </div>
-
-                                <!-- SACSI -->
-                                <div class="flex items-center company-item" data-job-id="sacsi">
-                                    <span class="line line-4 gradient-orange w-0"></span>
-                                    <span class="text-2xl">SACSI</span>
-                                </div>
-                            </div>
-                        </div>
+                            {t.contact.cv}
+                        </a>
                     </div>
-                </div>
+                </section>
 
                 <!-- About Me -->
                 <div id="about" class="flex flex-col justify-center min-h-screen text-slate-200">

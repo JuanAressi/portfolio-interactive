@@ -25,6 +25,7 @@ import {
 import { getJobPreview, getLangCode, isDenseJobPreview } from './jobs-data.ts';
 import { getProject } from '../data/projects.ts';
 import { projectsStore } from './projects-state.ts';
+import { experienceStore } from './experience-state.ts';
 import { SCREEN_CARD, createProjectScreen, renderProjectScreen } from './project-screen.ts';
 import { easeInOut, exploreDistance } from './project-explore.ts';
 import { dictionaries } from '../i18n/index.ts';
@@ -244,33 +245,20 @@ export function startScene(scroll, { screen = 'site' } = {}) {
         requestRender();
     }
 
-    function bindCompanyHoverPreview() {
-        const workSection = document.getElementById('experience');
-        if (!workSection) return;
-
-        workSection.querySelectorAll('.company-item[data-job-id]').forEach(item => {
-            item.setAttribute('tabindex', '0');
-            item.addEventListener('mouseenter', () => {
-                showJobOnMonitor(item.getAttribute('data-job-id'));
-            });
-            item.addEventListener('focusin', () => {
-                showJobOnMonitor(item.getAttribute('data-job-id'));
-            });
-        });
-
-        workSection.addEventListener('mouseleave', () => {
-            clearMonitorJob();
-        });
-        workSection.addEventListener('focusout', event => {
-            const next = event.relatedTarget;
-            if (next instanceof Node && workSection.contains(next)) return;
-            clearMonitorJob();
-        });
+    // The Experience list (T10): the monitor shows the active job while the section is in view, and the
+    // screen saver otherwise. The list's rows write the store; this only draws what it says.
+    function syncMonitorJob() {
+        const state = experienceStore.get();
+        const want = state.sectionActive ? state.selected : null;
+        if (want === activeJobId) return;
+        if (want) showJobOnMonitor(want);
+        else clearMonitorJob();
     }
 
     mountCss3dWorkCard();
     mountProjectScreen();
-    bindCompanyHoverPreview();
+    experienceStore.subscribe(syncMonitorJob);
+    syncMonitorJob();
     // The page's Work controls write to the store; the scene redraws from it (T9).
     projectsStore.subscribe(state => {
         updateLightFor(state);

@@ -42,3 +42,37 @@ export function screenInFrame(camera: THREE.Camera, screen: THREE.Mesh): ScreenI
         area: area / 4,
     };
 }
+
+/** An object's box on the screen, as shares of the window (0..1, y down). */
+export interface RectInFrame {
+    left: number;
+    top: number;
+    right: number;
+    bottom: number;
+}
+
+/**
+ * The box of an object in the frame (T10: the Experience panel must not cover the cube on the desk).
+ * It projects the eight corners of the object's bounding box, so it is a box around the object.
+ */
+export function objectInFrame(camera: THREE.Camera, object: THREE.Object3D): RectInFrame {
+    camera.updateMatrixWorld(true);
+    object.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(object);
+    const corners: THREE.Vector3[] = [];
+    for (const x of [box.min.x, box.max.x]) {
+        for (const y of [box.min.y, box.max.y]) {
+            for (const z of [box.min.z, box.max.z]) {
+                corners.push(new THREE.Vector3(x, y, z).project(camera));
+            }
+        }
+    }
+    const xs = corners.map(corner => corner.x);
+    const ys = corners.map(corner => corner.y);
+    return {
+        left: (Math.min(...xs) + 1) / 2,
+        right: (Math.max(...xs) + 1) / 2,
+        top: (1 - Math.max(...ys)) / 2,
+        bottom: (1 - Math.min(...ys)) / 2,
+    };
+}
