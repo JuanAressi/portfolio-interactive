@@ -34,15 +34,23 @@ async function captureWhenStable(page) {
 
 // The share pages, each to its image. A project's page is shown at rest: its capture, still, not scrolling.
 const TARGETS = [
-    ...LOCALES.map(locale => ({ path: `/og/${locale}/`, file: `public/og-${locale}.png`, reducedMotion: 'no-preference' })),
+    ...LOCALES.map(locale => ({ name: 'home', path: `/og/${locale}/`, file: `public/og-${locale}.png`, reducedMotion: 'no-preference' })),
+    // "How it's made" (T12b): the About pose with its title.
+    ...LOCALES.map(locale => ({ name: 'how', path: `/og/how/${locale}/`, file: `public/og-how-${locale}.png`, reducedMotion: 'no-preference' })),
     ...PROJECT_SLUGS.flatMap(slug =>
         LOCALES.map(locale => ({
+            name: 'project',
             path: `/og/project/${locale}/${slug}/`,
             file: `public/og-projects/${slug}-${locale}.png`,
             reducedMotion: 'reduce',
         }))
     ),
 ];
+
+// `--only=how` regenerates one group; the home and the projects keep their images (their framing is checked in T8).
+const only = process.argv.find(arg => arg.startsWith('--only='))?.slice('--only='.length);
+const SELECTED = only ? TARGETS.filter(target => target.name === only) : TARGETS;
+if (only && SELECTED.length === 0) throw new Error(`no share image group named ${only}`);
 
 // Refuses to run on software WebGL: the share image must be the scene as the GPU draws it.
 const server = await dev({ base: '/', server: { port: PORT }, logLevel: 'warn' });
@@ -55,7 +63,7 @@ try {
 }
 
 try {
-    for (const { path, file, reducedMotion } of TARGETS) {
+    for (const { path, file, reducedMotion } of SELECTED) {
         const context = await browser.newContext({
             viewport: SIZE,
             deviceScaleFactor: SUPERSAMPLING,

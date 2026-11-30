@@ -79,6 +79,14 @@ keys (`src/i18n/dictionaries.test.ts`). The monitor's job cards stay in `src/js/
   without WebGL, and with Save-Data (`navigator.connection.saveData`). Needs a fresh build; committed.
   Rerun when the scene, the lights or the Home camera change. On the real GPU like `og:generate`
   (`scripts/real-gpu.mjs`); it refuses a software renderer.
+- `npm run og:generate -- --only=how` — the same on the real GPU for the "How it's made" page only: `/og/how/<locale>/`
+  into `public/og-how-<locale>.png` (T12b). Use `--only=how` so the home and project images stay as they are.
+- `npm run perf:js` — measures the built JavaScript (gzip): what the home loads before the scene, and the whole build
+  (`scripts/measure-js.mjs`). The numbers committed in `docs/perf/js-size.json` are the "before" (847e1bc) and the
+  "after"; the e2e of "How it's made" fails when the build no longer matches the "after", so measure again and commit.
+  Lighthouse SEO is measured on the built site with `npx lighthouse@13 <url> --only-categories=seo` (Chromium from
+  Playwright through `CHROME_PATH`) and kept in `docs/perf/lighthouse-seo.json`. The page reads these files, and the
+  test counts, at build time (`src/data/build-facts.ts`).
 - `npm run icons:generate` — builds `favicon.ico` and `apple-touch-icon.png` from
   `public/favicon.svg`; also committed
 - `/styleguide/` — internal page (noindex, out of the sitemap) with the tokens, the type, the
@@ -347,4 +355,12 @@ Phase D — client pages
   returns (no frames in Chromium, reproduced with a two-page site), so those stay plain navigations. Unverified
   in a real browser: the transition's visual result (only that it starts and the page loads). Screenshots in
   `docs/screens/t9b/`. e2e: `tests/project-pages.spec.ts`.
-- [ ] T12b "How it's made" page
+- [x] T12b "How it's made" page: `/como-esta-hecho/` and `/en/how-its-made/` (`src/components/HowItsMade.astro`, the
+  words in `src/data/how-its-made.ts`, the numbers read at build time by `src/data/build-facts.ts`). No 3D scene. Sections:
+  the stack with the versions from `package.json`; the scene (draw calls and triangles before and after from
+  `docs/perf/baseline.json` and `gpu-d3d11.json`, and the before and after crops); the performance (JavaScript from
+  `js-size.json`, the frame p95 on the real GPU, the two quality tiers as `quality.ts` sets them); the quality (the unit
+  and browser test counts from the runs, CI, and the Lighthouse SEO from `lighthouse-seo.json`). SEO: canonical, hreflang,
+  the OG image of `/og/how/` (real GPU), and the sitemap. e2e: `tests/how-its-made.spec.ts`; units: `how-its-made`.
+  Screenshots in `docs/screens/t12b/`. Honest notes: the total JavaScript grew from T9 to T11 (the page says so), and the
+  frame p95 before and after are not comparable (Intel and AMD GPUs), so the page shows the frame only on the real GPU.
