@@ -20,6 +20,8 @@ const CARD = '[data-work-card="monitor"]';
 
 // Under software WebGL a frame takes seconds, enough to starve the main thread.
 async function skipWebGLDraws(page: Page): Promise<void> {
+    // Chromium only: Firefox and WebKit draw the scene for real (replacing the draw calls breaks their WebGL).
+    if (test.info().project.name !== 'chromium') return;
     await page.addInitScript(() => {
         for (const context of [WebGLRenderingContext, WebGL2RenderingContext]) {
             context.prototype.drawArrays = () => {};

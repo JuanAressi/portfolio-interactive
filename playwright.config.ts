@@ -22,6 +22,14 @@ export default defineConfig({
             name: 'chromium',
             use: { ...devices['Desktop Chrome'] },
         },
+        // Firefox and WebKit run only on request (`npm run test:e2e:browsers`): CI installs Chromium alone.
+        ...(process.env.CROSS_BROWSER || process.argv.some(arg => /firefox|webkit/.test(arg))
+            ? [
+                  // Firefox and WebKit draw the scene for real and take longer to boot it, under the parallel workers.
+                  { name: 'firefox', timeout: 120_000, use: { ...devices['Desktop Firefox'] } },
+                  { name: 'webkit', timeout: 120_000, use: { ...devices['Desktop Safari'] } },
+              ]
+            : []),
     ],
     webServer: {
         command: `npm run preview -- --host 127.0.0.1 --port ${PORT} --ignore-lock`,

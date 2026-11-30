@@ -12,6 +12,8 @@ const JOB_IDS = ['persiscal', 'ignitix', 'capgemini', 'secco', 'sacsi'] as const
 // This suite reads the DOM. Under software WebGL a frame takes seconds, so draws are skipped (as in
 // hud-polish.spec.ts). The panel-versus-cube test renders the real scene and does not skip them.
 async function skipWebGLDraws(page: Page): Promise<void> {
+    // Chromium only: Firefox and WebKit draw the scene for real (replacing the draw calls breaks their WebGL).
+    if (test.info().project.name !== 'chromium') return;
     await page.addInitScript(() => {
         for (const context of [WebGLRenderingContext, WebGL2RenderingContext]) {
             context.prototype.drawArrays = () => {};
