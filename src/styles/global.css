@@ -928,9 +928,48 @@ body::-webkit-scrollbar {
         height: calc(16px + 60px + 16px + env(safe-area-inset-bottom, 0px));
     }
 
-    /* One line signature per section on the phone: the one after the title is left out. */
-    #home .title ~ .flex.flex-col.gap-3 {
+    /* One line signature per section on the phone (T7c): its first row only. The extra blocks
+       (the second one in Home and About) are left out. */
+    .section-signature > :not(:first-child),
+    .section-signature--extra {
         display: none;
+    }
+
+    /* The decorative vertical lines and the progress bar on the right edge are desktop only. */
+    .vertical-line-wrapper,
+    #scroll-bar {
+        display: none;
+    }
+
+    /* Everything reads from the left on the phone, the lists included (T7c). Desktop keeps the
+       right-aligned panels of #work and #contact. */
+    .right-aligned-panel {
+        flex-direction: row;
+    }
+
+    .right-aligned-panel h2 {
+        text-align: left;
+    }
+
+    .right-aligned-panel .delay-1,
+    .right-aligned-panel .delay-2,
+    .right-aligned-panel .delay-3 {
+        justify-content: flex-start;
+    }
+
+    .right-aligned-panel .company-item {
+        flex-direction: row;
+    }
+
+    .right-aligned-panel .text-2xl.flex-row-reverse {
+        flex-direction: row;
+    }
+
+    /* The hovered line grows to the right of its own marker, as in the left-aligned list. */
+    .right-aligned-panel .company-item:hover .line,
+    .right-aligned-panel .company-item:focus-visible .line {
+        margin-left: 0;
+        margin-right: 1rem;
     }
 
     #content {

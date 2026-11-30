@@ -25,6 +25,17 @@ export function isNativeLayout(): boolean {
     return window.innerWidth < 768 || window.innerHeight < 600;
 }
 
+/**
+ * On the phone, the line a section must have passed to be the active one: the window's band plus 32
+ * px. A section scrolled to sits 16 px under the band (scrollToSection), so it is active with a 16 px
+ * margin; the page's own jump to a section's top stays inside the section above the next one, even
+ * when the section is short (T7c).
+ */
+function nativeReadingLine(): number {
+    const bandBottom = (document.getElementById('canvas-container')?.getBoundingClientRect().bottom ?? 0) + 12;
+    return bandBottom + 32;
+}
+
 function readScrollY(): number {
     return document.documentElement.scrollTop || document.body.scrollTop || 0;
 }
@@ -57,7 +68,9 @@ function initSectionNav(): (scrollPosition: number) => void {
     }
 
     return scrollPosition => {
-        const referenceY = scrollPosition + window.innerHeight * 0.5;
+        // On the phone the content starts under the window's band, not in the middle of the screen:
+        // a short section (Work, T7c) would otherwise lose to the next one when the page lands on it.
+        const referenceY = scrollPosition + (isNativeLayout() ? nativeReadingLine() : window.innerHeight * 0.5);
         let nextId = entries[0]?.id;
 
         for (const entry of entries) {
