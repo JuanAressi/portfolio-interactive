@@ -65,11 +65,12 @@ test.describe('Work section at 1440×900', () => {
         await expect(page.locator('[data-project-detail="voryn"]')).toBeHidden();
         await expect.poll(async () => (await lightOf(page)).color).toBe('#fb7185');
 
-        // Leaving the section takes the neutral low light back.
+        // Leaving the section: the Experience section shows its job card on the monitor (T10), so the
+        // light is the card's glow (MONITOR_GLOW_INTENSITY = 0.12 / 0.5), not the neutral one at rest.
         await page.locator('[data-nav="experience"]').click();
         await expect(page.locator('[data-nav="experience"]')).toHaveAttribute('aria-current', 'page');
         await expect.poll(async () => (await lightOf(page)).color).toBe('#f5f5f0');
-        await expect.poll(async () => (await lightOf(page)).intensity).toBeCloseTo(0.15, 2);
+        await expect.poll(async () => (await lightOf(page)).intensity).toBeCloseTo(0.24, 2);
 
         expect(problems.filter(problem => !SANDBOX_WARNING.test(problem))).toEqual([]);
     });

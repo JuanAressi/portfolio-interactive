@@ -2,7 +2,7 @@
 // scene.js only when the URL has ?debug=perf, so a normal visit never downloads or runs it.
 import * as THREE from 'three';
 import { cameraPathPose } from './camera-poses.ts';
-import { screenInFrame } from './monitor-screen.ts';
+import { objectInFrame, screenInFrame } from './monitor-screen.ts';
 import { monitorLightUniforms, setMonitorLight } from './monitor-light.ts';
 import { INVENTORY_VIEWPORTS, isFaceLevel } from './inventory-config.ts';
 import { buildInventory, type Inventory } from './scene-inventory.ts';
@@ -170,6 +170,11 @@ export function installPerfDebug({ renderer, scene, camera, parts, scrollFrame }
         /** Where the monitor's screen lands in the frame now (T7b): the framing rules are checked on it. */
         monitorScreen() {
             return screenInFrame(camera, parts.monitor.userData.screen);
+        },
+        /** Where the cube on the desk lands in the frame now (T10: the Experience panel must not cover it). */
+        cubeInFrame() {
+            const cube = scene.getObjectByName('cube-body');
+            return cube ? objectInFrame(camera, cube) : null;
         },
         inventory(progressSamples?: number): Inventory {
             return buildInventory(scene, {
