@@ -1,0 +1,83 @@
+---
+// The signature of the identity: a row of code lines (bars, squares and dots). Gray at rest; when
+// active, each item fades into its own gradient over 300 ms (no fade with reduced motion). Purely
+// decorative, so it is hidden from assistive technology.
+export type LineKind = 'bar' | 'square' | 'dot';
+export type LineGradient = 'gray' | 'pink' | 'orange' | 'green' | 'blue';
+
+export interface LineItem {
+    kind: LineKind;
+    /** The gradient it takes when active. Gray by default. */
+    gradient?: LineGradient;
+}
+
+interface Props {
+    items: LineItem[];
+    active?: boolean;
+    class?: string;
+}
+
+const { items, active = false, class: className } = Astro.props;
+---
+
+<div class:list={['line-signature', active && 'is-active', className]} aria-hidden="true">
+    {
+        items.map(item => (
+            <span class={`line-signature__item line-signature__item--${item.kind}`}>
+                <span class="line-signature__fill" style={`background: var(--gradient-${item.gradient ?? 'gray'});`} />
+            </span>
+        ))
+    }
+</div>
+
+<style>
+    .line-signature {
+        display: inline-flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .line-signature__item {
+        position: relative;
+        display: block;
+        flex: none;
+        background: var(--color-line-rest);
+        border-radius: var(--radius-pill);
+    }
+
+    .line-signature__item--bar {
+        width: 40px;
+        height: 4px;
+    }
+
+    .line-signature__item--square {
+        width: 6px;
+        height: 6px;
+        border-radius: 2px;
+    }
+
+    .line-signature__item--dot {
+        width: 6px;
+        height: 6px;
+        border-radius: var(--radius-pill);
+    }
+
+    .line-signature__fill {
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        opacity: 0;
+        transition: opacity 300ms ease;
+    }
+
+    .is-active .line-signature__fill {
+        opacity: 1;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .line-signature__fill {
+            transition: none;
+        }
+    }
+</style>

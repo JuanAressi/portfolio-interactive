@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@import './tokens.css';
 
 :root {
     --color-primary: oklch(58.5% 0.233 277.117);
@@ -19,7 +20,7 @@
 html {
     overflow-x: hidden;
     overflow-y: scroll;
-    background: #070b10;
+    background: var(--color-bg);
     /* Keep native scroll; hide OS scrollbar — custom #scroll-bar stays. */
     scrollbar-width: none; /* Firefox */
     -ms-overflow-style: none; /* legacy Edge */
@@ -33,7 +34,7 @@ body {
     position: relative;
     overflow-x: hidden;
     margin: 0;
-    background: #070b10;
+    background: var(--color-bg);
     scrollbar-width: none;
     -ms-overflow-style: none;
 }
@@ -69,7 +70,7 @@ body::-webkit-scrollbar {
     height: 100vh;
     z-index: 1;
     pointer-events: auto;
-    background: #070b10;
+    background: var(--color-bg);
 }
 
 #canvas-container canvas {
@@ -351,19 +352,19 @@ body::-webkit-scrollbar {
 
 /* Gradients */
 .gradient-gray {
-    background: linear-gradient(150deg, #64748b 0%, #94a3b8 100%);
+    background: var(--gradient-gray);
 }
 .gradient-pink {
-    background: linear-gradient(-30deg, #fb7185 24%, #fdba74 100%);
+    background: var(--gradient-pink);
 }
 .gradient-orange {
-    background: linear-gradient(195deg, #fb923c 0%, #fbbf24 100%);
+    background: var(--gradient-orange);
 }
 .gradient-green {
-    background: linear-gradient(125deg, #2dd4bf 0%, #86efac 100%);
+    background: var(--gradient-green);
 }
 .gradient-blue {
-    background: linear-gradient(66deg, #38bdf8 0%, #6366f1 100%);
+    background: var(--gradient-blue);
 }
 
 .dropdown-menu {

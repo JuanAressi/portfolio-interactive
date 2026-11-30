@@ -15,7 +15,7 @@ export default defineConfig({
     integrations: [
         sitemap({
             i18n: { defaultLocale: 'es', locales: { es: 'es', en: 'en' } },
-            filter: page => !new URL(page).pathname.includes('/og/'),
+            filter: page => !['/og/', '/styleguide/'].some(part => new URL(page).pathname.includes(part)),
         }),
     ],
     // The toolbar would sit on top of the bottom nav during development.

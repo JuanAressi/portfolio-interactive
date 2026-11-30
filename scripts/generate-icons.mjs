@@ -1,5 +1,6 @@
 // Builds favicon.ico and apple-touch-icon.png from public/favicon.svg.
 import { readFile, writeFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 
 const PUBLIC_DIR = new URL('../public/', import.meta.url);
@@ -42,4 +43,4 @@ await render(TOUCH_CUBE_SIZE)
     })
     .flatten({ background: TOUCH_BACKGROUND })
     .png()
-    .toFile(new URL('apple-touch-icon.png', PUBLIC_DIR).pathname);
+    .toFile(fileURLToPath(new URL('apple-touch-icon.png', PUBLIC_DIR)));
