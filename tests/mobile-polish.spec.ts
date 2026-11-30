@@ -1,0 +1,73 @@
+import { expect, test, type Page } from '@playwright/test';
+import { collectConsoleProblems } from './console-problems.ts';
+
+// The phone layout polish (T7c): one line signature per section, everything reads from the left,
+// and no decorative desktop element is seen on the phone.
+test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, contextOptions: { reducedMotion: 'reduce' } });
+
+const SECTIONS = ['home', 'work', 'about', 'contact'];
+
+async function openHome(page: Page) {
+    await page.goto('./');
+    await page.waitForFunction(() => document.getElementById('canvas-container')?.classList.contains('is-rendered'), null, {
+        timeout: 180_000,
+    });
+    await page.evaluate(() => document.fonts.ready);
+}
+
+test('each section shows exactly one line signature row on the phone', async ({ page }) => {
+    const problems = collectConsoleProblems(page);
+    await openHome(page);
+
+    const rows = await page.evaluate(ids =>
+        ids.map(id => {
+            const section = document.getElementById(id)!;
+            const visible = (el: Element) => getComputedStyle(el).display !== 'none' && el.getBoundingClientRect().width > 0;
+            const signatures = [...section.querySelectorAll('.section-signature')].filter(visible);
+            return {
+                id,
+                signatures: signatures.length,
+                rows: signatures.reduce((count, signature) => count + [...signature.children].filter(visible).length, 0),
+            };
+        }), SECTIONS);
+
+    for (const { id, signatures, rows: count } of rows) {
+        expect(signatures, `${id}: visible signatures`).toBe(1);
+        expect(count, `${id}: visible signature rows`).toBe(1);
+    }
+    expect(problems).toEqual([]);
+});
+
+test('no decorative desktop element is seen on the phone', async ({ page }) => {
+    await openHome(page);
+    const seen = await page.evaluate(() => {
+        const selectors = ['.vertical-line-wrapper', '.vertical-line', '.little-dot', '#scroll-bar'];
+        return selectors.flatMap(selector =>
+            [...document.querySelectorAll(selector)]
+                .filter(el => getComputedStyle(el).display !== 'none' && el.getBoundingClientRect().width > 0)
+                .map(() => selector));
+    });
+    expect(seen).toEqual([]);
+});
+
+test('the headings and the lists read from the left edge of the content', async ({ page }) => {
+    await openHome(page);
+    const edges = await page.evaluate(() => {
+        const paddingLeft = parseFloat(getComputedStyle(document.getElementById('content')!).paddingLeft);
+        const items = [...document.querySelectorAll<HTMLElement>('#work h2, #work .company-item, #about h2, #contact h2, #contact .company-item')];
+        return {
+            paddingLeft,
+            items: items.map(el => ({
+                id: el.closest('section')?.id ?? '',
+                text: el.textContent!.trim().slice(0, 20),
+                left: el.getBoundingClientRect().left,
+                align: getComputedStyle(el).textAlign,
+            })),
+        };
+    });
+    expect(edges.items.length).toBeGreaterThan(0);
+    for (const item of edges.items) {
+        expect(Math.abs(item.left - edges.paddingLeft), `${item.id} "${item.text}" starts at the left edge`).toBeLessThan(2);
+        expect(['left', 'start'], `${item.id} "${item.text}" is aligned left`).toContain(item.align);
+    }
+});

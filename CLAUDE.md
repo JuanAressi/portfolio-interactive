@@ -215,6 +215,13 @@ Phase B — redesign
   `uExposure` unchanged: the poster's mean luma is 0.88 of `main` (within −15 %). Desktop pixel for pixel
   equal to `main` at 1440×900. Screenshots at 390×844 in `docs/screens/t7/`. Known: the home window opens
   on the monitor's idle screen (the start pose is T8).
+- [x] T7c Mobile layout polish: one line signature row per section on the phone (its first row; the
+  extra blocks of Home and About are hidden), everything left-aligned (Experiencia and Contacto with
+  their lists), no vertical decorative lines or right progress bar on the phone. Desktop unchanged
+  (the rules sit in the native media block). On the phone the active section is the one that has
+  passed the window's band + 32 px (`scroll.ts`), not the middle of the screen: a short Work used to
+  lose to About when the page landed on it (`/en/#work`). e2e in `tests/mobile-polish.spec.ts`.
+  Screenshots in `docs/screens/t7c/`.
 - [ ] T7b Section-based camera (holds + transition bands)
 - [ ] T8 Hero
   - Nav entrance blocks clicks for ~1.46s (1.3s delay + pointer-events: none during animation). Fix as part of the hero entrance choreography.

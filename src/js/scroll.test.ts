@@ -240,6 +240,30 @@ describe('initScroll', () => {
         });
     });
 
+    it('on the phone, the section the page lands on stays active even when it is short', () => {
+        setViewport(390, 844);
+        // Work is 400 px tall, so About starts 400 px below it: the middle of the screen is past About.
+        const tops: Record<string, number> = { home: 0, work: 1000, about: 1400, contact: 1800 };
+        vi.spyOn(HTMLElement.prototype, 'offsetTop', 'get').mockImplementation(function (this: HTMLElement) {
+            return tops[this.id] ?? 0;
+        });
+        const canvas = document.createElement('div');
+        canvas.id = 'canvas-container';
+        canvas.getBoundingClientRect = () => ({ bottom: 333 }) as DOMRect;
+        document.body.append(canvas);
+        Object.defineProperty(document.documentElement, 'scrollHeight', { configurable: true, value: 3000 });
+        try {
+            initScroll();
+            setScrollY(1000);
+            window.dispatchEvent(new Event('scroll'));
+
+            expect(document.querySelector('[data-nav="work"]')!.getAttribute('aria-current')).toBe('page');
+            expect(document.querySelector('[data-nav="about"]')!.hasAttribute('aria-current')).toBe(false);
+        } finally {
+            delete (document.documentElement as unknown as Record<string, unknown>).scrollHeight;
+        }
+    });
+
     it('leaves the content alone on the native layout', () => {
         setViewport(390, 844);
         initScroll();
