@@ -5,6 +5,8 @@ import manropeUrl from '../assets/fonts/Manrope/Manrope-Variable-latin.woff2?url
 import SeoHead from './SeoHead.astro';
 import { GITHUB_URL, LINKEDIN_URL } from '../data/profile.ts';
 import { dictionaries, type Locale } from '../i18n/index.ts';
+import Button from './ui/Button.astro';
+import LineSignature from './ui/LineSignature.astro';
 
 interface Props {
     locale: Locale;
@@ -80,111 +82,34 @@ const t = dictionaries[locale];
                 id="content"
                 class="text-slate-200 text-shadow-red-900 relative flex flex-col z-2 px-10"
             >
-                <div id="home" class="flex flex-col justify-center min-h-screen relative">
+                <div id="home" class="hero flex flex-col justify-center min-h-screen relative">
+                    <!-- The identity: one row of lines, active in blue (T8). -->
+                    <LineSignature
+                        class="hero__signature"
+                        active
+                        items={[
+                            { kind: 'bar', gradient: 'blue' },
+                            { kind: 'square', gradient: 'blue' },
+                            { kind: 'bar', gradient: 'blue' },
+                            { kind: 'dot', gradient: 'blue' },
+                        ]}
+                    />
 
-                    <!-- Entry section: name and title -->
-                    <div class="home-content flex gap-6">
-                        <!-- Vertical line -->
-                        <div class="vertical-line-wrapper flex flex-col items-center gap-3 py-2">
-                            <span class="little-dot"></span>
-                            <span class="vertical-line"></span>
-                            <span class="little-dot"></span>
-                        </div>
+                    <h1 data-glitch class="hero__name">Juan Aressi</h1>
+                    <p data-glitch class="hero__role">{t.hero.role}</p>
+                    <p data-glitch class="hero__pitch">{t.hero.pitch}</p>
 
-                        <!-- Content -->
-                        <div class="flex flex-col gap-6">
-                            <div class="flex flex-col gap-3 section-signature">
-                                <div class="flex gap-4 delay-1">
-                                    <span
-                                        class="square horizontal-fade-in horizontal-fade-in-1"
-                                    ></span>
-                                    <span
-                                        class="line line-4 gradient-green horizontal-fade-in horizontal-fade-in-2"
-                                    ></span>
-                                    <span
-                                        class="line line-3 gradient-blue horizontal-fade-in horizontal-fade-in-3"
-                                    ></span>
-                                </div>
+                    <div class="hero__actions">
+                        <Button href="#work" variant="primary" data-scroll-to="work">{t.hero.work}</Button>
+                        <Button href="#contact" variant="secondary" data-scroll-to="contact">
+                            {t.hero.contact}
+                        </Button>
+                    </div>
 
-                                <div class="flex gap-4 delay-2">
-                                    <span
-                                        class="line line-2 gradient-gray horizontal-fade-in horizontal-fade-in-1"
-                                    ></span>
-                                    <span
-                                        class="dot horizontal-fade-in horizontal-fade-in-2"
-                                    ></span>
-                                    <span
-                                        class="line line-4 gradient-orange horizontal-fade-in horizontal-fade-in-3"
-                                    ></span>
-                                    <span
-                                        class="dot horizontal-fade-in horizontal-fade-in-4"
-                                    ></span>
-                                </div>
-
-                                <div class="flex gap-4 delay-3">
-                                    <span
-                                        class="line line-5 gradient-pink horizontal-fade-in horizontal-fade-in-1"
-                                    ></span>
-                                    <span
-                                        class="square horizontal-fade-in horizontal-fade-in-2"
-                                    ></span>
-                                    <span
-                                        class="line line-4 gradient-gray horizontal-fade-in horizontal-fade-in-3"
-                                    ></span>
-                                </div>
-                            </div>
-
-                            <div class="title mb-9 horizontal-fade-in">
-                                <h1 class="text-7xl font-bold text-slate-200 mb-2 tracking-tight">
-                                    Juan Aressi
-                                </h1>
-
-                                <div class="text-rotator relative mt-2 min-h-[2.5rem]">
-                                    <p data-glitch class="text-2xl text-gray mb-2 absolute top-0 left-0 rotating-text active">
-                                        {t.header.title}
-                                    </p>
-
-                                    <p data-glitch class="text-2xl text-gray mb-2 absolute top-0 left-0 rotating-text">
-                                        {t.header.profession}
-                                    </p>
-                                </div>
-                            </div>
-
-                            <div class="flex flex-col gap-3 section-signature section-signature--extra">
-                                <div class="flex gap-4 delay-2">
-                                    <span
-                                        class="line line-5 gradient-gray horizontal-fade-in horizontal-fade-in-1"
-                                    ></span>
-                                    <span
-                                        class="square horizontal-fade-in horizontal-fade-in-2"
-                                    ></span>
-                                    <span
-                                        class="line line-2 gradient-blue horizontal-fade-in horizontal-fade-in-3"
-                                    ></span>
-                                    <span
-                                        class="dot horizontal-fade-in horizontal-fade-in-4"
-                                    ></span>
-                                </div>
-
-                                <div class="flex gap-4 delay-1">
-                                    <span
-                                        class="dot horizontal-fade-in horizontal-fade-in-1"
-                                    ></span>
-                                    <span
-                                        class="line line-2 gradient-orange horizontal-fade-in horizontal-fade-in-2"
-                                    ></span>
-                                    <span
-                                        class="square horizontal-fade-in horizontal-fade-in-3"
-                                    ></span>
-                                    <span
-                                        class="line line-3 gradient-green horizontal-fade-in horizontal-fade-in-4"
-                                    ></span>
-                                    <span
-                                        class="dot horizontal-fade-in horizontal-fade-in-5"
-                                    ></span>
-                                </div>
-                            </div>
-                        </div>
+                    <!-- Hidden with the first scroll; static with reduced motion (scroll.ts, global.css). -->
+                    <div class="hero__scroll" aria-hidden="true">
+                        <span class="hero__scroll-line"></span>
+                        <span class="hero__scroll-text">{t.hero.scroll}</span>
                     </div>
                 </div>
 

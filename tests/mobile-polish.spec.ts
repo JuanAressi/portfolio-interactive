@@ -23,11 +23,16 @@ test('each section shows exactly one line signature row on the phone', async ({ 
         ids.map(id => {
             const section = document.getElementById(id)!;
             const visible = (el: Element) => getComputedStyle(el).display !== 'none' && el.getBoundingClientRect().width > 0;
-            const signatures = [...section.querySelectorAll('.section-signature')].filter(visible);
+            const signatures = [...section.querySelectorAll('.section-signature, .hero__signature')].filter(visible);
             return {
                 id,
                 signatures: signatures.length,
-                rows: signatures.reduce((count, signature) => count + [...signature.children].filter(visible).length, 0),
+                // The hero's line signature is one row; a section's signature is its rows.
+                rows: signatures.reduce(
+                    (count, signature) =>
+                        count + (signature.classList.contains('hero__signature') ? 1 : [...signature.children].filter(visible).length),
+                    0
+                ),
             };
         }), SECTIONS);
 

@@ -49,10 +49,7 @@ for (const { locale, route, other, otherPath } of ROUTES) {
                     t.about['paragraph-3'],
                     t.about['paragraph-4'],
                 ]);
-                await expect(page.locator('.rotating-text')).toHaveText([
-                    t.header.title,
-                    t.header.profession,
-                ]);
+                await expect(page.locator('.hero__role')).toHaveText(t.hero.role);
                 await expect(page.locator('#contact a')).toContainText([
                     t.contact.email,
                     t.contact.github,

@@ -135,8 +135,7 @@ body::-webkit-scrollbar {
     overflow: visible;
     z-index: 30;
     opacity: 0;
-    pointer-events: none;
-    animation: bottom-nav-enter 700ms cubic-bezier(0.22, 1, 0.36, 1) forwards 1.3s;
+    animation: bottom-nav-enter 500ms cubic-bezier(0.22, 1, 0.36, 1) forwards 0.3s;
     max-width: calc(100vw - 1.5rem);
 }
 
@@ -161,12 +160,10 @@ body::-webkit-scrollbar {
     0% {
         opacity: 0;
         transform: translateX(-50%) translateY(1.75rem);
-        pointer-events: none;
     }
     100% {
         opacity: 1;
         transform: translateX(-50%) translateY(0);
-        pointer-events: auto;
     }
 }
 
@@ -423,85 +420,6 @@ body::-webkit-scrollbar {
     pointer-events: auto;
 }
 
-.text-rotator p {
-    position: absolute;
-}
-
-.text-rotator p:nth-child(1) {
-    animation: text1 12s infinite;
-}
-
-.text-rotator p:nth-child(2) {
-    animation: text2 12s infinite;
-}
-
-/* Fade intermedio con blur suave */
-@keyframes text1 {
-    0% {
-        opacity: 0;
-        transform: translateY(1rem);
-        filter: blur(6px);
-    }
-    3.125% {
-        opacity: 1;
-        transform: translateY(0);
-        filter: blur(0px);
-    } /* fade in intermedio (0.375s) */
-    46.875% {
-        opacity: 1;
-        transform: translateY(0);
-        filter: blur(0px);
-    } /* visible 5.25s */
-    50% {
-        opacity: 0;
-        transform: translateY(-1rem);
-        filter: blur(6px);
-    } /* fade out intermedio (0.375s) */
-    96.875% {
-        opacity: 0;
-        transform: translateY(-1rem);
-        filter: blur(6px);
-    } /* oculto 5.625s */
-    96.876% {
-        opacity: 0;
-        transform: translateY(1rem);
-        filter: blur(6px);
-    } /* reset abajo */
-    100% {
-        opacity: 0;
-        transform: translateY(1rem);
-        filter: blur(6px);
-    }
-}
-
-@keyframes text2 {
-    0% {
-        opacity: 0;
-        transform: translateY(1rem);
-        filter: blur(6px);
-    }
-    50% {
-        opacity: 0;
-        transform: translateY(1rem);
-        filter: blur(6px);
-    } /* espera hasta que text1 termine fade out */
-    53.125% {
-        opacity: 1;
-        transform: translateY(0);
-        filter: blur(0px);
-    } /* fade in intermedio (0.375s) */
-    96.875% {
-        opacity: 1;
-        transform: translateY(0);
-        filter: blur(0px);
-    } /* visible 5.25s */
-    100% {
-        opacity: 0;
-        transform: translateY(-1rem);
-        filter: blur(6px);
-    } /* fade out intermedio (0.375s) */
-}
-
 .nav-label {
     position: absolute;
     top: calc(100% + 0.25rem);
@@ -594,9 +512,108 @@ body::-webkit-scrollbar {
     overflow: hidden;
 }
 
-.monitor-job-card[data-idle='true'] {
-    opacity: 0;
+/* At rest the card shows the screen saver (T8): dark, with the line motif in gray. */
+.monitor-job-card {
+    position: relative;
 }
+
+.monitor-job-card[data-idle='true'] {
+    padding: 0;
+    background-color: #0b1016;
+    background-image: none;
+}
+
+.monitor-saver {
+    display: none;
+    position: absolute;
+    inset: 0;
+    flex-direction: column;
+    justify-content: center;
+    gap: 44px;
+    padding: 0 14%;
+}
+
+.monitor-job-card[data-idle='true'] .monitor-saver {
+    display: flex;
+}
+
+.monitor-saver__row {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+}
+
+.monitor-saver__item {
+    position: relative;
+    display: block;
+    flex: none;
+    background: var(--color-line-rest);
+    border-radius: var(--radius-pill);
+}
+
+.monitor-saver__item--bar {
+    width: 150px;
+    height: 12px;
+}
+
+.monitor-saver__item--square {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+}
+
+.monitor-saver__item--dot {
+    width: 12px;
+    height: 12px;
+}
+
+/* Each row starts 4 s after the one above and is lit for about 3 s of its 24 s cycle. */
+.monitor-saver__item::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--row-gradient);
+    opacity: 0;
+    animation: saver-lit 24s linear infinite;
+    animation-delay: calc(var(--row) * 4s);
+}
+
+@keyframes saver-lit {
+    0% {
+        opacity: 1;
+    }
+    12% {
+        opacity: 1;
+    }
+    13%,
+    100% {
+        opacity: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .monitor-saver__item::after,
+    .hero__scroll-line::after {
+        animation: none;
+    }
+
+    .hero__scroll-line::after {
+        transform: scaleY(1);
+    }
+
+    .hero__signature,
+    .hero__name,
+    .hero__role,
+    .hero__pitch,
+    .hero__actions,
+    .hero__scroll {
+        animation: none;
+        opacity: 1;
+        transform: none;
+    }
+}
+
 
 .monitor-job-card__header {
     display: flex;
@@ -793,51 +810,146 @@ body::-webkit-scrollbar {
     animation-delay: 1.85s;
 }
 
-/* Hero: entrance timing (no more loader gate — starts ~1.1s earlier than the
-   old loader-paced sequence so the name appears promptly on load). */
-#home .vertical-line-wrapper {
-    animation-duration: 0.66s;
-    animation-delay: 0.36s;
-}
-#home .vertical-line {
-    animation-duration: 0.66s;
-    animation-delay: 0.36s;
+/* Hero (T8): the identity line, the name, the role in mono, the pitch, the two buttons and the scroll
+   cue. The whole entrance ends by 800 ms; the nav joins at 300 ms and takes clicks from the first frame. */
+.hero {
+    align-items: flex-start;
 }
 
-.home-content .horizontal-fade-in-1 {
-    animation: horizontal-fade-in 530ms cubic-bezier(0.22, 1, 0.36, 1) forwards 0.1s;
-}
-.home-content .horizontal-fade-in-2 {
-    animation: horizontal-fade-in 570ms cubic-bezier(0.22, 1, 0.36, 1) forwards 0.23s;
-}
-.home-content .horizontal-fade-in-3 {
-    animation: horizontal-fade-in 600ms cubic-bezier(0.22, 1, 0.36, 1) forwards 0.33s;
-}
-.home-content .horizontal-fade-in-4 {
-    animation: horizontal-fade-in 600ms cubic-bezier(0.22, 1, 0.36, 1) forwards 0.43s;
-}
-.home-content .horizontal-fade-in-5 {
-    animation: horizontal-fade-in 530ms cubic-bezier(0.22, 1, 0.36, 1) forwards 0.16s;
-}
-
-.home-content .title.horizontal-fade-in {
+.hero__signature {
+    margin-bottom: 28px;
     opacity: 0;
-    transform: translateX(100%);
-    animation: horizontal-fade-in 670ms cubic-bezier(0.22, 1, 0.36, 1) forwards 0.56s;
+    animation: hero-in 300ms ease-out forwards;
 }
 
-.home-content .delay-1 span {
-    animation-delay: 0.7s;
+.hero__name {
+    margin: 0;
+    font-size: 80px;
+    font-weight: 700;
+    line-height: 1.02;
+    letter-spacing: -0.02em;
+    color: var(--color-text);
+    opacity: 0;
+    animation: hero-in 480ms cubic-bezier(0.22, 1, 0.36, 1) 80ms forwards;
 }
-.home-content .delay-2 span {
-    animation-delay: 0.8s;
+
+.hero__role {
+    margin: 18px 0 0;
+    font-family: var(--font-mono);
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-meta);
+    opacity: 0;
+    animation: hero-in 360ms cubic-bezier(0.22, 1, 0.36, 1) 200ms forwards;
 }
-.home-content .delay-3 span {
-    animation-delay: 0.9s;
+
+.hero__pitch {
+    margin: 16px 0 0;
+    max-width: 34rem;
+    font-size: 20px;
+    line-height: 1.5;
+    color: var(--color-text-2);
+    opacity: 0;
+    animation: hero-in 360ms cubic-bezier(0.22, 1, 0.36, 1) 260ms forwards;
 }
-.home-content .delay-4 span {
-    animation-delay: 0.99s;
+
+.hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 32px;
+    opacity: 0;
+    animation: hero-in 360ms cubic-bezier(0.22, 1, 0.36, 1) 340ms forwards;
 }
+
+.hero__scroll {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    margin-top: 56px;
+    opacity: 0;
+    animation: hero-in 300ms ease-out 500ms forwards;
+}
+
+.hero__scroll-line {
+    position: relative;
+    display: block;
+    width: 2px;
+    height: 56px;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.14);
+}
+
+.hero__scroll-line::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--gradient-blue);
+    transform: scaleY(0);
+    transform-origin: top;
+    animation: hero-scroll-fill 2400ms ease-in-out infinite;
+}
+
+.hero__scroll-text {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    color: var(--color-meta);
+}
+
+/* The first scroll hides the cue (scroll.ts sets is-scrolled on the root). */
+.is-scrolled .hero__scroll {
+    opacity: 0 !important;
+}
+
+@keyframes hero-in {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes hero-scroll-fill {
+    0% {
+        transform: scaleY(0);
+        transform-origin: top;
+    }
+    50% {
+        transform: scaleY(1);
+        transform-origin: top;
+    }
+    50.01% {
+        transform: scaleY(1);
+        transform-origin: bottom;
+    }
+    100% {
+        transform: scaleY(0);
+        transform-origin: bottom;
+    }
+}
+
+@media (max-width: 767px), (max-height: 599px) {
+    .hero__pitch {
+        font-size: 18px;
+    }
+
+    /* The cue stays above the nav pill (60 px, 16 px from the bottom). */
+    .hero__scroll {
+        margin-top: 24px;
+    }
+
+    .hero__scroll-line {
+        height: 40px;
+    }
+}
+
 
 @media (prefers-reduced-motion: reduce) {
     .horizontal-fade-in,
@@ -846,7 +958,6 @@ body::-webkit-scrollbar {
     .horizontal-fade-in-3,
     .horizontal-fade-in-4,
     .horizontal-fade-in-5,
-    .home-content .title.horizontal-fade-in,
     .delay-1 span,
     .delay-2 span,
     .delay-3 span,
@@ -863,7 +974,6 @@ body::-webkit-scrollbar {
     .horizontal-fade-in-3,
     .horizontal-fade-in-4,
     .horizontal-fade-in-5,
-    .home-content .title.horizontal-fade-in,
     .delay-1 span,
     .delay-2 span,
     .delay-3 span,
@@ -874,22 +984,6 @@ body::-webkit-scrollbar {
     #bottom-nav {
         transform: translateX(-50%) !important;
         pointer-events: auto !important;
-    }
-
-    .text-rotator p:nth-child(1),
-    .text-rotator p:nth-child(2) {
-        animation: none !important;
-    }
-
-    .text-rotator p:nth-child(1) {
-        opacity: 1;
-        position: relative;
-        filter: none;
-        transform: none;
-    }
-
-    .text-rotator p:nth-child(2) {
-        display: none;
     }
 
     .nav-label {
@@ -1039,7 +1133,7 @@ body::-webkit-scrollbar {
         align-items: center;
         border-radius: var(--radius-pill);
         transform: translateY(1.75rem);
-        animation: bottom-nav-enter-native 700ms cubic-bezier(0.22, 1, 0.36, 1) forwards 1.3s;
+        animation: bottom-nav-enter-native 500ms cubic-bezier(0.22, 1, 0.36, 1) forwards 0.3s;
     }
 
     #bottom-nav > .relative {
@@ -1121,12 +1215,10 @@ body::-webkit-scrollbar {
     0% {
         opacity: 0;
         transform: translateY(1.75rem);
-        pointer-events: none;
     }
     100% {
         opacity: 1;
         transform: translateY(0);
-        pointer-events: auto;
     }
 }
 

@@ -5,9 +5,12 @@ export const es = {
             'Ingeniero en Sistemas y desarrollador full stack de Argentina. Diseño y desarrollo sitios y sistemas web con movimiento e interacción.',
         role: 'Desarrollador full stack',
     },
-    header: {
-        title: 'Ingeniero en Sistemas',
-        profession: 'Desarrollador Full Stack',
+    hero: {
+        role: 'INGENIERO EN SISTEMAS · DESARROLLADOR FULL STACK',
+        pitch: 'Diseño y desarrollo sitios y sistemas web con movimiento e interacción.',
+        work: 'Ver trabajos',
+        contact: 'Hablemos',
+        scroll: 'SCROLL',
     },
     work: {
         title: 'Experiencia laboral',

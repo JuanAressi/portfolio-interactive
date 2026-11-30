@@ -70,7 +70,8 @@ test.describe('with motion allowed', () => {
         baseURL,
     }) => {
         const rendered = await renderedTexts(browser, './', baseURL!);
-        expect(rendered).toHaveLength(18);
+        // The hero's name, role and pitch, then every section's texts (the name is glitched too, T8).
+        expect(rendered).toHaveLength(19);
         expect(rendered.every(text => text.trim() !== '')).toBe(true);
 
         await prepare(page);

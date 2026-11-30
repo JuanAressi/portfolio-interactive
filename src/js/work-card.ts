@@ -11,6 +11,27 @@ const TECHS_LABEL: Record<'en' | 'es', string> = {
     es: 'Tecnologías utilizadas',
 };
 
+// The screen saver at rest (T8): rows of the line motif. Each row lights up for a moment, one after
+// the other, every 4 s (global.css). Its colors are the section palette's gradients.
+const SAVER_ROWS: Array<{ gradient: string; items: Array<'bar' | 'square' | 'dot'> }> = [
+    { gradient: 'blue', items: ['bar', 'square', 'bar', 'dot'] },
+    { gradient: 'green', items: ['dot', 'bar', 'square', 'bar'] },
+    { gradient: 'orange', items: ['square', 'bar', 'dot'] },
+    { gradient: 'pink', items: ['bar', 'dot', 'square', 'bar', 'dot'] },
+    { gradient: 'blue', items: ['dot', 'square', 'bar'] },
+    { gradient: 'green', items: ['bar', 'square', 'dot', 'bar'] },
+];
+
+function saverMarkup(): string {
+    const rows = SAVER_ROWS.map(
+        (row, index) =>
+            `<div class="monitor-saver__row" style="--row: ${index}; --row-gradient: var(--gradient-${row.gradient});">` +
+            row.items.map(kind => `<span class="monitor-saver__item monitor-saver__item--${kind}"></span>`).join('') +
+            '</div>'
+    );
+    return `<div class="monitor-saver" aria-hidden="true">${rows.join('')}</div>`;
+}
+
 /**
  * Build a monitor preview DOM node (fixed 960×508 for CSS3D scale math).
  *
@@ -37,6 +58,7 @@ export function createMonitorJobCard(): HTMLElement {
         <p class="monitor-job-card__techs-label" data-work-field="techs-label"></p>
         <ul class="monitor-job-card__techs" data-work-field="techs"></ul>
       </div>
+      ${saverMarkup()}
     `;
 
     setMonitorJobIdle(root);
@@ -121,7 +143,8 @@ export function setMonitorJobIdle(root: HTMLElement): void {
     root.classList.remove('monitor-job-card--empty-body');
     root.removeAttribute('aria-label');
     delete root.dataset.activeJob;
-    root.style.opacity = '0';
+    // At rest the screen shows its screen saver (T8), so the card stays visible.
+    root.style.opacity = '1';
     root.setAttribute('data-idle', 'true');
 }
 

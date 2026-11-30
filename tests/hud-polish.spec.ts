@@ -132,7 +132,8 @@ test.describe('HUD polish', () => {
             return result;
         }, CARD_SELECTOR);
 
-        expect(palette.idleOpacity).toBe('0');
+        // At rest the card shows its screen saver, so it is visible too (T8).
+        expect(palette.idleOpacity).toBe('1');
         expect(palette.activeOpacity).toBe('1');
         expect(palette.background).toBe('rgb(245, 245, 240)');
         expect(palette.foreground).toBe('rgb(17, 24, 39)');
