@@ -23,6 +23,18 @@ export function initLanguageMenu(): void {
         });
     });
 
+    // The phone's pill in the window (T7): the same switch, with the same hash.
+    document.querySelectorAll<HTMLAnchorElement>('.native-lang a').forEach(link => {
+        link.addEventListener('click', event => {
+            if (link.getAttribute('aria-current')) {
+                event.preventDefault();
+            } else {
+                link.hash = location.hash;
+                markLanguageSwitch();
+            }
+        });
+    });
+
     document.addEventListener('click', () => {
         dropdown.classList.remove('active');
         trigger.setAttribute('aria-expanded', 'false');
