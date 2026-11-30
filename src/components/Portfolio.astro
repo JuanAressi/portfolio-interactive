@@ -3,9 +3,10 @@ import { getRelativeLocaleUrl } from 'astro:i18n';
 import '../styles/global.css';
 import '../styles/projects.css';
 import '../styles/experience.css';
+import '../styles/about-contact.css';
 import manropeUrl from '../assets/fonts/Manrope/Manrope-Variable-latin.woff2?url';
 import SeoHead from './SeoHead.astro';
-import { GITHUB_URL, LINKEDIN_URL } from '../data/profile.ts';
+import { COMPANY, GITHUB_URL, LINKEDIN_URL } from '../data/profile.ts';
 import { dictionaries, type Locale } from '../i18n/index.ts';
 import Button from './ui/Button.astro';
 import LineSignature from './ui/LineSignature.astro';
@@ -26,6 +27,18 @@ const { locale } = Astro.props;
 const t = dictionaries[locale];
 // The Experience list, newest first, and the line motif of its rows: green when the row is active (T10).
 const jobs = getExperienceJobs(locale);
+// The About and Contact line signatures: gray at rest, orange while the section is in view (T11).
+const ACCENT_LINES = [
+    { kind: 'bar' as const, gradient: 'orange' as const },
+    { kind: 'square' as const, gradient: 'orange' as const },
+    { kind: 'bar' as const, gradient: 'orange' as const },
+    { kind: 'dot' as const, gradient: 'orange' as const },
+];
+// The stack shown in About, as the project lists it (T11).
+const STACK = ['LARAVEL', 'NEXT.JS', 'REACT', 'ASTRO', 'THREE.JS', 'TYPESCRIPT'];
+const CV_URL = `${import.meta.env.BASE_URL}assets/Juan-Aressi-CV.pdf`;
+// The page that tells how the site is made: Spanish at /, English at /en/ (T12b).
+const howItsMadePath = locale === 'en' ? `${import.meta.env.BASE_URL}en/how-its-made/` : `${import.meta.env.BASE_URL}como-esta-hecho/`;
 const ROW_LINES = [
     { kind: 'bar' as const, gradient: 'green' as const },
     { kind: 'square' as const, gradient: 'green' as const },
@@ -304,282 +317,57 @@ const cardLines = (project: Project) => [
                     </div>
                 </section>
 
-                <!-- About Me -->
-                <div id="about" class="flex flex-col justify-center min-h-screen text-slate-200">
-                    <div class="flex gap-6">
-                        <!-- Vertical line -->
-                        <div
-                            class="vertical-line-wrapper flex flex-col items-center gap-3 pt-4 pb-2"
-                        >
-                            <span class="little-dot"></span>
-                            <span class="vertical-line"></span>
-                            <span class="little-dot"></span>
-                        </div>
-
-                        <div class="flex flex-col gap-6">
-                            <h2 data-glitch class="m-0 text-5xl horizontal-fade-in horizontal-fade-in-1">
-                                {t.about.title}
-                            </h2>
-
-                            <div class="flex flex-col gap-3 section-signature">
-                                <div class="flex gap-4 delay-1">
-                                    <span
-                                        class="line line-5 gradient-orange horizontal-fade-in horizontal-fade-in-1"
-                                    ></span>
-                                    <span
-                                        class="square horizontal-fade-in horizontal-fade-in-2"
-                                    ></span>
-                                    <span
-                                        class="line line-2 gradient-gray horizontal-fade-in horizontal-fade-in-3"
-                                    ></span>
-                                    <span
-                                        class="dot horizontal-fade-in horizontal-fade-in-4"
-                                    ></span>
-                                </div>
-
-                                <div class="flex gap-4 delay-2">
-                                    <span
-                                        class="dot horizontal-fade-in horizontal-fade-in-1"
-                                    ></span>
-                                    <span
-                                        class="line line-2 gradient-green horizontal-fade-in horizontal-fade-in-2"
-                                    ></span>
-                                    <span
-                                        class="square horizontal-fade-in horizontal-fade-in-3"
-                                    ></span>
-                                    <span
-                                        class="line line-3 gradient-pink horizontal-fade-in horizontal-fade-in-4"
-                                    ></span>
-                                    <span
-                                        class="dot horizontal-fade-in horizontal-fade-in-5"
-                                    ></span>
-                                </div>
-                            </div>
-
-                            <div
-                                class="flex w-full max-w-2xl flex-col gap-2 text-xl"
-                                data-about-copy
-                            >
-                                <p data-glitch>{t.about['paragraph-1']}</p>
-
-                                <p data-glitch>{t.about['paragraph-2']}</p>
-
-                                <p data-glitch>{t.about['paragraph-3']}</p>
-
-                                <p data-glitch>{t.about['paragraph-4']}</p>
-                            </div>
-
-                            <div class="flex flex-col gap-3 section-signature section-signature--extra">
-                                <div class="flex gap-4 delay-1">
-                                    <span
-                                        class="square horizontal-fade-in horizontal-fade-in-2"
-                                    ></span>
-                                    <span
-                                        class="line line-4 gradient-pink horizontal-fade-in horizontal-fade-in-3"
-                                    ></span>
-                                    <span
-                                        class="line line-3 gradient-green horizontal-fade-in horizontal-fade-in-4"
-                                    ></span>
-                                </div>
-
-                                <div class="flex gap-4 delay-2">
-                                    <span
-                                        class="line line-2 gradient-gray horizontal-fade-in horizontal-fade-in-1"
-                                    ></span>
-                                    <span
-                                        class="dot horizontal-fade-in horizontal-fade-in-2"
-                                    ></span>
-                                    <span
-                                        class="line line-4 gradient-orange horizontal-fade-in horizontal-fade-in-3"
-                                    ></span>
-                                    <span
-                                        class="dot horizontal-fade-in horizontal-fade-in-4"
-                                    ></span>
-                                </div>
-
-                                <div class="flex gap-4 delay-3">
-                                    <span
-                                        class="line line-5 gradient-green horizontal-fade-in horizontal-fade-in-1"
-                                    ></span>
-                                    <span
-                                        class="square horizontal-fade-in horizontal-fade-in-2"
-                                    ></span>
-                                    <span
-                                        class="line line-4 gradient-gray horizontal-fade-in horizontal-fade-in-3"
-                                    ></span>
-                                </div>
-                            </div>
-                        </div>
+                <!-- About me (T11): the text on a solid panel on the left on the desktop; in the column on the phone.
+                     Its line signature is gray at rest and orange while the section is in view (section-signature.ts). -->
+                <section id="about" class="about" aria-labelledby="about-title" data-section-signature>
+                    <div class="about__panel">
+                        <h2 id="about-title" data-glitch class="about__title">{t.about.title}</h2>
+                        <LineSignature class="about__lines" items={ACCENT_LINES} />
+                        <p class="about__text" data-about-copy data-glitch>{t.about.text}</p>
+                        <ul class="about__stack" aria-label="Stack">
+                            {
+                                STACK.map(item => (
+                                    <li>{item}</li>
+                                ))
+                            }
+                        </ul>
                     </div>
-                </div>
+                </section>
 
-                <!-- Contact -->
-                <div id="contact" class="flex flex-col justify-center min-h-screen">
-                    <div class="right-aligned-panel flex gap-6">
-                        <!-- Vertical line -->
-                        <div
-                            class="vertical-line-wrapper flex flex-col items-center gap-3 pt-4 pb-2"
-                        >
-                            <span class="little-dot"></span>
-                            <span class="vertical-line"></span>
-                            <span class="little-dot"></span>
+                <!-- Contact (T11): the message to write, the links, and the credits. The line signature works as in About. -->
+                <section id="contact" class="contact" aria-labelledby="contact-title" data-section-signature>
+                    <div class="contact__panel">
+                        <h2 id="contact-title" data-glitch class="contact__title">{t.contact.title}</h2>
+                        <LineSignature class="contact__lines" items={ACCENT_LINES} />
+                        <p class="contact__text">{t.contact.text}</p>
+                        <div class="contact__actions">
+                            <Button href="mailto:Juan.Aressi@hotmail.com" variant="primary">{t.contact.email}</Button>
+                            <Button href={LINKEDIN_URL} variant="secondary" target="_blank" rel="noopener noreferrer">
+                                {t.contact.linkedin}
+                            </Button>
                         </div>
-
-                        <div class="flex flex-col gap-6">
-                            <h2 data-glitch class="m-0 text-5xl horizontal-fade-in horizontal-fade-in-1">
-                                {t.contact.title}
-                            </h2>
-
-                            <div class="flex flex-col gap-3 section-signature">
-                                <div class="flex gap-4 delay-1">
-                                    <span
-                                        class="line line-4 gradient-green horizontal-fade-in horizontal-fade-in-1"
-                                    ></span>
-                                    <span
-                                        class="square horizontal-fade-in horizontal-fade-in-2"
-                                    ></span>
-                                    <span
-                                        class="line line-2 gradient-blue horizontal-fade-in horizontal-fade-in-3"
-                                    ></span>
-                                    <span
-                                        class="dot horizontal-fade-in horizontal-fade-in-4"
-                                    ></span>
-                                </div>
-
-                                <div class="flex gap-4 delay-2">
-                                    <span
-                                        class="dot horizontal-fade-in horizontal-fade-in-1"
-                                    ></span>
-                                    <span
-                                        class="line line-3 gradient-pink horizontal-fade-in horizontal-fade-in-2"
-                                    ></span>
-                                    <span
-                                        class="square horizontal-fade-in horizontal-fade-in-3"
-                                    ></span>
-                                    <span
-                                        class="line line-2 gradient-gray horizontal-fade-in horizontal-fade-in-4"
-                                    ></span>
-                                </div>
-                            </div>
-
-                            <div class="flex flex-col gap-3">
-                                <!-- Email -->
-                                <a
-                                    class="flex items-center company-item"
-                                    href="mailto:Juan.Aressi@hotmail.com"
-                                >
-                                    <span class="text-2xl flex items-center gap-2 flex-row-reverse">
-                                        <svg
-                                            fill="none"
-                                            viewBox="0 0 24 24"
-                                            stroke-width="1.5"
-                                            stroke="currentColor"
-                                            class="size-6 shrink-0"
-                                            aria-hidden="true"
-                                        >
-                                            <path
-                                                stroke-linecap="round"
-                                                stroke-linejoin="round"
-                                                d="M21.75 9v.906a2.25 2.25 0 0 1-1.183 1.981l-6.478 3.488M2.25 9v.906a2.25 2.25 0 0 0 1.183 1.981l6.478 3.488m8.839 2.51-4.66-2.51m0 0-1.023-.55a2.25 2.25 0 0 0-2.134 0l-1.022.55m0 0-4.661 2.51m16.5 1.615a2.25 2.25 0 0 1-2.25 2.25h-15a2.25 2.25 0 0 1-2.25-2.25V8.844a2.25 2.25 0 0 1 1.183-1.981l7.5-4.039a2.25 2.25 0 0 1 2.134 0l7.5 4.039a2.25 2.25 0 0 1 1.183 1.98V19.5Z"
-                                            />
-                                        </svg>
-                                        <span class="line line-5 gradient-blue w-0"></span>
-
-                                        <span data-glitch>{t.contact.email}</span>
-                                    </span>
+                        <ul class="contact__links">
+                            <li>
+                                <a class="contact__link" href={GITHUB_URL} target="_blank" rel="noopener noreferrer">
+                                    {t.contact.github}
                                 </a>
-
-                                <!-- GitHub -->
-                                <a
-                                    class="flex items-center company-item"
-                                    href={GITHUB_URL}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                >
-                                    <span class="text-2xl flex items-center gap-2 flex-row-reverse">
-                                        <svg
-                                            width="24"
-                                            height="24"
-                                            viewBox="0 0 24 24"
-                                            fill="none"
-                                            stroke="currentColor"
-                                            stroke-width="2"
-                                            stroke-linecap="round"
-                                            stroke-linejoin="round"
-                                            class="size-6 shrink-0"
-                                            aria-hidden="true"
-                                        >
-                                            <path
-                                                d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"
-                                            />
-                                            <path d="M9 18c-4.51 2-5-2-7-2" />
-                                        </svg>
-                                        <span class="line line-2 gradient-orange w-0"></span>
-                                        <span data-glitch>{t.contact.github}</span>
-                                    </span>
-                                </a>
-
-                                <!-- LinkedIn -->
-                                <a
-                                    class="flex items-center company-item"
-                                    href={LINKEDIN_URL}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                >
-                                    <span class="text-2xl flex items-center gap-2 flex-row-reverse">
-                                        <svg
-                                            width="24"
-                                            height="24"
-                                            viewBox="0 0 24 24"
-                                            fill="none"
-                                            stroke="currentColor"
-                                            stroke-width="1.5"
-                                            stroke-linecap="round"
-                                            stroke-linejoin="round"
-                                            class="size-6 shrink-0"
-                                            aria-hidden="true"
-                                        >
-                                            <path
-                                                d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"
-                                            />
-                                            <rect width="4" height="12" x="2" y="9" />
-                                            <circle cx="4" cy="4" r="2" />
-                                        </svg>
-                                        <span class="line line-4 gradient-pink w-0"></span>
-                                        <span data-glitch>{t.contact.linkedin}</span>
-                                    </span>
-                                </a>
-
-                                <!-- Download CV -->
-                                <a
-                                    class="flex items-center company-item"
-                                    href={`${import.meta.env.BASE_URL}assets/Juan-Aressi-CV.pdf`}
-                                    download
-                                >
-                                    <span class="text-2xl flex items-center gap-2 flex-row-reverse">
-                                        <svg
-                                            fill="none"
-                                            viewBox="0 0 24 24"
-                                            stroke-width="1.5"
-                                            stroke="currentColor"
-                                            class="size-6 shrink-0"
-                                            aria-hidden="true"
-                                        >
-                                            <path
-                                                stroke-linecap="round"
-                                                stroke-linejoin="round"
-                                                d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"
-                                            />
-                                        </svg>
-                                        <span class="line line-3 gradient-green w-0"></span>
-
-                                        <span data-glitch>{t.contact.cv}</span>
-                                    </span>
-                                </a>
-                            </div>
-                        </div>
+                            </li>
+                            <li>
+                                <a class="contact__link" href={CV_URL} download>{t.contact.cv}</a>
+                            </li>
+                        </ul>
                     </div>
-                </div>
+
+                    <footer class="contact__footer">
+                        <p class="contact__credit">
+                            {t.footer.rights} ·{' '}
+                            <a href={COMPANY.url} target="_blank" rel="noopener noreferrer">
+                                {t.footer.cubrama} <span aria-hidden="true">↗</span>
+                            </a>
+                        </p>
+                        <a class="contact__how" href={howItsMadePath}>{t.footer.how}</a>
+                    </footer>
+                </section>
             </div>
         </div>
 

@@ -35,21 +35,21 @@ export const en: Dictionary = {
         title: 'Experience',
     },
     about: {
-        title: "Hi, I'm Juan",
-        'paragraph-1': "I'm a Systems Engineer and Full Stack Developer from Argentina.",
-        'paragraph-2':
-            'My journey in technology started with a curiosity about how things work, which evolved into a career building solutions that make a difference',
-        'paragraph-3':
-            'I transform ideas into innovative digital solutions, creating products that combine functionality, design, and real value for users',
-        'paragraph-4':
-            'With expertise in modern web technologies, I specialize in developing scalable applications that combine beautiful design with robust functionality, focusing on clean code, user-centered design, and continuous learning',
+        title: 'About me',
+        text: "I'm Juan, a Systems Engineer from Rosario, Argentina. For over five years I've built web products end to end, from systems in Laravel and Next.js to sites with motion and 3D like this one. I like the technical side to go unnoticed: everything should load fast, read clearly and feel good to use. I work in Spanish and English.",
     },
     contact: {
-        title: "Let's get in touch",
-        email: 'Email',
+        title: 'Got a project?',
+        text: 'Tell me what you have in mind: a website, a custom system or a job opportunity.',
+        email: 'Email me',
         github: 'GitHub',
         linkedin: 'LinkedIn',
         cv: 'Download CV',
+    },
+    footer: {
+        rights: '© 2026 Juan Aressi',
+        cubrama: 'Co-founder of Cubrama',
+        how: "How it's made",
     },
     navbar: {
         home: 'Home',

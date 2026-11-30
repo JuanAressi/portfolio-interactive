@@ -81,17 +81,20 @@ test.describe('head', () => {
             const person = JSON.parse(
                 (await page.locator('script[type="application/ld+json"]').textContent())!
             );
+            // The profile links of Contact (the credit to Cubrama is not one of them, T11).
             const contactLinks = await page
-                .locator('#contact a[target="_blank"]')
+                .locator('#contact a[target="_blank"]:not(.contact__credit a)')
                 .evaluateAll(links => links.map(link => (link as HTMLAnchorElement).href));
 
+            // The same profiles, once each; the order is not the point.
+            expect([...person.sameAs].sort()).toEqual([...contactLinks].sort());
             expect(person).toEqual({
                 '@context': 'https://schema.org',
                 '@type': 'Person',
                 name: 'Juan Aressi',
                 jobTitle: dictionaries[locale].meta.role,
                 url: canonical,
-                sameAs: contactLinks,
+                sameAs: person.sameAs,
                 worksFor: {
                     '@type': 'Organization',
                     name: 'Cubrama',

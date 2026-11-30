@@ -33,21 +33,21 @@ export const es = {
         title: 'Experiencia',
     },
     about: {
-        title: 'Hola, soy Juan',
-        'paragraph-1': 'Soy Ingeniero en Sistemas y Desarrollador Full Stack de Argentina.',
-        'paragraph-2':
-            'Mi viaje en la tecnología comenzó con curiosidad sobre cómo funcionan las cosas, que evolucionó en una carrera construyendo soluciones que hagan una diferencia',
-        'paragraph-3':
-            'Transformo ideas en soluciones digitales innovadoras, creando productos que combinan funcionalidad, diseño y valor real para los usuarios',
-        'paragraph-4':
-            'Con expertise en tecnologías web modernas, me especializo en desarrollar aplicaciones escalables que combinan diseño elegante con funcionalidad robusta, enfocándome en código limpio, diseño centrado en el usuario y aprendizaje continuo',
+        title: 'Sobre mí',
+        text: 'Soy Juan, Ingeniero en Sistemas de Rosario, Argentina. Hace más de cinco años que desarrollo productos web de punta a punta: desde sistemas en Laravel y Next.js hasta sitios con movimiento y 3D como este. Me gusta que lo técnico no se note: que todo cargue rápido, se entienda y se disfrute. Trabajo en español e inglés.',
     },
     contact: {
-        title: 'Hablemos',
-        email: 'Correo',
+        title: '¿Tenés un proyecto?',
+        text: 'Contame qué tenés en mente: un sitio, un sistema a medida o una propuesta de trabajo.',
+        email: 'Escribime',
         github: 'GitHub',
         linkedin: 'LinkedIn',
         cv: 'Descargar CV',
+    },
+    footer: {
+        rights: '© 2026 Juan Aressi',
+        cubrama: 'Cofundador de Cubrama',
+        how: 'Cómo está hecho',
     },
     navbar: {
         home: 'Inicio',

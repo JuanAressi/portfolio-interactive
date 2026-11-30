@@ -295,7 +295,19 @@ Phase B — redesign
   Known, outside T10: a page opened on `#experience` on the phone lands with the section’s top under the window
   (the browser’s own fragment jump runs after `scroll.ts` placed it, so the 16 px under the band is lost).
   Not changed here: it is the same in `main`.
-- [ ] T11 About and Contact
+- [x] T11 About and Contact: About is the text on a solid panel on the left (desktop, clear of the monitor),
+  the stack chips in mono, and its line signature is gray at rest and orange while the section is in view
+  (`data-section-signature`, `src/js/section-signature.ts`). Contact: "¿Tenés un proyecto?" / "Got a project?",
+  the primary mailto button and LinkedIn, GitHub and the CV in a row, and the footer (credit to Cubrama with the
+  link, and "Cómo está hecho" / "How it's made", which the T12b page answers). The copy is in
+  `src/i18n/es.ts` and `en.ts` (`about.text`, `contact.*`, `footer.*`). Styles in `src/styles/about-contact.css`.
+  The camera poses did not change, so the share image and the posters did not need a regeneration. `#work` lands
+  on Projects (`LEGACY_SECTION_HASHES` in `src/js/scroll.ts`). The console prints one `console.info` line with the
+  name and the link (`src/js/signature.ts`); `tests/console-problems.ts` counts only errors and warnings, and
+  `collectConsoleSignature` reads the line. `public/humans.txt`. e2e: `tests/about-contact.spec.ts`; units:
+  `section-signature`, `signature`, `scroll-hash`. Screenshots in `docs/screens/t11/`. Left for a cleanup: the
+  dead rules of the old lists in `global.css` (`.company-item`, `.right-aligned-panel`, `.vertical-line`,
+  `.little-dot`, `.horizontal-fade-in`, `.section-signature`).
 - [ ] T12 Final QA and Lighthouse
   - npm audit: 15 dev-only vulnerabilities (eslint, @gltf-transform/cli).
 
