@@ -1,0 +1,154 @@
+---
+import { getRelativeLocaleUrl } from 'astro:i18n';
+import '../styles/global.css';
+import '../styles/project-page.css';
+import manropeUrl from '../assets/fonts/Manrope/Manrope-Variable-latin.woff2?url';
+import SeoHead from './SeoHead.astro';
+import Button from './ui/Button.astro';
+import LineSignature from './ui/LineSignature.astro';
+import { NAME } from '../data/profile.ts';
+import { getProject, nextProject, projectPath, type ProjectLocale, type ProjectSlug } from '../data/projects.ts';
+import { dictionaries, type Locale } from '../i18n/index.ts';
+
+// A project's own page (T9b): the same identity and tokens as the home, and no 3D scene. The hero is the
+// monitor's capture: its view-transition name is the screen's (projects.css), so the browser moves one into
+// the other when the visitor goes from the Work section to the page.
+interface Props {
+    locale: Locale;
+    slug: ProjectSlug;
+}
+
+const { locale, slug } = Astro.props;
+const project = getProject(slug)!;
+const next = nextProject(slug);
+const t = dictionaries[locale];
+const lang = locale as ProjectLocale;
+const other: Locale = locale === 'es' ? 'en' : 'es';
+const paths: Record<Locale, string> = { es: projectPath('es', slug), en: projectPath('en', slug) };
+const statusLabel = project.status === 'live' ? t.projects.statusLive : t.projects.statusDevelopment;
+const { hero, long } = project.captures.desktop;
+const longMobile = project.captures.mobile.long;
+const base = import.meta.env.BASE_URL;
+const share = `${base}og-projects/${slug}-${locale}.png`;
+const jsonLd = {
+    '@type': 'CreativeWork',
+    name: project.name,
+    description: project.description[lang],
+    url: paths[locale],
+    dateCreated: project.year,
+    keywords: project.tags[lang].join(', '),
+    author: { '@type': 'Person', name: NAME },
+    isBasedOn: project.url,
+};
+const lines = (gradient: 'blue' | 'pink') => [
+    { kind: 'bar' as const, gradient },
+    { kind: 'square' as const, gradient },
+    { kind: 'dot' as const, gradient },
+];
+const color = project.slug === 'voryn' ? 'blue' : 'pink';
+const LANGUAGES: Array<{ locale: Locale; label: string }> = [
+    { locale: 'en', label: 'English' },
+    { locale: 'es', label: 'Español' },
+];
+---
+
+<!doctype html>
+<html lang={locale}>
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <SeoHead
+            locale={locale}
+            page={{
+                title: `${project.name} — ${NAME}`,
+                description: project.description[lang],
+                paths,
+                image: share,
+                jsonLd,
+            }}
+        />
+        <link rel="preload" href={manropeUrl} as="font" type="font/woff2" crossorigin />
+    </head>
+    <body>
+        <header class="project-page__top">
+            <a class="project-page__back" href={`${getRelativeLocaleUrl(locale, '/')}#projects`}>
+                ← {t.projects.title}
+            </a>
+            <nav class="project-page__languages" aria-label={t.navbar.translate}>
+                {
+                    LANGUAGES.map(language => (
+                        <a
+                            href={paths[language.locale]}
+                            hreflang={language.locale}
+                            aria-current={language.locale === locale ? 'true' : undefined}
+                        >
+                            {language.locale.toUpperCase()}
+                        </a>
+                    ))
+                }
+            </nav>
+        </header>
+
+        <main class="project-page__main">
+            <section class="project-page__intro">
+                <LineSignature class="project-page__signature" active items={lines(color)} />
+                <p class="project-page__meta">{project.year} · {statusLabel}</p>
+                <h1 class="project-page__name">{project.name}</h1>
+                <p class="project-page__lead">{project.description[lang]}</p>
+                <div class="project-page__actions">
+                    <Button href={project.url} variant="secondary" target="_blank" rel="noopener noreferrer">
+                        {t.projects.visit}
+                    </Button>
+                </div>
+            </section>
+
+            <figure class="project-page__hero">
+                <img
+                    class="project-page__hero-image"
+                    src={hero.src}
+                    width={hero.width}
+                    height={hero.height}
+                    alt={`${t.projects.captureOf} ${project.name}`}
+                    decoding="async"
+                />
+            </figure>
+
+            <section class="project-page__what" aria-labelledby="project-what">
+                <h2 id="project-what" class="project-page__heading">{t.projects.whatIDid}</h2>
+                <ul class="project-page__list">
+                    {project.highlights[lang].map(item => (
+                        <li>{item}</li>
+                    ))}
+                </ul>
+                <ul class="project-page__tags">
+                    {project.tags[lang].map(tag => (
+                        <li>{tag}</li>
+                    ))}
+                </ul>
+            </section>
+
+            <section class="project-page__full" aria-labelledby="project-full">
+                <h2 id="project-full" class="project-page__heading">{t.projects.fullSite}</h2>
+                <picture>
+                    <source media="(max-width: 767px)" srcset={longMobile.src} width={longMobile.width} height={longMobile.height} />
+                    <img
+                        class="project-page__long"
+                        src={long.src}
+                        width={long.width}
+                        height={long.height}
+                        alt={`${t.projects.captureOf} ${project.name}`}
+                        loading="lazy"
+                        decoding="async"
+                    />
+                </picture>
+            </section>
+
+            <nav class="project-page__next" aria-label={t.projects.next}>
+                <a href={projectPath(lang, next.slug)} class="project-page__next-link">
+                    <span class="project-page__meta">{t.projects.next}</span>
+                    <strong class="project-page__next-name">{next.name}</strong>
+                </a>
+            </nav>
+        </main>
+    </body>
+</html>

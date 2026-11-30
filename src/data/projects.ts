@@ -138,6 +138,12 @@ export function getProject(slug: string): Project | undefined {
     return PROJECTS.find(project => project.slug === slug);
 }
 
+/** The project after this one, in the order of PROJECTS; the last one leads to the first. */
+export function nextProject(slug: ProjectSlug): Project {
+    const index = PROJECTS.findIndex(project => project.slug === slug);
+    return PROJECTS[(index + 1) % PROJECTS.length];
+}
+
 /** The project's own page (T9b): `/trabajos/<slug>/` in Spanish, `/en/work/<slug>/` in English. */
 export function projectPath(locale: ProjectLocale, slug: ProjectSlug): string {
     const base = import.meta.env.BASE_URL.replace(/\/$/, '');

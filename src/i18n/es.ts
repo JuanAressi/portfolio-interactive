@@ -24,6 +24,10 @@ export const es = {
         statusDevelopment: 'En desarrollo',
         statusLive: 'En línea',
         siteFrame: 'Sitio web del proyecto',
+        captureOf: 'Captura de',
+        backToWork: 'Todos los trabajos',
+        next: 'Siguiente proyecto',
+        fullSite: 'Sitio completo',
     },
     experience: {
         title: 'Experiencia',

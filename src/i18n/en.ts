@@ -26,6 +26,10 @@ export const en: Dictionary = {
         statusDevelopment: 'In development',
         statusLive: 'Live',
         siteFrame: 'The project website',
+        captureOf: 'Capture of',
+        backToWork: 'All work',
+        next: 'Next project',
+        fullSite: 'Full site',
     },
     experience: {
         title: 'Experience',

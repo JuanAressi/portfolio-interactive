@@ -69,7 +69,8 @@ keys (`src/i18n/dictionaries.test.ts`). The monitor's job cards stay in `src/js/
   Every model ends as one mesh per material (`join`, `prune`); the keyboard and the books share one
   material because the scene overrides their color (`merge-materials`)
 - `npm run og:generate` — captures the internal `/og/<locale>/` pages into `public/og-<locale>.png`
-  (1200×630) over its own dev server. Rerun it when the name, the role (`meta.role`) or the scene
+  (1200×630) over its own dev server, and the internal `/og/project/<locale>/<slug>/` pages (the project on
+  the monitor, still) into `public/og-projects/<slug>-<locale>.png` (T9b; the project list is in the script). Rerun it when the name, the role (`meta.role`) or the scene
   change; the PNGs are committed and neither the build nor CI generates them. Like
   `poster:generate`, it launches Chromium on the real GPU (`scripts/real-gpu.mjs`: D3D11 on Windows,
   GL/EGL elsewhere) and fails if WebGL is SwiftShader or llvmpipe
@@ -281,7 +282,7 @@ Phase B — redesign
   needed for the site to run (CORS otherwise); Chrome warns about it, so the frame exists only while shown.
   Posters and OG regenerated (the room's idle light changed). e2e: `tests/projects.spec.ts`; units:
   `projects-state`, `projects-dom`, `project-screen`, `project-explore`, `src/data/projects`. Screenshots in
-  `docs/screens/t9/`. Known: the "Ver caso" links go to the project pages of T9b (404 until then).
+  `docs/screens/t9/`. The "Ver caso" links go to the project pages of T9b.
 - [ ] T10 Accessible experience
 - [ ] T11 About and Contact
 - [ ] T12 Final QA and Lighthouse
@@ -311,5 +312,16 @@ Phase C — scene performance (no visual changes; compare against `main` with sc
 
 Phase D — client pages
 
-- [ ] T9b One page per project
+- [x] T9b One page per project: `/trabajos/<slug>/` and `/en/work/<slug>/`, generated from `src/data/projects.ts`
+  (`src/pages/trabajos/[slug].astro`, `src/pages/en/work/[slug].astro`, `src/components/ProjectPage.astro`):
+  the hero is the capture, then what I did, the tags, the full capture in normal scroll (the phone's on the
+  phone), the links to the site and the back link to Work, and the next project. No 3D scene. Metadata per
+  page (`SeoHead`'s `page` prop): title, description, canonical, hreflang, article OG with the project's
+  share image (`public/og-projects/`, GPU, from `/og/project/…`). In the sitemap, not in `/og/`.
+  View transition: the Work section's screen and the hero share the name `project-capture`. The project
+  pages declare `@view-transition { navigation: auto }`; the home declares it only when a project link is
+  followed (`projects-dom.ts`). A static opt-in on the home stalled the page after language switches and
+  returns (no frames in Chromium, reproduced with a two-page site), so those stay plain navigations. Unverified
+  in a real browser: the transition's visual result (only that it starts and the page loads). Screenshots in
+  `docs/screens/t9b/`. e2e: `tests/project-pages.spec.ts`.
 - [ ] T12b "How it's made" page

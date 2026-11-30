@@ -1,0 +1,13 @@
+---
+// A project page (T9b): one static page per project, in Spanish (no prefix) and in English (/en/work/).
+import ProjectPage from '../../components/ProjectPage.astro';
+import { PROJECTS, type ProjectSlug } from '../../data/projects.ts';
+
+export function getStaticPaths() {
+    return PROJECTS.map(project => ({ params: { slug: project.slug } }));
+}
+
+const slug = Astro.params.slug as ProjectSlug;
+---
+
+<ProjectPage locale="es" slug={slug} />

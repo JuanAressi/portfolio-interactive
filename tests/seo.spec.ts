@@ -180,7 +180,17 @@ test.describe('crawlers', () => {
         const pageUrls = [...sitemap.matchAll(/<loc>(.+?)<\/loc>/g)].map(match => match[1]);
         const paths = pageUrls.map(url => new URL(url).pathname).sort();
         const base = new URL(baseURL!).pathname;
-        expect(paths).toEqual([base, `${base}en/`]);
+        // The home in both languages, and the four project pages (T9b). The alternates are the home's.
+        expect(paths).toEqual(
+            [
+                base,
+                `${base}en/`,
+                `${base}en/work/sofigior/`,
+                `${base}en/work/voryn/`,
+                `${base}trabajos/sofigior/`,
+                `${base}trabajos/voryn/`,
+            ].sort()
+        );
 
         const alternates = [...sitemap.matchAll(/hreflang="(\w+)"/g)].map(match => match[1]);
         expect(alternates.sort()).toEqual(['en', 'en', 'es', 'es']);
