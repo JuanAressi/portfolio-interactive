@@ -73,15 +73,22 @@ const tiers = () => ({
     low: getTierSettings('low', 2),
 });
 
-interface Lighthouse {
-    /** The SEO category of Lighthouse on the built page, 0 to 100. */
-    seo: number;
-    version: string;
-    measuredAt: string;
-    url: string;
+export interface LighthouseRun {
+    route: string;
+    path: string;
+    device: 'desktop' | 'mobile';
+    scores: { performance: number; accessibility: number; 'best-practices': number; seo: number };
+    metrics: { fcpMs: number; lcpMs: number; tbtMs: number; cls: number; siMs: number };
 }
 
-const lighthouse = (): Lighthouse => readJson<Lighthouse>('docs/perf/lighthouse-seo.json');
+export interface Lighthouse {
+    /** When the "after" runs were measured (docs/perf/lighthouse.json, `npm run lighthouse`). */
+    measuredAt: string;
+    after: { measuredAt: string; runs: LighthouseRun[] };
+    before: { measuredAt: string; runs: LighthouseRun[] } | null;
+}
+
+const lighthouse = (): Lighthouse => readJson<Lighthouse>('docs/perf/lighthouse.json');
 
 function runTests(command: string, args: string[]): string {
     return execFileSync(process.execPath, [command, ...args], {
@@ -117,7 +124,7 @@ function testCounts(): TestCounts {
         const unit = JSON.parse(readFileSync(unitFile, 'utf8')) as { numTotalTests: number; numPassedTests: number };
 
         const listed = JSON.parse(
-            runTests(join(ROOT, 'node_modules/@playwright/test/cli.js'), ['test', '--list', '--reporter=json'])
+            runTests(join(ROOT, 'node_modules/@playwright/test/cli.js'), ['test', '--list', '--project=chromium', '--reporter=json'])
         ) as { suites: Array<{ specs?: Array<{ tests: unknown[] }>; suites?: unknown[] }> };
         let e2e = 0;
         const walk = (suite: { specs?: Array<{ tests: unknown[] }>; suites?: unknown[] }) => {
