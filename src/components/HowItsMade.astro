@@ -32,7 +32,7 @@ const fill = (template: string, values: Record<string, string | number>) =>
 
 // The GPU's name without the driver's wrapping: "AMD Radeon RX 5500 XT".
 const gpuName = facts.frame.gpu.replace(/^ANGLE \([^,]+, /, '').split(' (0x')[0];
-const lighthouseDate = new Date(facts.lighthouse.measuredAt).toLocaleDateString(numberLocale, {
+const lighthouseDate = new Date(facts.lighthouse.after.measuredAt).toLocaleDateString(numberLocale, {
     year: 'numeric',
     month: 'long',
     day: 'numeric',
@@ -181,12 +181,30 @@ const lines = [
                     })}
                 </p>
                 <p class="how__text">{text.qualityCI}</p>
-                <p class="how__text">
-                    {fill(text.qualitySEO, {
-                        seo: facts.lighthouse.seo,
-                        date: lighthouseDate,
-                    })}
-                </p>
+                <p class="how__text">{fill(text.lighthouseTitle, { date: lighthouseDate })}</p>
+                <table class="how__table">
+                    <thead>
+                        <tr>
+                            {text.lighthouseHead.map(head => (
+                                <th scope="col">{head}</th>
+                            ))}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {
+                            facts.lighthouse.after.runs.map(run => (
+                                <tr>
+                                    <th scope="row">{text.lighthouseRoutes[run.route as keyof typeof text.lighthouseRoutes]}</th>
+                                    <td>{text.lighthouseDevices[run.device]}</td>
+                                    <td>{run.scores.performance}</td>
+                                    <td>{run.scores.accessibility}</td>
+                                    <td>{run.scores['best-practices']}</td>
+                                    <td>{run.scores.seo}</td>
+                                </tr>
+                            ))
+                        }
+                    </tbody>
+                </table>
             </section>
 
             <section class="how__block" aria-labelledby="how-images">

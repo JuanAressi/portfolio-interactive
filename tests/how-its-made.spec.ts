@@ -63,12 +63,12 @@ for (const locale of ['es', 'en'] as const) {
         const after = readJson<{ results: Array<{ mode: string; viewport: string; section: string; calls: number; triangles: number }> }>(
             'docs/perf/gpu-d3d11.json'
         );
-        const rows = page.locator('.how__table tbody tr');
+        const rows = page.locator('.how__table').first().locator('tbody tr');
         await expect(rows).toHaveCount(4);
         for (const section of ['home', 'work', 'about', 'contact'] as const) {
             const b = baseline.results.find(r => r.mode === 'gl-egl' && r.viewport === 'desktop' && r.section === section)!;
             const a = after.results.find(r => r.mode === 'd3d11' && r.viewport === 'desktop' && r.section === section)!;
-            const row = page.locator('.how__table tbody tr', {
+            const row = page.locator('.how__table').first().locator('tbody tr', {
                 has: page.locator('th', { hasText: text.sceneSections[section] }),
             });
             await expect(row.locator('td').nth(0)).toHaveText(`${nf(locale, b.calls)} → ${nf(locale, a.calls)}`);
@@ -91,7 +91,7 @@ for (const locale of ['es', 'en'] as const) {
         const block = page.locator('.how__block', { has: page.locator('h2', { hasText: text.qualityTitle }) });
         const list = execFileSync(
             process.execPath,
-            [join(ROOT, 'node_modules/@playwright/test/cli.js'), 'test', '--list', '--reporter=json'],
+            [join(ROOT, 'node_modules/@playwright/test/cli.js'), 'test', '--list', '--project=chromium', '--reporter=json'],
             { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }
         );
         const e2e = countListed(JSON.parse(list));

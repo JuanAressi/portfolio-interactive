@@ -1,0 +1,313 @@
+{
+  "measuredAt": "2026-11-30T17:42:28.572Z",
+  "lighthouse": "13.6.0",
+  "gpu": "AMD Radeon RX 5500 XT (Direct3D 11), real GPU",
+  "note": "Lighthouse 13 on the built site (astro preview), desktop preset and the default mobile preset (simulated throttling, 4x CPU).",
+  "targets": {
+    "accessibility": 95,
+    "best-practices": 95,
+    "seo": 95,
+    "performanceDesktop": 90,
+    "performanceMobile": 80
+  },
+  "before": {
+    "commit": "671eabc (main)",
+    "measuredAt": "2026-11-30T17:44:01.043Z",
+    "runs": [
+      {
+        "route": "home-es",
+        "path": "/",
+        "device": "desktop",
+        "scores": {
+          "performance": 90,
+          "accessibility": 100,
+          "best-practices": 100,
+          "seo": 100
+        },
+        "metrics": {
+          "fcpMs": 250,
+          "lcpMs": 414,
+          "tbtMs": 260,
+          "cls": 0,
+          "siMs": 747
+        }
+      },
+      {
+        "route": "home-es",
+        "path": "/",
+        "device": "mobile",
+        "scores": {
+          "performance": 97,
+          "accessibility": 98,
+          "best-practices": 100,
+          "seo": 100
+        },
+        "metrics": {
+          "fcpMs": 907,
+          "lcpMs": 1660,
+          "tbtMs": 195,
+          "cls": 0.002,
+          "siMs": 1177
+        }
+      },
+      {
+        "route": "home-en",
+        "path": "/en/",
+        "device": "desktop",
+        "scores": {
+          "performance": 100,
+          "accessibility": 100,
+          "best-practices": 100,
+          "seo": 100
+        },
+        "metrics": {
+          "fcpMs": 246,
+          "lcpMs": 590,
+          "tbtMs": 29,
+          "cls": 0,
+          "siMs": 372
+        }
+      },
+      {
+        "route": "home-en",
+        "path": "/en/",
+        "device": "mobile",
+        "scores": {
+          "performance": 98,
+          "accessibility": 98,
+          "best-practices": 100,
+          "seo": 100
+        },
+        "metrics": {
+          "fcpMs": 906,
+          "lcpMs": 1660,
+          "tbtMs": 143,
+          "cls": 0.001,
+          "siMs": 1137
+        }
+      },
+      {
+        "route": "project-voryn-es",
+        "path": "/trabajos/voryn/",
+        "device": "desktop",
+        "scores": {
+          "performance": 100,
+          "accessibility": 100,
+          "best-practices": 100,
+          "seo": 100
+        },
+        "metrics": {
+          "fcpMs": 205,
+          "lcpMs": 445,
+          "tbtMs": 0,
+          "cls": 0,
+          "siMs": 205
+        }
+      },
+      {
+        "route": "project-voryn-es",
+        "path": "/trabajos/voryn/",
+        "device": "mobile",
+        "scores": {
+          "performance": 99,
+          "accessibility": 100,
+          "best-practices": 100,
+          "seo": 100
+        },
+        "metrics": {
+          "fcpMs": 754,
+          "lcpMs": 1954,
+          "tbtMs": 0,
+          "cls": 0,
+          "siMs": 754
+        }
+      },
+      {
+        "route": "how-it-is-made-es",
+        "path": "/como-esta-hecho/",
+        "device": "desktop",
+        "scores": {
+          "performance": 100,
+          "accessibility": 100,
+          "best-practices": 100,
+          "seo": 100
+        },
+        "metrics": {
+          "fcpMs": 205,
+          "lcpMs": 205,
+          "tbtMs": 0,
+          "cls": 0,
+          "siMs": 205
+        }
+      },
+      {
+        "route": "how-it-is-made-es",
+        "path": "/como-esta-hecho/",
+        "device": "mobile",
+        "scores": {
+          "performance": 100,
+          "accessibility": 100,
+          "best-practices": 100,
+          "seo": 100
+        },
+        "metrics": {
+          "fcpMs": 753,
+          "lcpMs": 1655,
+          "tbtMs": 0,
+          "cls": 0,
+          "siMs": 753
+        }
+      }
+    ]
+  },
+  "after": {
+    "commit": "671eabc (chore/final-qa)",
+    "measuredAt": "2026-11-30T17:42:28.572Z",
+    "runs": [
+      {
+        "route": "home-es",
+        "path": "/",
+        "device": "desktop",
+        "scores": {
+          "performance": 91,
+          "accessibility": 100,
+          "best-practices": 100,
+          "seo": 100
+        },
+        "metrics": {
+          "fcpMs": 248,
+          "lcpMs": 412,
+          "tbtMs": 245,
+          "cls": 0,
+          "siMs": 677
+        }
+      },
+      {
+        "route": "home-es",
+        "path": "/",
+        "device": "mobile",
+        "scores": {
+          "performance": 97,
+          "accessibility": 98,
+          "best-practices": 100,
+          "seo": 100
+        },
+        "metrics": {
+          "fcpMs": 906,
+          "lcpMs": 1659,
+          "tbtMs": 191,
+          "cls": 0.002,
+          "siMs": 1182
+        }
+      },
+      {
+        "route": "home-en",
+        "path": "/en/",
+        "device": "desktop",
+        "scores": {
+          "performance": 100,
+          "accessibility": 100,
+          "best-practices": 100,
+          "seo": 100
+        },
+        "metrics": {
+          "fcpMs": 246,
+          "lcpMs": 584,
+          "tbtMs": 16,
+          "cls": 0,
+          "siMs": 371
+        }
+      },
+      {
+        "route": "home-en",
+        "path": "/en/",
+        "device": "mobile",
+        "scores": {
+          "performance": 99,
+          "accessibility": 98,
+          "best-practices": 100,
+          "seo": 100
+        },
+        "metrics": {
+          "fcpMs": 905,
+          "lcpMs": 1658,
+          "tbtMs": 111,
+          "cls": 0.004,
+          "siMs": 1137
+        }
+      },
+      {
+        "route": "project-voryn-es",
+        "path": "/trabajos/voryn/",
+        "device": "desktop",
+        "scores": {
+          "performance": 100,
+          "accessibility": 100,
+          "best-practices": 100,
+          "seo": 100
+        },
+        "metrics": {
+          "fcpMs": 204,
+          "lcpMs": 444,
+          "tbtMs": 0,
+          "cls": 0,
+          "siMs": 204
+        }
+      },
+      {
+        "route": "project-voryn-es",
+        "path": "/trabajos/voryn/",
+        "device": "mobile",
+        "scores": {
+          "performance": 99,
+          "accessibility": 100,
+          "best-practices": 100,
+          "seo": 100
+        },
+        "metrics": {
+          "fcpMs": 754,
+          "lcpMs": 2104,
+          "tbtMs": 0,
+          "cls": 0,
+          "siMs": 754
+        }
+      },
+      {
+        "route": "how-it-is-made-es",
+        "path": "/como-esta-hecho/",
+        "device": "desktop",
+        "scores": {
+          "performance": 100,
+          "accessibility": 100,
+          "best-practices": 100,
+          "seo": 100
+        },
+        "metrics": {
+          "fcpMs": 204,
+          "lcpMs": 204,
+          "tbtMs": 0,
+          "cls": 0,
+          "siMs": 204
+        }
+      },
+      {
+        "route": "how-it-is-made-es",
+        "path": "/como-esta-hecho/",
+        "device": "mobile",
+        "scores": {
+          "performance": 100,
+          "accessibility": 100,
+          "best-practices": 100,
+          "seo": 100
+        },
+        "metrics": {
+          "fcpMs": 755,
+          "lcpMs": 755,
+          "tbtMs": 0,
+          "cls": 0,
+          "siMs": 755
+        }
+      }
+    ]
+  }
+}
