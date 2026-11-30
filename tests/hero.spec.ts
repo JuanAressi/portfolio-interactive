@@ -42,37 +42,66 @@ for (const { name, width, height, isMobile } of VIEWPORTS) {
             expect(problems).toEqual([]);
         });
 
-        test('the nav answers a click less than 300 ms after the load, and is clickable from the first frame', async ({ page }) => {
+        test('the nav answers a real click within 300 ms, measured from the input event, and is clickable from the first frame', async ({ page }) => {
             await page.addInitScript(() => {
+                const w = window as unknown as {
+                    navPointerEventsAtStart: string;
+                    clickStamp?: number;
+                    answeredAt?: number;
+                    longTasks: number[];
+                };
+                w.longTasks = [];
                 // Recorded before any script runs: the nav's pointer-events at the first frame.
                 document.addEventListener('DOMContentLoaded', () => {
                     const nav = document.getElementById('bottom-nav');
-                    (window as unknown as { navPointerEventsAtStart: string }).navPointerEventsAtStart = nav
-                        ? getComputedStyle(nav).pointerEvents
-                        : 'missing';
+                    w.navPointerEventsAtStart = nav ? getComputedStyle(nav).pointerEvents : 'missing';
                 });
-                window.addEventListener('load', () => {
-                    (window as unknown as { loadedAt: number }).loadedAt = performance.now();
-                });
-                // When the nav marks its section: the handler's own answer, not the test's clicking.
+                // The input's own timestamp (when the browser received the click), not when a script called it.
+                document.addEventListener(
+                    'click',
+                    event => {
+                        if ((event.target as Element).closest('[data-nav="projects"]')) {
+                            w.clickStamp ??= event.timeStamp;
+                        }
+                    },
+                    true
+                );
+                // When the nav marks its section: the handler's own answer.
                 new MutationObserver(() => {
                     const target = document.querySelector('[data-nav="projects"]');
                     if (target?.getAttribute('aria-current') === 'page') {
-                        (window as unknown as { answeredAt?: number }).answeredAt ??= performance.now();
+                        w.answeredAt ??= performance.now();
                     }
                 }).observe(document, { subtree: true, attributes: true, attributeFilter: ['aria-current'] });
+                // The main thread's long tasks: what a click can wait behind.
+                if (PerformanceObserver.supportedEntryTypes?.includes('longtask')) {
+                    new PerformanceObserver(list => {
+                        for (const entry of list.getEntries()) w.longTasks.push(entry.duration);
+                    }).observe({ type: 'longtask', buffered: true });
+                }
             });
-            // Right after the load: the scene is not ready yet, and the nav is still entering.
+            // On the phone the CPU is four times slower, as in the profile (scene:profile); the test does not depend on it otherwise.
+            // The CPU throttling is a Chromium protocol (CDP); the other browsers run the same test unthrottled.
+            if ((page.viewportSize()?.width ?? 1440) < 768 && test.info().project.name === 'chromium') {
+                const cdp = await page.context().newCDPSession(page);
+                await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+            }
             await page.goto('./');
+            // The interactive signal: the document is parsed and the first paint is done (the scene is not in yet).
+            await page.waitForFunction(() => document.readyState === 'complete');
 
             expect(await page.evaluate(() => (window as unknown as { navPointerEventsAtStart: string }).navPointerEventsAtStart)).not.toBe('none');
 
-            await page.evaluate(() => document.querySelector<HTMLElement>('[data-nav="projects"]')!.click());
+            await page.locator('[data-nav="projects"]').click();
             await expect(page.locator('[data-nav="projects"]')).toHaveAttribute('aria-current', 'page');
-            const latency = await page.evaluate(() => {
-                const w = window as unknown as { loadedAt: number; answeredAt?: number };
-                return (w.answeredAt ?? NaN) - w.loadedAt;
+            const { latency, longest } = await page.evaluate(() => {
+                const w = window as unknown as { clickStamp?: number; answeredAt?: number; longTasks: number[] };
+                return {
+                    latency: (w.answeredAt ?? NaN) - (w.clickStamp ?? NaN),
+                    longest: Math.max(0, ...w.longTasks),
+                };
             });
+            console.log(`nav click latency ${latency.toFixed(1)} ms, longest main-thread task ${longest.toFixed(1)} ms`);
             expect(latency).toBeGreaterThanOrEqual(0);
             expect(latency).toBeLessThan(300);
         });
@@ -114,8 +143,8 @@ for (const { name, width, height, isMobile } of VIEWPORTS) {
         test('the scroll cue goes with the first scroll', async ({ page }) => {
             await openHome(page);
             await expect(page.locator('.hero__scroll')).toHaveCSS('opacity', '1');
-            await page.mouse.move(width / 2, height / 2);
-            await page.mouse.wheel(0, 200);
+            // A scroll of the page (the wheel is not on every phone browser; the scroll event is the same).
+            await page.evaluate(() => window.scrollTo(0, 200));
             await expect(page.locator('.hero__scroll')).toHaveCSS('opacity', '0');
         });
     });

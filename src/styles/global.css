@@ -1079,6 +1079,16 @@ body::-webkit-scrollbar {
         margin-top: 96px;
     }
 
+    /* A link to a section (#about, #contact, a reload with the hash) lands the section 16 px under the window's
+       band, as the nav does (scrollToSection in scroll.ts): the browser's own fragment jump reads this margin, so
+       the title is never under the window. Band = 12 px + 38svh + 12 px; plus 16 px. */
+    #projects,
+    #experience,
+    #about,
+    #contact {
+        scroll-margin-top: calc(38svh + 40px);
+    }
+
     #content h1 {
         font-size: 44px;
         line-height: 1.05;
