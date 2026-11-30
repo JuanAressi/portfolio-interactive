@@ -1,0 +1,93 @@
+---
+// Internal: the share image of a project (`npm run og:generate`) is a screenshot of this page: the scene with
+// the project on its monitor, at rest (static, its capture, not the live site). It is noindex and out of the
+// sitemap, like the home's share page.
+import '../../../../styles/global.css';
+import '../../../../styles/projects.css';
+import manropeUrl from '../../../../assets/fonts/Manrope/Manrope-Variable-latin.woff2?url';
+import { PROJECTS, getProject, type ProjectSlug } from '../../../../data/projects.ts';
+import { NAME } from '../../../../data/profile.ts';
+import { dictionaries, type Locale } from '../../../../i18n/index.ts';
+
+export function getStaticPaths() {
+    const locales = Object.keys(dictionaries) as Locale[];
+    return PROJECTS.flatMap(project => locales.map(locale => ({ params: { locale, slug: project.slug } })));
+}
+
+const locale = Astro.params.locale as Locale;
+const slug = Astro.params.slug as ProjectSlug;
+const project = getProject(slug)!;
+const t = dictionaries[locale];
+const statusLabel = project.status === 'live' ? t.projects.statusLive : t.projects.statusDevelopment;
+---
+
+<!doctype html>
+<html lang={locale}>
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>{`${project.name} — ${NAME}`}</title>
+        <meta name="robots" content="noindex" />
+        <link rel="preload" href={manropeUrl} as="font" type="font/woff2" crossorigin />
+    </head>
+    <body data-project={slug}>
+        <div id="canvas-container"></div>
+
+        <main class="panel flex flex-col justify-center gap-6 text-slate-200">
+            <p class="og-meta">{project.year} · {statusLabel}</p>
+            <div class="flex flex-col gap-3">
+                <h1 class="m-0 text-8xl font-bold tracking-tight">{project.name}</h1>
+                <p class="og-lead">{project.description[locale]}</p>
+            </div>
+        </main>
+
+        <script src="../../../../js/og-scene.ts"></script>
+    </body>
+</html>
+
+<style>
+    /* The same frame as the home's share image: the scene keeps the right of the window. The scene and the
+       CSS3D layer (the screen's card) must share one box, or the card lands off the monitor: both take the
+       space right of the panel, so their centers agree. */
+    #canvas-container {
+        left: 320px;
+    }
+
+    body[data-project] #canvas-container {
+        left: 360px;
+        right: 0;
+        width: auto;
+    }
+
+    .panel {
+        position: fixed;
+        inset: 0 auto 0 0;
+        z-index: 2;
+        width: 680px;
+        padding-left: 64px;
+        background: linear-gradient(90deg, #070b10 88%, transparent);
+    }
+
+    .og-meta {
+        margin: 0;
+        font-family: var(--font-mono);
+        font-size: 18px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--color-meta);
+    }
+
+    .og-lead {
+        max-width: 540px;
+        margin: 0;
+        font-size: 30px;
+        line-height: 1.3;
+    }
+</style>
+
+<style is:global>
+    /* The CSS3D layer is made by the scene at run time, so the page's scoped styles do not reach it. */
+    body[data-project] #css3d-root {
+        left: 360px;
+    }
+</style>

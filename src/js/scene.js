@@ -39,7 +39,8 @@ const EXPLORE_FILL = 0.9;
 // Where a page tints the room with the color of what the monitor shows (T9).
 export { setMonitorLight };
 
-export function startScene(scroll) {
+// `screen`: 'capture' keeps the live site off the monitor (the share images show the capture, T9b).
+export function startScene(scroll, { screen = 'site' } = {}) {
     // The scene is drawn in #canvas-container: the whole window on desktop, the top window on the
     // phone (T7). Its size is the container's, and a ResizeObserver follows it.
     const canvasContainer = document.getElementById('canvas-container');
@@ -194,7 +195,7 @@ export function startScene(scroll) {
             project,
             layout: native ? 'native' : 'desktop',
             // The live site is for the desktop only: the phone shows the capture (T9).
-            site: !native && project.embeddable,
+            site: !native && project.embeddable && screen === 'site',
             exploring: state.exploring,
             reducedMotion: reducedMotion.matches,
             frameTitle: dictionaries[document.documentElement.lang === 'en' ? 'en' : 'es'].projects.siteFrame,

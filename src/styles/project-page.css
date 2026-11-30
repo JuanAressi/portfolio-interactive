@@ -1,0 +1,256 @@
+/*
+ * The view transition from the Work section to a project page (T9b). Both documents opt in; the home does it
+ * only when a project link is followed (projects-dom.ts), so language switches and returns are plain navigations.
+ * In a browser that does not support it, the navigation is plain too; with reduced motion there is no animation.
+ */
+@view-transition {
+    navigation: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+        animation-duration: 0s;
+    }
+}
+
+/*
+ * A project's own page (T9b): the same tokens as the home, no 3D scene. The hero takes the monitor's
+ * capture through the view transition (the screen and this image share the name `project-capture`).
+ */
+
+body {
+    min-height: 100vh;
+    background: var(--color-bg);
+    color: var(--color-text-2);
+    font-family: var(--font-sans);
+}
+
+.project-page__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    box-sizing: border-box;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 28px 40px;
+}
+
+.project-page__back {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--color-text);
+    text-decoration: none;
+}
+
+.project-page__back:hover,
+.project-page__back:focus-visible {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+
+.project-page__languages {
+    display: flex;
+    gap: 4px;
+    padding: 4px;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-pill);
+    font-family: var(--font-mono);
+    font-size: 12px;
+}
+
+.project-page__languages a {
+    padding: 4px 10px;
+    border-radius: var(--radius-pill);
+    color: var(--color-meta);
+    text-decoration: none;
+}
+
+.project-page__languages a[aria-current='true'] {
+    background: var(--color-surface-raised);
+    color: var(--color-text);
+}
+
+.project-page__main {
+    display: flex;
+    flex-direction: column;
+    gap: 72px;
+    box-sizing: border-box;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 24px 40px 120px;
+}
+
+.project-page__intro {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.project-page__meta {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-meta);
+}
+
+.project-page__name {
+    margin: 0;
+    font-size: clamp(3rem, 8vw, 6rem);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    color: var(--color-text);
+}
+
+.project-page__lead {
+    max-width: 40rem;
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.4;
+    color: var(--color-text-2);
+}
+
+.project-page__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 8px;
+}
+
+.project-page__hero {
+    margin: 0;
+}
+
+.project-page__hero-image,
+.project-page__long {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
+}
+
+.project-page__hero-image {
+    /* The monitor's capture: the same name as the screen in the Work section (projects.css). */
+    view-transition-name: project-capture;
+}
+
+.project-page__what {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 32px 48px;
+    align-items: start;
+}
+
+.project-page__heading {
+    grid-column: 1 / -1;
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-meta);
+}
+
+.project-page__list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin: 0;
+    padding-left: 1.2rem;
+    font-size: 1.25rem;
+    line-height: 1.45;
+}
+
+.project-page__tags {
+    display: flex;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.project-page__tags li {
+    padding: 6px 10px;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-pill);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    color: var(--color-meta);
+}
+
+.project-page__full {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.project-page__long {
+    max-width: 960px;
+    margin: 0 auto;
+}
+
+.project-page__next {
+    border-top: 1px solid var(--border-subtle);
+    padding-top: 40px;
+}
+
+.project-page__next-link {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    color: var(--color-text);
+    text-decoration: none;
+}
+
+.project-page__next-name {
+    font-size: clamp(2.25rem, 5vw, 3.5rem);
+    font-weight: 700;
+    line-height: 1.05;
+}
+
+.project-page__next-link:hover .project-page__next-name,
+.project-page__next-link:focus-visible .project-page__next-name {
+    text-decoration: underline;
+    text-decoration-thickness: 3px;
+    text-underline-offset: 8px;
+}
+
+.project-page__next-link:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 6px;
+}
+
+.project-page__signature {
+    margin-bottom: 8px;
+}
+
+@media (max-width: 767px) {
+    .project-page__top {
+        padding: 20px;
+    }
+
+    .project-page__main {
+        gap: 56px;
+        padding: 8px 20px 96px;
+    }
+
+    .project-page__lead {
+        font-size: 1.125rem;
+    }
+
+    .project-page__what {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

@@ -334,3 +334,8 @@ html.is-exploring #projects .project-detail__hint {
         display: none;
     }
 }
+
+/* The screen of the monitor is the capture of the project page's hero when the visitor goes to it (T9b). */
+.project-screen {
+    view-transition-name: project-capture;
+}

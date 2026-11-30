@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { PROJECTS, getProject, isProjectSlug, projectPath } from './projects.ts';
+import { PROJECTS, getProject, isProjectSlug, nextProject, projectPath } from './projects.ts';
 
 describe('projects', () => {
     it('has the two client projects, with unique slugs', () => {
@@ -42,6 +42,11 @@ describe('projects', () => {
     it('names the project pages per language', () => {
         expect(projectPath('es', 'voryn')).toMatch(/\/trabajos\/voryn\/$/);
         expect(projectPath('en', 'sofigior')).toMatch(/\/en\/work\/sofigior\/$/);
+    });
+
+    it('leads each project to the next one, and the last to the first', () => {
+        expect(nextProject('voryn').slug).toBe('sofigior');
+        expect(nextProject('sofigior').slug).toBe('voryn');
     });
 
     it('recognizes the slugs', () => {

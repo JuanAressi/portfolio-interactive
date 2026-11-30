@@ -14,6 +14,24 @@ function markSelected(card: HTMLElement, selected: boolean): void {
     card.querySelector('.line-signature')?.classList.toggle('is-active', selected);
 }
 
+// The home takes part in the view transition to a project page only when a project link is followed (T9b).
+// Opting in for every navigation of the home stalled the page after language switches and returns in
+// Chromium (its frames stopped), so the rule is added with the click, just before the navigation it starts.
+const VIEW_TRANSITION_OPT_IN = 'view-transition-opt-in';
+const VIEW_TRANSITION_CSS = `
+@view-transition { navigation: auto; }
+@media (prefers-reduced-motion: reduce) {
+    ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation-duration: 0s; }
+}`;
+
+function optInToViewTransition(): void {
+    if (document.getElementById(VIEW_TRANSITION_OPT_IN)) return;
+    const style = document.createElement('style');
+    style.id = VIEW_TRANSITION_OPT_IN;
+    style.textContent = VIEW_TRANSITION_CSS;
+    document.head.append(style);
+}
+
 export function initProjects(scroll: ScrollHandle, store: ProjectsStore = projectsStore): void {
     const section = document.getElementById(SECTION_ID);
     if (!section) return;
@@ -47,6 +65,11 @@ export function initProjects(scroll: ScrollHandle, store: ProjectsStore = projec
 
     store.subscribe(render);
     render(store.get());
+
+    // A link to a project page (the case link, a phone card) starts the view transition to it.
+    section.addEventListener('click', event => {
+        if ((event.target as Element).closest('a[href]')) optInToViewTransition();
+    });
 
     // The desktop cards select on hover, focus and click: the monitor answers at once.
     for (const card of deskCards) {
