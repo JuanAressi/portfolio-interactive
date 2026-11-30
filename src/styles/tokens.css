@@ -1,0 +1,51 @@
+/*
+ * Design tokens: one name for each value the site uses on purpose. Components read these, and a
+ * value changes here once. The section colors are the ones the design decisions agreed in CLAUDE.md:
+ * home and Voryn blue, SofiGior pink, Experience green, Contact orange, the rest gray at rest.
+ */
+
+@font-face {
+    font-family: 'JetBrains Mono';
+    src: url('../assets/fonts/JetBrainsMono/JetBrainsMono-400-latin.woff2') format('woff2');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'JetBrains Mono';
+    src: url('../assets/fonts/JetBrainsMono/JetBrainsMono-500-latin.woff2') format('woff2');
+    font-weight: 500;
+    font-style: normal;
+    font-display: swap;
+}
+
+:root {
+    --color-bg: #070b10;
+    --color-surface: #0b1016;
+    --color-surface-raised: #0f1720;
+    --color-text: #f1f5f9;
+    --color-text-2: #cbd5e1;
+    --color-meta: #94a3b8;
+    --color-line-rest: #475569;
+    --color-mark: #cbd5e1;
+    --color-accent: #6366f1;
+
+    --border-subtle: rgba(255, 255, 255, 0.08);
+    --border-strong: rgba(226, 232, 240, 0.32);
+    --border-control: rgba(226, 232, 240, 0.35);
+
+    --gradient-gray: linear-gradient(150deg, #64748b 0%, #94a3b8 100%);
+    --gradient-pink: linear-gradient(-30deg, #fb7185 24%, #fdba74 100%);
+    --gradient-orange: linear-gradient(195deg, #fb923c 0%, #fbbf24 100%);
+    --gradient-green: linear-gradient(125deg, #2dd4bf 0%, #86efac 100%);
+    --gradient-blue: linear-gradient(66deg, #38bdf8 0%, #6366f1 100%);
+
+    --radius-control: 12px;
+    --radius-card: 16px;
+    --radius-window: 20px;
+    --radius-pill: 999px;
+
+    --font-sans: 'Manrope', Arial, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+}

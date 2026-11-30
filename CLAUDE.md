@@ -77,6 +77,8 @@ keys (`src/i18n/dictionaries.test.ts`). The monitor's job cards stay in `src/js/
   Rerun when the scene, the lights or the Home camera change.
 - `npm run icons:generate` — builds `favicon.ico` and `apple-touch-icon.png` from
   `public/favicon.svg`; also committed
+- `/styleguide/` — internal page (noindex, out of the sitemap) with the tokens, the type, the
+  `LineSignature` at rest and active, the two `Button` variants and the favicon at 16, 32 and 180 px.
 - `npm run captures:generate [-- <slug> ...]` — captures the client projects (list in
   `scripts/generate-captures.mjs`) into `assets-src/projects/<slug>/<desktop|mobile>/` as WebP under
   300 KB: `hero`, `frame-NN` (one per scroll step of 80% of the viewport) and `long` (the steps
@@ -181,6 +183,9 @@ keep them in the foreground (Playwright's `webServer` relies on this).
   Employers stay as a separate Experience section, readable without hover.
 - Contact: main CTA is a personal mailto ('Escribime'), secondary LinkedIn; GitHub and CV below.
   Cubrama appears only as a small footer link ('Cofundador de Cubrama').
+- Tokens (`src/styles/tokens.css`, imported by `global.css`): colors, the agreed gradients, the radii
+  (control 12px, card 16px, window 20px, pill) and the two fonts. Section colors: home and Voryn blue,
+  SofiGior pink, Experience green, Contact orange, rest state gray.
 
 ## Roadmap
 
@@ -198,6 +203,10 @@ Phase A — base (no visual changes)
 Phase B — redesign
 
 - [x] T6a Project captures (`npm run captures:generate`) for the mockups and T9
+- [x] T6b Design tokens and primitives: `tokens.css` (values that matched the site exactly are replaced
+  in `global.css`; the rest waits for the tickets that use them), JetBrains Mono 400/500 subsets (latin +
+  Spanish), `LineSignature` and `Button` with unit tests, `/styleguide/` with e2e. `/` and `/en/` match
+  `main` pixel for pixel at 1440×900 and 390×844. Favicon: isometric cube in `#6366f1`/`#334155`/`#1e293b`
 - [ ] T6 Identity tokens and mockups
 - [ ] T7 Mobile layout
 - [ ] T7b Section-based camera (holds + transition bands)

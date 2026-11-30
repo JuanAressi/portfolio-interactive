@@ -1,0 +1,234 @@
+---
+// Internal: the tokens and the primitives, to check them by eye. noindex, and out of the sitemap.
+import '../styles/global.css';
+import LineSignature, { type LineItem } from '../components/ui/LineSignature.astro';
+import Button from '../components/ui/Button.astro';
+
+const COLORS = [
+    ['--color-bg', '#070b10'],
+    ['--color-surface', '#0b1016'],
+    ['--color-surface-raised', '#0f1720'],
+    ['--color-text', '#f1f5f9'],
+    ['--color-text-2', '#cbd5e1'],
+    ['--color-meta', '#94a3b8'],
+    ['--color-line-rest', '#475569'],
+    ['--color-mark', '#cbd5e1'],
+    ['--color-accent', '#6366f1'],
+] as const;
+
+const GRADIENTS = ['gray', 'pink', 'orange', 'green', 'blue'] as const;
+
+// One row per section, the same shape as the identity: bars, squares and dots, each with a gradient.
+const SIGNATURE: LineItem[] = [
+    { kind: 'bar', gradient: 'orange' },
+    { kind: 'square', gradient: 'gray' },
+    { kind: 'bar', gradient: 'blue' },
+    { kind: 'dot', gradient: 'gray' },
+    { kind: 'bar', gradient: 'green' },
+    { kind: 'square', gradient: 'pink' },
+    { kind: 'dot', gradient: 'gray' },
+];
+---
+
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="robots" content="noindex" />
+        <title>Styleguide · Juan Aressi</title>
+        <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    </head>
+    <body class="styleguide">
+        <main class="styleguide__main">
+            <h1>Styleguide</h1>
+            <p class="meta">Internal page. Not indexed, not in the sitemap.</p>
+
+            <section aria-labelledby="colors">
+                <h2 id="colors">Color tokens</h2>
+                <ul class="swatches">
+                    {
+                        COLORS.map(([name, value]) => (
+                            <li class="swatch">
+                                <span class="swatch__chip" style={`background: var(${name});`} />
+                                <span class="swatch__name">{name}</span>
+                                <span class="swatch__value">{value}</span>
+                            </li>
+                        ))
+                    }
+                </ul>
+                <h3>Gradients</h3>
+                <ul class="swatches">
+                    {
+                        GRADIENTS.map(name => (
+                            <li class="swatch">
+                                <span class="swatch__chip" style={`background: var(--gradient-${name});`} />
+                                <span class="swatch__name">--gradient-{name}</span>
+                            </li>
+                        ))
+                    }
+                </ul>
+            </section>
+
+            <section aria-labelledby="type">
+                <h2 id="type">Type</h2>
+                <p class="sample sample--sans">Manrope, the text. Hola, soy Juan. ¿Qué tal? ¡Bien!</p>
+                <p class="sample sample--mono">JetBrains Mono, the metadata: 2026 · Full stack · ñ á é í ó ú ü</p>
+            </section>
+
+            <section aria-labelledby="lines">
+                <h2 id="lines">Line signature</h2>
+                <div class="row">
+                    <span class="label">At rest</span>
+                    <LineSignature items={SIGNATURE} />
+                </div>
+                <div class="row">
+                    <span class="label">Active</span>
+                    <LineSignature items={SIGNATURE} active class="js-active-line" />
+                </div>
+                <div class="row">
+                    <Button variant="secondary" type="button" class="js-toggle" aria-pressed="true">
+                        Toggle active
+                    </Button>
+                </div>
+            </section>
+
+            <section aria-labelledby="buttons">
+                <h2 id="buttons">Buttons</h2>
+                <div class="row">
+                    <Button variant="primary" href="#buttons">Primary link</Button>
+                    <Button variant="primary" type="button">Primary button</Button>
+                    <Button variant="secondary" href="#buttons">Secondary link</Button>
+                    <Button variant="secondary" type="button">Secondary button</Button>
+                </div>
+            </section>
+
+            <section aria-labelledby="favicon">
+                <h2 id="favicon">Favicon</h2>
+                <div class="row icons">
+                    <figure><img src="/favicon.svg" width="16" height="16" alt="" /><figcaption>16 px</figcaption></figure>
+                    <figure><img src="/favicon.svg" width="32" height="32" alt="" /><figcaption>32 px</figcaption></figure>
+                    <figure><img src="/apple-touch-icon.png" width="180" height="180" alt="" /><figcaption>180 px</figcaption></figure>
+                </div>
+            </section>
+        </main>
+
+        <script>
+            const toggle = document.querySelector<HTMLButtonElement>('.js-toggle');
+            const line = document.querySelector<HTMLElement>('.js-active-line');
+            toggle?.addEventListener('click', () => {
+                const active = line?.classList.toggle('is-active') ?? false;
+                toggle.setAttribute('aria-pressed', String(active));
+            });
+        </script>
+    </body>
+</html>
+
+<style>
+    .styleguide {
+        margin: 0;
+        background: var(--color-bg);
+        color: var(--color-text);
+        font-family: var(--font-sans);
+    }
+
+    .styleguide__main {
+        max-width: 960px;
+        margin: 0 auto;
+        padding: 48px 24px 96px;
+        display: grid;
+        gap: 48px;
+    }
+
+    h1 {
+        margin: 0;
+        font-size: 44px;
+    }
+
+    h2 {
+        margin: 0 0 16px;
+        font-size: 24px;
+    }
+
+    h3 {
+        margin: 24px 0 12px;
+        font-size: 16px;
+        color: var(--color-meta);
+    }
+
+    .meta,
+    .label,
+    .swatch__value,
+    figcaption {
+        font-family: var(--font-mono);
+        font-size: 13px;
+        color: var(--color-meta);
+    }
+
+    .swatches {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 12px;
+    }
+
+    .swatch {
+        display: grid;
+        gap: 8px;
+        padding: 12px;
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-card);
+        background: var(--color-surface);
+    }
+
+    .swatch__chip {
+        height: 48px;
+        border-radius: var(--radius-control);
+        border: 1px solid var(--border-subtle);
+    }
+
+    .swatch__name {
+        font-family: var(--font-mono);
+        font-size: 13px;
+    }
+
+    .sample {
+        margin: 0 0 12px;
+    }
+
+    .sample--sans {
+        font-size: 24px;
+        color: var(--color-text-2);
+    }
+
+    .sample--mono {
+        font-family: var(--font-mono);
+        font-size: 15px;
+        color: var(--color-meta);
+    }
+
+    .row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 16px;
+        margin-bottom: 16px;
+    }
+
+    .label {
+        width: 80px;
+    }
+
+    .icons {
+        align-items: flex-end;
+    }
+
+    figure {
+        margin: 0;
+        display: grid;
+        justify-items: center;
+        gap: 6px;
+    }
+</style>

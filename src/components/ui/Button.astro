@@ -1,0 +1,59 @@
+---
+// The site's button: 48 px high, the control radius, two variants. It is a link when it has an href
+// and a <button> when it does not. The focus ring is 2 px in the accent color.
+export type ButtonVariant = 'primary' | 'secondary';
+
+interface Props {
+    variant?: ButtonVariant;
+    href?: string;
+    type?: 'button' | 'submit' | 'reset';
+    class?: string;
+}
+
+const { variant = 'primary', href, type = 'button', class: className, ...rest } = Astro.props;
+const Tag = href ? 'a' : 'button';
+---
+
+<Tag
+    class:list={['button', `button--${variant}`, className]}
+    href={href}
+    type={href ? undefined : type}
+    {...rest}
+>
+    <slot />
+</Tag>
+
+<style>
+    .button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        box-sizing: border-box;
+        height: 48px;
+        padding: 0 20px;
+        border-radius: var(--radius-control);
+        font-family: var(--font-sans);
+        font-size: 16px;
+        font-weight: 600;
+        line-height: 1;
+        text-decoration: none;
+        color: var(--color-text);
+        cursor: pointer;
+        border: 1px solid transparent;
+    }
+
+    .button--primary {
+        background: var(--color-accent);
+    }
+
+    .button--secondary {
+        background: transparent;
+        border-color: var(--border-control);
+    }
+
+    .button:focus-visible {
+        outline: 2px solid var(--color-accent);
+        outline-offset: 3px;
+    }
+</style>
