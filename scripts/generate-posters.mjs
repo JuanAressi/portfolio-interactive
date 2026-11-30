@@ -7,6 +7,7 @@ import { join, resolve } from 'node:path';
 import { chromium } from '@playwright/test';
 import sharp from 'sharp';
 import { serve } from './static-server.mjs';
+import { launchRealGpu } from './real-gpu.mjs';
 
 const VIEWPORTS = [
     { name: 'desktop', viewport: { width: 1440, height: 900 }, file: 'poster-desktop.webp' },
@@ -33,9 +34,16 @@ const root = resolve('public/posters');
 const distDir = resolve('dist');
 await mkdir(root, { recursive: true });
 
+// Refuses to run on software WebGL: the poster must be the scene as the GPU draws it.
 const server = await serve(distDir);
 const baseUrl = `http://127.0.0.1:${server.address().port}`;
-const browser = await chromium.launch({ args: ['--use-angle=gl-egl', '--ignore-gpu-blocklist'] });
+let browser;
+try {
+    ({ browser } = await launchRealGpu(chromium));
+} catch (error) {
+    server.close();
+    throw error;
+}
 
 try {
     for (const { name, viewport, isMobile, file } of VIEWPORTS) {
