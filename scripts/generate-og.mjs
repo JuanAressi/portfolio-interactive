@@ -3,6 +3,7 @@ import { dev } from 'astro';
 import { chromium } from '@playwright/test';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
+import { launchRealGpu } from './real-gpu.mjs';
 
 const SIZE = { width: 1200, height: 630 };
 // The scene has no antialiasing: capturing at 2x and scaling down takes the moiré off the wall.
@@ -27,8 +28,15 @@ async function captureWhenStable(page) {
     throw new Error(`${page.url()} never settled`);
 }
 
+// Refuses to run on software WebGL: the share image must be the scene as the GPU draws it.
 const server = await dev({ base: '/', server: { port: PORT }, logLevel: 'warn' });
-const browser = await chromium.launch();
+let browser;
+try {
+    ({ browser } = await launchRealGpu(chromium));
+} catch (error) {
+    await server.stop();
+    throw error;
+}
 
 try {
     for (const locale of LOCALES) {

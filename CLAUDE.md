@@ -70,11 +70,14 @@ keys (`src/i18n/dictionaries.test.ts`). The monitor's job cards stay in `src/js/
   material because the scene overrides their color (`merge-materials`)
 - `npm run og:generate` — captures the internal `/og/<locale>/` pages into `public/og-<locale>.png`
   (1200×630) over its own dev server. Rerun it when the name, the role (`meta.role`) or the scene
-  change; the PNGs are committed and neither the build nor CI generates them
+  change; the PNGs are committed and neither the build nor CI generates them. Like
+  `poster:generate`, it launches Chromium on the real GPU (`scripts/real-gpu.mjs`: D3D11 on Windows,
+  GL/EGL elsewhere) and fails if WebGL is SwiftShader or llvmpipe
 - `npm run poster:generate` — captures the scene's first frame (Home, no text) at 1440×900 and, on the
   phone, the top window (390×844 viewport) into `public/posters/poster-{desktop,mobile}.webp`, the still the page shows until the scene renders,
   without WebGL, and with Save-Data (`navigator.connection.saveData`). Needs a fresh build; committed.
-  Rerun when the scene, the lights or the Home camera change.
+  Rerun when the scene, the lights or the Home camera change. On the real GPU like `og:generate`
+  (`scripts/real-gpu.mjs`); it refuses a software renderer.
 - `npm run icons:generate` — builds `favicon.ico` and `apple-touch-icon.png` from
   `public/favicon.svg`; also committed
 - `/styleguide/` — internal page (noindex, out of the sitemap) with the tokens, the type, the
@@ -256,6 +259,10 @@ Phase B — redesign
   change (the poster is captured without the CSS3D card and the framing did not move). OG: not
   regenerated here, see the report of T8: this machine renders the room at the low tier, and the
   output differs from the committed images with the same framing. Screenshots in `docs/screens/t8/`.
+- [x] T0c Share images and posters on the real GPU: `og:generate` and `poster:generate` launch
+  Chromium with D3D11 (Windows) or GL/EGL and fail on SwiftShader/llvmpipe (`scripts/real-gpu.mjs`,
+  unit tests in `scripts/real-gpu.test.mjs`). OG and posters regenerated with the T8 hero.
+  Screenshots in `docs/screens/t0/`.
 - [ ] T9 Projects with the monitor
 - [ ] T10 Accessible experience
 - [ ] T11 About and Contact
