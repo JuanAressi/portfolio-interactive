@@ -27,14 +27,31 @@ export function readRendererName(): string | undefined {
     const canvas = document.createElement('canvas');
     const gl = canvas.getContext('webgl2');
     if (!gl) return undefined;
-    const info = gl.getExtension('WEBGL_debug_renderer_info');
-    const name = info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : undefined;
-    gl.getExtension('WEBGL_lose_context')?.loseContext();
+    // Firefox deprecates WEBGL_debug_renderer_info (it warns when it is asked for) and says to use RENDERER;
+    // the other browsers keep the unmasked name the tiers were tuned with.
+    const info = isFirefox() ? null : gl.getExtension('WEBGL_debug_renderer_info');
+    const name = info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : String(gl.getParameter(gl.RENDERER));
+    releaseProbe(gl);
     return name;
 }
 
+function isFirefox(): boolean {
+    return /Firefox\//.test(navigator.userAgent);
+}
+
+// A probe's context is released at once where the browser allows it. Firefox logs a warning for every context
+// lost on purpose, and a probe left alive costs nothing there (its limit is far above the two or three we make).
+function releaseProbe(gl: WebGL2RenderingContext): void {
+    if (isFirefox()) return;
+    gl.getExtension('WEBGL_lose_context')?.loseContext();
+}
+
 // THREE.WebGLRenderer logs a console.error before throwing when it gets no context, so this has
-// to be known beforehand. webgl2 only: it's the one context three.js can render on.
+// to be known beforehand. webgl2 only: it's the one context three.js can render on. The probe's
+// context is released at once (outside Firefox, see releaseProbe), so it does not count against the limit.
 export function supportsWebGL2(): boolean {
-    return document.createElement('canvas').getContext('webgl2') !== null;
+    const gl = document.createElement('canvas').getContext('webgl2');
+    if (!gl) return false;
+    releaseProbe(gl);
+    return true;
 }

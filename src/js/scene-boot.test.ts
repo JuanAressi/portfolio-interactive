@@ -78,7 +78,8 @@ describe('supportsWebGL2', () => {
     });
 
     it('is true when it does', () => {
-        vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({} as never);
+        // A context with no lose extension: the probe still answers yes, and releases nothing.
+        vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({ getExtension: () => null } as never);
 
         expect(supportsWebGL2()).toBe(true);
     });
