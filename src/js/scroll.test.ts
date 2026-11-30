@@ -40,6 +40,10 @@ function collectFrames(scroll: ScrollHandle): ScrollFrame[] {
     return collected;
 }
 
+function fills(): HTMLElement[] {
+    return [...document.querySelectorAll<HTMLElement>('#scroll-bar .scroll-segment__fill')];
+}
+
 describe('initScroll', () => {
     let scrollTo: ReturnType<typeof vi.fn>;
 
@@ -54,7 +58,12 @@ describe('initScroll', () => {
             </div>
             <button data-nav="home"></button><button data-nav="work"></button>
             <button data-nav="about"></button><button data-nav="contact"></button>
-            <div id="scroll-progress"></div>
+            <div id="scroll-bar">
+                <span class="scroll-segment"><span class="scroll-segment__fill"></span></span>
+                <span class="scroll-segment"><span class="scroll-segment__fill"></span></span>
+                <span class="scroll-segment"><span class="scroll-segment__fill"></span></span>
+                <span class="scroll-segment"><span class="scroll-segment__fill"></span></span>
+            </div>
         `;
         frames = [];
         scrollTo = vi.fn();
@@ -83,9 +92,37 @@ describe('initScroll', () => {
         runFrame();
 
         const content = document.getElementById('content')!;
-        const bar = document.getElementById('scroll-progress')!;
         expect(content.style.transform).toBe('translateY(-160px)');
-        expect(parseFloat(bar.style.height)).toBeCloseTo((160 / 3200) * 100);
+        // Home is the first segment: 160 px of its 600 px (its anchor is the work anchor, 600).
+        expect(fills()[0].style.transform).toBe(`scaleY(${160 / 600})`);
+        expect(fills()[1].style.transform).toBe('scaleY(0)');
+    });
+
+    it('fills the progress bar one segment per section: passed full, current partly, the rest empty', () => {
+        initScroll();
+        setScrollY(1500);
+        for (let i = 0; i < 100; i++) runFrame();
+
+        // The bar follows the eased position: Home is passed (full), Work is current (1500 is 0.9 of the way
+        // from its anchor, 600, to About's, 1600), and About and Contact are still empty.
+        const shares = fills().map(fill => parseFloat(fill.style.transform.slice('scaleY('.length, -1)));
+        expect(shares[0]).toBe(1);
+        expect(shares[1]).toBeCloseTo(0.9, 2);
+        expect(shares[2]).toBe(0);
+        expect(shares[3]).toBe(0);
+    });
+
+    it('hands every frame the smoothed scroll and the anchors of the sections', () => {
+        const scroll = initScroll();
+        const frames = collectFrames(scroll);
+        setScrollY(1000);
+        runFrame();
+
+        const last = frames[frames.length - 1];
+        expect(last.scrollY).toBeCloseTo(160);
+        // Desktop: a section is active from its offsetTop minus half the viewport (800 / 2 = 400).
+        expect(last.anchors).toEqual([-400, 600, 1600, 2600]);
+        expect(last.native).toBe(false);
     });
 
     it('sizes the fake scroll after the content', () => {
@@ -99,10 +136,11 @@ describe('initScroll', () => {
         const reported = collectFrames(initScroll());
         setScrollY(3200);
         runFrame();
-        expect(reported.at(-1)).toEqual({ progress: 0.16, settled: false });
+        expect(reported.at(-1)!.scrollY).toBeCloseTo(3200 * 0.16);
+        expect(reported.at(-1)!.settled).toBe(false);
 
         for (let i = 0; i < 100; i++) runFrame();
-        expect(reported.at(-1)!.progress).toBeCloseTo(1);
+        expect(reported.at(-1)!.scrollY).toBeCloseTo(3200);
         expect(reported.at(-1)!.settled).toBe(true);
     });
 
@@ -171,7 +209,7 @@ describe('initScroll', () => {
 
             runFrame();
             expect(contentTransform()).toBe('translateY(-2000px)');
-            expect(reported.at(-1)!.progress).toBeCloseTo(2000 / 3200);
+            expect(reported.at(-1)!.scrollY).toBeCloseTo(2000);
         });
 
         it('starts at the top without a hash, or with one that is not a section', () => {

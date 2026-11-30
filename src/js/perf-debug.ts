@@ -1,7 +1,8 @@
 // window.__perf: what the renderer is doing, read by `npm run scene:profile`. Loaded by
 // scene.js only when the URL has ?debug=perf, so a normal visit never downloads or runs it.
 import * as THREE from 'three';
-import { cameraPoseAt } from './camera-movement.js';
+import { cameraPathPose } from './camera-poses.ts';
+import { screenInFrame } from './monitor-screen.ts';
 import { setMonitorLight } from './monitor-light.ts';
 import { INVENTORY_VIEWPORTS, isFaceLevel } from './inventory-config.ts';
 import { buildInventory, type Inventory } from './scene-inventory.ts';
@@ -11,6 +12,8 @@ export interface PerfDebugContext {
     scene: THREE.Scene;
     camera: THREE.PerspectiveCamera;
     parts: { monitor: THREE.Object3D };
+    /** The scroll controller's last frame: where the eased scroll is, and whether it has settled. */
+    scrollFrame: () => { scrollY: number; settled: boolean; anchors?: number[] } | null;
 }
 
 export interface DrawStats {
@@ -58,7 +61,7 @@ function originOfMesh(mesh: THREE.Mesh, { monitor }: PerfDebugContext['parts']):
     return 'unknown';
 }
 
-export function installPerfDebug({ renderer, scene, camera, parts }: PerfDebugContext): void {
+export function installPerfDebug({ renderer, scene, camera, parts, scrollFrame }: PerfDebugContext): void {
     const gl = renderer.getContext();
     let recording: PerfRecording | null = null;
     let lastFrame: FrameInfo = emptyFrame();
@@ -155,10 +158,16 @@ export function installPerfDebug({ renderer, scene, camera, parts }: PerfDebugCo
             recording = null;
             return result;
         },
+        /** The eased scroll of the last frame, and whether it has settled (T7b): the camera waits for it. */
+        scroll: () => scrollFrame(),
+        /** Where the monitor's screen lands in the frame now (T7b): the framing rules are checked on it. */
+        monitorScreen() {
+            return screenInFrame(camera, parts.monitor.userData.screen);
+        },
         inventory(progressSamples?: number): Inventory {
             return buildInventory(scene, {
                 progressSamples,
-                poseAt: cameraPoseAt,
+                poseAt: cameraPathPose,
                 viewports: INVENTORY_VIEWPORTS,
                 fov: camera.fov,
                 near: camera.near,

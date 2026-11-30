@@ -132,7 +132,9 @@ light the monitor now). The room takes the color of what the monitor shows with
 motion): 1 is the screen's light as it was baked (`MONITOR_BAKE_INTENSITY`), 0 is off.
 
 Loading any page with `?debug=perf` loads `src/js/perf-debug.ts` (a separate chunk) and exposes
-`window.__perf` (`snapshot()`, `start()`/`stop()` for a recording, `inventory()`) and
+`window.__perf` (`snapshot()`, `start()`/`stop()` for a recording, `inventory()`, `scroll()` for the
+eased scroll and whether it settled, `monitorScreen()` for where the monitor's screen lands in the
+frame: the section camera's rules are checked on it) and
 `window.__scene.setMonitorLight` (what `scene:capture` uses). A normal visit neither loads nor
 exposes it (`tests/perf-debug.spec.ts`). `?debug=bake` builds the scene's source instead of loading
 the baked one and exposes `window.__bake.export()` (`scene:bake` only).
@@ -222,7 +224,23 @@ Phase B — redesign
   passed the window's band + 32 px (`scroll.ts`), not the middle of the screen: a short Work used to
   lose to About when the page landed on it (`/en/#work`). e2e in `tests/mobile-polish.spec.ts`.
   Screenshots in `docs/screens/t7c/`.
-- [ ] T7b Section-based camera (holds + transition bands)
+- [x] T7b Section-based camera (holds + transition bands): one pose per section and layout as data in
+  `src/js/camera-poses.ts` (its framing rules in `FRAMING`). The camera holds still while a section is
+  in view and moves only in a band of 35 % of the viewport before the next section's anchor (the same
+  anchor the nav uses), with ease in-out; it is a function of the scroll, so it reverses. Reduced
+  motion jumps at the anchor. Mouse sway is gone: the camera is still while a section is in view
+  (the design decision). GSAP ScrollTrigger was not used: the scroll is ours (FakeScroll lerp) and a
+  second scroll source would fight it; the bundle grows by 0 (it shrinks 0.9 KB gzip without the old
+  curve). The skill `greensock/gsap-skills` is installed in `.agents/` and `.claude/` (not committed).
+  Desktop progress bar: one segment per section (passed full in `--gradient-blue`, current partly,
+  the rest `rgba(255,255,255,0.14)`). The last section's anchor never passes the page bottom, so the
+  phone's last section gets its camera at the bottom. The scroll eases onto its target within 0.05 px
+  so anchors are reached exactly. Monitor geometry in `src/js/monitor-screen.ts`. The inventory (what
+  no camera sees) now samples the layouts' poses; the room's four meshes keep the same visibility, so
+  the baked room does not need a new bake. Posters regenerated (Home moved). OG not regenerated: the
+  share image is the Contact pose and its framing is unchanged. `scripts/generate-og.mjs` now writes
+  its output with `fileURLToPath` (the `URL` pathname broke on Windows). Screenshots in
+  `docs/screens/t7b/`. e2e: `tests/section-camera.spec.ts`; units: `camera-poses.test.ts`.
 - [ ] T8 Hero
   - Nav entrance blocks clicks for ~1.46s (1.3s delay + pointer-events: none during animation). Fix as part of the hero entrance choreography.
   - Hero subtitle uses text-gray, which doesn't exist (no color applied). Define it as part of the hero redesign.

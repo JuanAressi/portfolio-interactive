@@ -13,11 +13,11 @@ function box(width: number, height: number, depth: number, x: number, y: number,
 
 // The camera never moves: it sits at z = 5 looking at the origin.
 const staticCamera: InventoryOptions = {
-    poseAt: (_progress, _mouse, position, lookAt) => {
+    poseAt: (_progress, _layout, position, lookAt) => {
         position.set(0, 0, 5);
         lookAt.set(0, 0, 0);
     },
-    viewports: [{ name: 'desktop', aspect: 1.6, mouse: [0] }],
+    viewports: [{ name: 'desktop', aspect: 1.6, layout: 'desktop' }],
     fov: 75,
     near: 0.1,
     far: 100,
@@ -88,8 +88,8 @@ describe('buildInventory', () => {
         const { meshes } = buildInventory(scene, {
             ...staticCamera,
             viewports: [
-                { name: 'wide', aspect: 2, mouse: [0] },
-                { name: 'tall', aspect: 0.4, mouse: [0] },
+                { name: 'wide', aspect: 2, layout: 'desktop' },
+                { name: 'tall', aspect: 0.4, layout: 'native' },
             ],
         });
 

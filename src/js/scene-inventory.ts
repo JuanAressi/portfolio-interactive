@@ -1,10 +1,12 @@
 // Lists every mesh and light in the scene and works out what the camera can ever see. Only the
 // ?debug=perf diagnostics load it (perf-debug.ts), so it never reaches a normal visit.
 import * as THREE from 'three';
+import type { CameraLayout } from './camera-poses.ts';
 
+/** The camera at `progress` (0..1) along the path of the layout's sections (camera-poses.ts). */
 export type PoseAt = (
     progress: number,
-    mouseX: number,
+    layout: CameraLayout,
     position: THREE.Vector3,
     lookAt: THREE.Vector3
 ) => void;
@@ -12,8 +14,8 @@ export type PoseAt = (
 export interface InventoryViewport {
     name: string;
     aspect: number;
-    /** Smoothed mouse positions (-1..1) the camera sways to. A touch screen only has 0. */
-    mouse: number[];
+    /** The camera poses the viewport sees the sections with (the phone uses the native ones). */
+    layout: CameraLayout;
 }
 
 export interface InventoryOptions {
@@ -281,31 +283,29 @@ export function buildInventory(scene: THREE.Object3D, options: InventoryOptions)
 
             for (let step = 0; step < progressSamples; step++) {
                 const progress = step / (progressSamples - 1);
-                for (const mouse of viewport.mouse) {
-                    options.poseAt(progress, mouse, camera.position, lookAt);
-                    camera.lookAt(lookAt);
-                    camera.updateMatrixWorld(true);
-                    projection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
-                    frustum.setFromProjectionMatrix(projection);
+                options.poseAt(progress, viewport.layout, camera.position, lookAt);
+                camera.lookAt(lookAt);
+                camera.updateMatrixWorld(true);
+                projection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+                frustum.setFromProjectionMatrix(projection);
 
-                    for (const entry of tracked) {
-                        if (!entry.mesh.visible || !wanted(entry, viewport.name)) continue;
-                        if (!frustum.intersectsObject(entry.mesh)) continue;
+                for (const entry of tracked) {
+                    if (!entry.mesh.visible || !wanted(entry, viewport.name)) continue;
+                    if (!frustum.intersectsObject(entry.mesh)) continue;
 
-                        if (entry.faceLevel) {
-                            const seenTriangles = entry.seenTriangles.get(viewport.name)!;
-                            for (let triangle = 0; triangle < entry.triangles; triangle++) {
-                                if (!seenTriangles.has(triangle) && isSeen(entry, triangle)) {
-                                    seenTriangles.add(triangle);
-                                }
+                    if (entry.faceLevel) {
+                        const seenTriangles = entry.seenTriangles.get(viewport.name)!;
+                        for (let triangle = 0; triangle < entry.triangles; triangle++) {
+                            if (!seenTriangles.has(triangle) && isSeen(entry, triangle)) {
+                                seenTriangles.add(triangle);
                             }
-                        } else {
-                            const stride = strideOf(entry);
-                            for (let triangle = 0; triangle < entry.triangles; triangle += stride) {
-                                if (isSeen(entry, triangle)) {
-                                    entry.seenAny.set(viewport.name, true);
-                                    break;
-                                }
+                        }
+                    } else {
+                        const stride = strideOf(entry);
+                        for (let triangle = 0; triangle < entry.triangles; triangle += stride) {
+                            if (isSeen(entry, triangle)) {
+                                entry.seenAny.set(viewport.name, true);
+                                break;
                             }
                         }
                     }

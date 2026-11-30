@@ -3,7 +3,7 @@ import { CSS3DRenderer, CSS3DObject } from 'three/examples/jsm/renderers/CSS3DRe
 import { loadBakedRoom } from './baked-room.ts';
 import { setupBlueTint, createHemisphereLight, createSpotLights, createWindowLight } from './lighting.ts';
 import { createMonitor } from './monitor.js';
-import { cameraPoseAt } from './camera-movement.js';
+import { sectionCameraPose } from './camera-poses.ts';
 import { getSceneTier } from './scene-tier.ts';
 import { createQualityController } from './quality.ts';
 import { readRendererName } from './scene-boot.ts';
@@ -250,20 +250,24 @@ export function startScene(scroll) {
     if (!isBake) monitor.userData.bezelGroup?.userData.glowLight?.removeFromParent();
     onMonitorLightChange(requestRender);
 
-    const lookAtTarget = new THREE.Vector3(1.12, 0.988, -2.43);
+    const lookAtTarget = new THREE.Vector3();
     let idleFrames = 0;
     const IDLE_SKIP_AFTER = 8;
 
-    // Mouse tracking.
-    let mouseX = 0;
-    let targetMouseX = 0;
+    // The camera is still while a section is in view and travels only in the transition band
+    // between two sections, tied to the scroll (camera-poses.ts). Reduced motion jumps instead.
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-    window.addEventListener('mousemove', event => {
-        targetMouseX = (event.clientX / window.innerWidth) * 2 - 1;
-    });
-
-    function updateCameraPosition(progress) {
-        cameraPoseAt(progress, mouseX, camera.position, lookAtTarget);
+    function updateCameraPosition(frame) {
+        sectionCameraPose(
+            frame.scrollY,
+            frame.anchors,
+            window.innerHeight,
+            frame.native ? 'native' : 'desktop',
+            reducedMotion.matches,
+            camera.position,
+            lookAtTarget
+        );
         camera.lookAt(lookAtTarget);
     }
 
@@ -284,11 +288,13 @@ export function startScene(scroll) {
         lastRenderAt = now;
     }
 
-    scroll.onFrame(({ progress, settled }) => {
-        mouseX += (targetMouseX - mouseX) * 0.1;
-        updateCameraPosition(progress);
+    // The last frame of the scroll, for the diagnostics (window.__perf.scroll()).
+    let lastScrollFrame = null;
+    scroll.onFrame(frame => {
+        lastScrollFrame = { scrollY: frame.scrollY, settled: frame.settled, anchors: [...frame.anchors] };
+        updateCameraPosition(frame);
 
-        const isIdle = settled && Math.abs(targetMouseX - mouseX) < 0.001;
+        const isIdle = frame.settled;
 
         if (isIdle) {
             idleFrames += 1;
@@ -329,7 +335,7 @@ export function startScene(scroll) {
     // never loads them.
     if (debugMode === 'perf') {
         import('./perf-debug.ts').then(({ installPerfDebug }) =>
-            installPerfDebug({ renderer, scene, camera, parts: { monitor } })
+            installPerfDebug({ renderer, scene, camera, parts: { monitor }, scrollFrame: () => lastScrollFrame })
         );
     }
     if (isBake) {

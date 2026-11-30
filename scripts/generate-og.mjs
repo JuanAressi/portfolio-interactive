@@ -1,6 +1,7 @@
 // Screenshots the internal /og/<locale>/ pages into public/og-<locale>.png.
 import { dev } from 'astro';
 import { chromium } from '@playwright/test';
+import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 
 const SIZE = { width: 1200, height: 630 };
@@ -43,7 +44,7 @@ try {
             .resize(SIZE.width, SIZE.height)
             .removeAlpha()
             .png({ compressionLevel: 9 })
-            .toFile(file.pathname);
+            .toFile(fileURLToPath(file));
         await page.close();
     }
 } finally {

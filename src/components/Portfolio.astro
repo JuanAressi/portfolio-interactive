@@ -698,8 +698,12 @@ const t = dictionaries[locale];
             </div>
         </nav>
 
-        <div id="scroll-bar" class="fixed top-0 right-0 w-2 h-full bg-white/10 z-10">
-            <div id="scroll-progress" class="w-full h-0 bg-indigo-500"></div>
+        <!-- Desktop progress: one segment per section (T7b). Decorative, so hidden from assistive technology. -->
+        <div id="scroll-bar" class="fixed top-0 right-0 w-2 h-full z-10" aria-hidden="true">
+            <span class="scroll-segment"><span class="scroll-segment__fill"></span></span>
+            <span class="scroll-segment"><span class="scroll-segment__fill"></span></span>
+            <span class="scroll-segment"><span class="scroll-segment__fill"></span></span>
+            <span class="scroll-segment"><span class="scroll-segment__fill"></span></span>
         </div>
 
         <script src="../js/index.js"></script>

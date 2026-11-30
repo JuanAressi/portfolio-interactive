@@ -1,14 +1,16 @@
 import { startScene } from './scene.js';
 import type { ScrollHandle } from './scroll.ts';
 
-// Where along the camera path the share image is taken (see camera-movement.js).
-const CAMERA_PROGRESS = 1;
+// The share image is taken at the Contact section's camera (camera-poses.ts): a scroll past its
+// anchor, with no band left to cross.
+const SHARE_SCROLL_Y = 3;
+const SHARE_ANCHORS = [0, 1, 2, 3];
 
 // A scroll that never moves. `settled` lets the scene stop drawing once the picture is complete.
 const stillScroll: ScrollHandle = {
     onFrame(listener) {
         const tick = () => {
-            listener({ progress: CAMERA_PROGRESS, settled: true });
+            listener({ scrollY: SHARE_SCROLL_Y, anchors: SHARE_ANCHORS, native: false, settled: true });
             requestAnimationFrame(tick);
         };
         requestAnimationFrame(tick);

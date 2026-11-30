@@ -7,7 +7,7 @@ import { loadModel } from './load-model.ts';
 import { createRoom } from './room.ts';
 import { tagModel } from './geometry-parts.ts';
 import { CUBE_GLOW_LIGHT_INTENSITY, CUBRAMA_ORANGE, createRubikCube } from './rubik-cube.ts';
-import { cameraPoseAt } from './camera-movement.js';
+import { CAMERA_POSES } from './camera-poses.ts';
 
 const keyboard = new URL('../assets/models/keyboard.glb', import.meta.url).href;
 const mouse = new URL('../assets/models/mouse.glb', import.meta.url).href;
@@ -21,7 +21,6 @@ const MATTE_ITEM = { replace: { color: ITEM_COLOR, metalness: 0.1, roughness: 0.
 // The cube stands on the books, with one of its vertical edges (the column under the orange
 // corner piece) pointing at the camera of the About section (point 6 of 8 on the scroll).
 const CUBE_EDGE = 0.055;
-const CUBE_PROGRESS = 0.75;
 
 /** The y of the highest point of `target` under the footprint of the cube, by shooting down. */
 function topUnder(target, center, yaw) {
@@ -47,8 +46,7 @@ function placeCube(scene, booksModel) {
     const center = box.getCenter(new THREE.Vector3());
 
     // Yaw that turns the cube's (+x, +z) vertical edge toward where the camera is at that progress.
-    const camera = new THREE.Vector3();
-    cameraPoseAt(CUBE_PROGRESS, 0, camera, new THREE.Vector3());
+    const camera = CAMERA_POSES.desktop.about.position;
     const yaw = Math.atan2(camera.x - center.x, camera.z - center.z) - Math.PI / 4;
 
     const { group, glow } = createRubikCube(CUBE_EDGE);
