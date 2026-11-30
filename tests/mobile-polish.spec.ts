@@ -5,7 +5,7 @@ import { collectConsoleProblems } from './console-problems.ts';
 // and no decorative desktop element is seen on the phone.
 test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, contextOptions: { reducedMotion: 'reduce' } });
 
-const SECTIONS = ['home', 'work', 'about', 'contact'];
+const SECTIONS = ['home', 'projects', 'experience', 'about', 'contact'];
 
 async function openHome(page: Page) {
     await page.goto('./');
@@ -23,14 +23,18 @@ test('each section shows exactly one line signature row on the phone', async ({ 
         ids.map(id => {
             const section = document.getElementById(id)!;
             const visible = (el: Element) => getComputedStyle(el).display !== 'none' && el.getBoundingClientRect().width > 0;
-            const signatures = [...section.querySelectorAll('.section-signature, .hero__signature')].filter(visible);
+            // The Work cards' signature is the section's row on the phone: only the card in view shows its own.
+            const signatures = [...section.querySelectorAll('.section-signature, .hero__signature, .project-card__lines')].filter(visible);
             return {
                 id,
                 signatures: signatures.length,
                 // The hero's line signature is one row; a section's signature is its rows.
                 rows: signatures.reduce(
                     (count, signature) =>
-                        count + (signature.classList.contains('hero__signature') ? 1 : [...signature.children].filter(visible).length),
+                        count +
+                        (signature.classList.contains('hero__signature') || signature.classList.contains('project-card__lines')
+                            ? 1
+                            : [...signature.children].filter(visible).length),
                     0
                 ),
             };
@@ -59,7 +63,7 @@ test('the headings and the lists read from the left edge of the content', async 
     await openHome(page);
     const edges = await page.evaluate(() => {
         const paddingLeft = parseFloat(getComputedStyle(document.getElementById('content')!).paddingLeft);
-        const items = [...document.querySelectorAll<HTMLElement>('#work h2, #work .company-item, #about h2, #contact h2, #contact .company-item')];
+        const items = [...document.querySelectorAll<HTMLElement>('#experience h2, #experience .company-item, #about h2, #contact h2, #contact .company-item')];
         return {
             paddingLeft,
             items: items.map(el => ({

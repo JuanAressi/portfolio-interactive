@@ -70,8 +70,9 @@ test.describe('with motion allowed', () => {
         baseURL,
     }) => {
         const rendered = await renderedTexts(browser, './', baseURL!);
-        // The hero's name, role and pitch, then every section's texts (the name is glitched too, T8).
-        expect(rendered).toHaveLength(19);
+        // The hero's name, role and pitch, then every section's texts (the name is glitched too, T8), the Work
+        // section's title and the nav labels (T9).
+        expect(rendered).toHaveLength(21);
         expect(rendered.every(text => text.trim() !== '')).toBe(true);
 
         await prepare(page);

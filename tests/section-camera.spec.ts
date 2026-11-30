@@ -31,7 +31,7 @@ async function anchorsOf(page: Page, native: boolean): Promise<number[]> {
         const line = isNative
             ? (document.getElementById('canvas-container')!.getBoundingClientRect().bottom + 12 + 32)
             : window.innerHeight * 0.5;
-        return ['home', 'work', 'about', 'contact'].map(id => document.getElementById(id)!.offsetTop - line);
+        return ['home', 'projects', 'experience', 'about', 'contact'].map(id => document.getElementById(id)!.offsetTop - line);
     }, native);
 }
 
@@ -108,23 +108,23 @@ test.describe('section camera travels in the band', () => {
         contextOptions: { reducedMotion: 'no-preference' },
     });
 
-    test('from Work to About the camera moves only inside the band, tied to the scroll', async ({ page }) => {
+    test('from Experience to About the camera moves only inside the band, tied to the scroll', async ({ page }) => {
         await open(page);
         const anchors = await anchorsOf(page, false);
-        const bandStart = anchors[2] - TRANSITION_SHARE * 900;
+        const bandStart = anchors[3] - TRANSITION_SHARE * 900;
 
-        const work = await screenAt(page, anchors[1] + 10);
-        const about = await screenAt(page, anchors[2] + 10);
+        const work = await screenAt(page, anchors[2] + 10);
+        const about = await screenAt(page, anchors[3] + 10);
         const beforeBand = await screenAt(page, bandStart - 20);
         expect(beforeBand.centerX).toBeCloseTo(work.centerX, 6);
         expect(beforeBand.width).toBeCloseTo(work.width, 6);
 
-        // Work's and About's screens differ mostly in height in the frame (0.5 against 0.3).
-        const middle = await screenAt(page, (bandStart + anchors[2]) / 2);
+        // Experience's and About's screens differ mostly in height in the frame (0.5 against 0.3).
+        const middle = await screenAt(page, (bandStart + anchors[3]) / 2);
         expect(middle.centerY).toBeLessThan(work.centerY - 0.05);
         expect(middle.centerY).toBeGreaterThan(about.centerY + 0.05);
 
-        const afterBand = await screenAt(page, anchors[2] + 2);
+        const afterBand = await screenAt(page, anchors[3] + 2);
         expect(afterBand.width).toBeCloseTo(about.width, 6);
         expect(afterBand.centerY).toBeCloseTo(about.centerY, 6);
     });
@@ -139,5 +139,11 @@ test('the desktop progress bar has one segment per section', async ({ page }) =>
         .poll(async () =>
             page.locator('#scroll-bar .scroll-segment__fill').evaluateAll(fills => fills.map(fill => (fill as HTMLElement).style.transform))
         )
-        .toMatchObject([expect.stringMatching(/^scaleY\(1\)$/), expect.stringMatching(/^scaleY\(0\.\d+\)$/), 'scaleY(0)', 'scaleY(0)']);
+        .toMatchObject([
+            expect.stringMatching(/^scaleY\(1\)$/),
+            expect.stringMatching(/^scaleY\(0\.\d+\)$/),
+            'scaleY(0)',
+            'scaleY(0)',
+            'scaleY(0)',
+        ]);
 });

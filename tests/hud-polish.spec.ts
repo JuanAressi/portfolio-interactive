@@ -62,7 +62,7 @@ async function expectActiveCardFits(page: Page, jobId: (typeof DENSE_JOB_IDS)[nu
                     root.scrollWidth > root.clientWidth + tolerance,
             };
             document
-                .getElementById('work')
+                .getElementById("experience")
                 ?.dispatchEvent(new MouseEvent('mouseleave', { bubbles: false }));
             return metrics;
         },
@@ -97,7 +97,7 @@ test.describe('HUD polish', () => {
             const card = document.querySelector<HTMLElement>(cardSelector);
             const result = card?.dataset.activeJob;
             document
-                .getElementById('work')
+                .getElementById("experience")
                 ?.dispatchEvent(new MouseEvent('mouseleave', { bubbles: false }));
             return result;
         }, CARD_SELECTOR);
@@ -127,7 +127,7 @@ test.describe('HUD polish', () => {
                 techColor: getComputedStyle(techIcon).color,
             };
             document
-                .getElementById('work')
+                .getElementById("experience")
                 ?.dispatchEvent(new MouseEvent('mouseleave', { bubbles: false }));
             return result;
         }, CARD_SELECTOR);
@@ -144,7 +144,7 @@ test.describe('HUD polish', () => {
         await page.setViewportSize({ width: 1280, height: 800 });
         await openPortfolio(page);
 
-        const panel = await page.locator('#work .work-panel').boundingBox();
+        const panel = await page.locator('#experience .work-panel').boundingBox();
         expect(panel).not.toBeNull();
         expect(panel!.x).toBeGreaterThan(1280 * 0.65);
         expect(panel!.x + panel!.width).toBeLessThanOrEqual(1280);
@@ -155,9 +155,9 @@ test.describe('HUD polish', () => {
         await openPortfolio(page);
 
         const layout = await page.evaluate(() => {
-            const wrapper = document.querySelector<HTMLElement>('#work .vertical-line-wrapper');
+            const wrapper = document.querySelector<HTMLElement>('#experience .vertical-line-wrapper');
             const item = document.querySelector<HTMLElement>(
-                '#work .company-item[data-job-id="ignitix"]'
+                '#experience .company-item[data-job-id="ignitix"]'
             );
             const line = item?.querySelector<HTMLElement>('.line');
             const label = item?.querySelector<HTMLElement>('.text-2xl');
@@ -186,14 +186,14 @@ test.describe('HUD polish', () => {
         await openPortfolio(page);
 
         const home = page.locator('[data-nav="home"]');
-        const work = page.locator('[data-nav="work"]');
+        const work = page.locator('[data-nav="experience"]');
         const about = page.locator('[data-nav="about"]');
         const contact = page.locator('[data-nav="contact"]');
 
         await expect(home).toHaveAttribute('aria-current', 'page');
 
         await page.evaluate(() => {
-            window.scrollTo(0, document.getElementById('work')!.offsetTop);
+            window.scrollTo(0, document.getElementById("experience")!.offsetTop);
         });
         await expect(work).toHaveAttribute('aria-current', 'page');
         const activeWorkColor = await work
@@ -223,7 +223,7 @@ test.describe('HUD polish', () => {
         await openPortfolio(page);
 
         const navButtons = page.locator(
-            '[data-nav="home"], [data-nav="work"], [data-nav="about"], [data-nav="contact"]'
+            '[data-nav="home"], [data-nav="experience"], [data-nav="about"], [data-nav="contact"]'
         );
         const boxes = await navButtons.evaluateAll(elements =>
             elements.map(element => element.getBoundingClientRect())
@@ -288,7 +288,7 @@ test.describe('HUD polish', () => {
         await page.setViewportSize({ width: 1280, height: 800 });
         await openPortfolio(page);
 
-        const workIcon = page.locator('[data-nav="work"] svg');
+        const workIcon = page.locator('[data-nav="experience"] svg');
         const translateIcon = page.locator('[data-nav="translate"] svg');
         const trigger = page.locator('.dropdown-trigger');
         const menu = page.locator('.dropdown-menu');

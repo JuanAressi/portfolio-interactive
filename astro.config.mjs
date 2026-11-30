@@ -23,8 +23,9 @@ export default defineConfig({
     vite: {
         plugins: [tailwindcss()],
         build: {
-            // three.js alone is 590 kB. The limit applies to every chunk, so keep it tight.
-            chunkSizeWarningLimit: 600,
+            // three.js alone is about 625 kB since the Work screen (T9: its box and vector helpers). The
+            // limit applies to every chunk, so keep it tight.
+            chunkSizeWarningLimit: 660,
             rolldownOptions: {
                 output: {
                     // Its own file, so a deploy that doesn't update three.js keeps it cached.

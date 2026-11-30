@@ -12,8 +12,21 @@ export const es = {
         contact: 'Hablemos',
         scroll: 'SCROLL',
     },
-    work: {
-        title: 'Experiencia laboral',
+    projects: {
+        title: 'Trabajos',
+        list: 'Proyectos',
+        whatIDid: 'Qué hice',
+        explore: 'Explorar el sitio',
+        back: 'Volver',
+        escHint: 'Esc para volver',
+        visit: 'Visitar el sitio',
+        caseStudy: 'Ver caso',
+        statusDevelopment: 'En desarrollo',
+        statusLive: 'En línea',
+        siteFrame: 'Sitio web del proyecto',
+    },
+    experience: {
+        title: 'Experiencia',
     },
     about: {
         title: 'Hola, soy Juan',
@@ -34,8 +47,9 @@ export const es = {
     },
     navbar: {
         home: 'Inicio',
-        work: 'Mi Trabajo',
-        about: 'Sobre Mí',
+        projects: 'Trabajos',
+        experience: 'Experiencia',
+        about: 'Sobre mí',
         contact: 'Contacto',
         translate: 'Traducir',
     },

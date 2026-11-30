@@ -13,8 +13,8 @@ import {
 import { createMonitor } from './monitor.js';
 import { screenInFrame } from './monitor-screen.ts';
 
-// Four sections of 900 px, a 900 px viewport: the band before each next section is 315 px.
-const ANCHORS = [0, 900, 1800, 2700];
+// Five sections of 900 px, a 900 px viewport: the band before each next section is 315 px.
+const ANCHORS = [0, 900, 1800, 2700, 3600];
 const VIEWPORT = 900;
 
 interface Pose {
@@ -36,7 +36,10 @@ describe('sectionCameraPose', () => {
     it('holds each section’s pose while it is in view', () => {
         for (const [index, id] of CAMERA_SECTIONS.entries()) {
             const from = ANCHORS[index];
-            const holdEnd = index < 3 ? ANCHORS[index + 1] - TRANSITION_SHARE * VIEWPORT : ANCHORS[3] + 500;
+            const holdEnd =
+                index < CAMERA_SECTIONS.length - 1
+                    ? ANCHORS[index + 1] - TRANSITION_SHARE * VIEWPORT
+                    : ANCHORS[index] + 500;
             for (const scrollY of [from, (from + holdEnd) / 2, holdEnd - 1]) {
                 expect(flat(poseAt(scrollY)), `${id} at ${scrollY}`).toEqual(flatPose(CAMERA_POSES.desktop[id]));
             }
@@ -54,12 +57,12 @@ describe('sectionCameraPose', () => {
         const bandStart = ANCHORS[1] - TRANSITION_SHARE * VIEWPORT;
         expect(bandStart).toBeCloseTo(585);
         expect(flat(poseAt(bandStart))).toEqual(flatPose(CAMERA_POSES.desktop.home));
-        expect(flat(poseAt(ANCHORS[1]))).toEqual(flatPose(CAMERA_POSES.desktop.work));
+        expect(flat(poseAt(ANCHORS[1]))).toEqual(flatPose(CAMERA_POSES.desktop.projects));
     });
 
     it('eases in-out through the band: the middle is the middle, the start is slow', () => {
         const home = CAMERA_POSES.desktop.home.position;
-        const work = CAMERA_POSES.desktop.work.position;
+        const work = CAMERA_POSES.desktop.projects.position;
         const middle = (ANCHORS[1] - TRANSITION_SHARE * VIEWPORT + ANCHORS[1]) / 2;
         expect(poseAt(middle).position.z).toBeCloseTo((home.z + work.z) / 2, 10);
 
@@ -70,7 +73,7 @@ describe('sectionCameraPose', () => {
 
     it('moves monotonically through the band, between the two poses', () => {
         const home = CAMERA_POSES.desktop.home.position;
-        const work = CAMERA_POSES.desktop.work.position;
+        const work = CAMERA_POSES.desktop.projects.position;
         let previous = home.z;
         for (let step = 0; step <= 20; step++) {
             const scrollY = ANCHORS[1] - TRANSITION_SHARE * VIEWPORT + (TRANSITION_SHARE * VIEWPORT * step) / 20;
@@ -91,7 +94,7 @@ describe('sectionCameraPose', () => {
 
     it('with reduced motion, jumps from one pose to the next at the anchor', () => {
         expect(flat(poseAt(899, 'desktop', true))).toEqual(flatPose(CAMERA_POSES.desktop.home));
-        expect(flat(poseAt(900, 'desktop', true))).toEqual(flatPose(CAMERA_POSES.desktop.work));
+        expect(flat(poseAt(900, 'desktop', true))).toEqual(flatPose(CAMERA_POSES.desktop.projects));
         for (let scrollY = 600; scrollY < 900; scrollY += 30) {
             expect(flat(poseAt(scrollY, 'desktop', true))).toEqual(flatPose(CAMERA_POSES.desktop.home));
         }
@@ -125,7 +128,7 @@ describe('cameraPathPose', () => {
         };
         expect(at(0)).toEqual(flatPose(CAMERA_POSES.desktop.home));
         expect(at(1)).toEqual(flatPose(CAMERA_POSES.desktop.contact));
-        expect(at(1 / 3)).toEqual(flatPose(CAMERA_POSES.desktop.work));
+        expect(at(1 / 4)).toEqual(flatPose(CAMERA_POSES.desktop.projects));
     });
 });
 

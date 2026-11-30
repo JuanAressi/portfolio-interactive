@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { cameraPathPose } from './camera-poses.ts';
 import { screenInFrame } from './monitor-screen.ts';
-import { setMonitorLight } from './monitor-light.ts';
+import { monitorLightUniforms, setMonitorLight } from './monitor-light.ts';
 import { INVENTORY_VIEWPORTS, isFaceLevel } from './inventory-config.ts';
 import { buildInventory, type Inventory } from './scene-inventory.ts';
 
@@ -160,6 +160,13 @@ export function installPerfDebug({ renderer, scene, camera, parts, scrollFrame }
         },
         /** The eased scroll of the last frame, and whether it has settled (T7b): the camera waits for it. */
         scroll: () => scrollFrame(),
+        /** The light the screen gives the room now: its color and intensity (T9: the project's color). */
+        monitorLight() {
+            return {
+                color: '#' + monitorLightUniforms.uMonitorColor.value.getHexString(),
+                intensity: monitorLightUniforms.uMonitorIntensity.value,
+            };
+        },
         /** Where the monitor's screen lands in the frame now (T7b): the framing rules are checked on it. */
         monitorScreen() {
             return screenInFrame(camera, parts.monitor.userData.screen);

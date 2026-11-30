@@ -56,7 +56,7 @@ for (const viewport of VIEWPORTS) {
             await page.locator('.dropdown-trigger').click();
             await page.locator('[data-language="en"]').click();
         }
-        await expect(page.locator('#work h2')).toHaveText('My Work Experience');
+        await expect(page.locator('#experience h2')).toHaveText('Experience');
         await page.waitForFunction(() => 'webglRefused' in window);
 
         await expect(page.locator('canvas')).toHaveCount(0);

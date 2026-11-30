@@ -14,8 +14,21 @@ export const en: Dictionary = {
         contact: "Let's talk",
         scroll: 'SCROLL',
     },
-    work: {
-        title: 'My Work Experience',
+    projects: {
+        title: 'Work',
+        list: 'Projects',
+        whatIDid: 'What I did',
+        explore: 'Explore the site',
+        back: 'Back',
+        escHint: 'Esc to go back',
+        visit: 'Visit the site',
+        caseStudy: 'View case',
+        statusDevelopment: 'In development',
+        statusLive: 'Live',
+        siteFrame: 'The project website',
+    },
+    experience: {
+        title: 'Experience',
     },
     about: {
         title: "Hi, I'm Juan",
@@ -36,8 +49,9 @@ export const en: Dictionary = {
     },
     navbar: {
         home: 'Home',
-        work: 'My Work',
-        about: 'About Me',
+        projects: 'Work',
+        experience: 'Experience',
+        about: 'About',
         contact: 'Contact',
         translate: 'Translate',
     },

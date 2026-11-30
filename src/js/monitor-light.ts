@@ -10,6 +10,10 @@ export const MONITOR_BAKE_INTENSITY = 0.5;
 export const MONITOR_GLOW_INTENSITY = 0.12 / MONITOR_BAKE_INTENSITY;
 /** The color of the screen when it is on. */
 export const MONITOR_WHITE = new THREE.Color(0xf5f5f0);
+/** The screen at rest (its screen saver, or another section): a low neutral light (T9). */
+export const MONITOR_IDLE_INTENSITY = 0.15;
+/** A project on the screen: its color, at the strength of the job glow (T9). */
+export const MONITOR_PROJECT_INTENSITY = MONITOR_GLOW_INTENSITY;
 
 export const DEFAULT_TRANSITION_MS = 400;
 

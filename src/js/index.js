@@ -1,8 +1,10 @@
 import { afterFirstPaint, supportsWebGL2, wantsSaveData } from './scene-boot.ts';
+import { initProjects } from './projects-dom.ts';
 import { initScroll } from './scroll.ts';
 import { playEntranceGlitch } from './text-glitch.ts';
 
 const scroll = initScroll();
+initProjects(scroll);
 playEntranceGlitch();
 
 afterFirstPaint(() => {
