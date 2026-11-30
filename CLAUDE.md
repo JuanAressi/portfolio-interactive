@@ -38,6 +38,7 @@ and a cleaner, faster implementation.
 - At the end of each ticket, update the "Commands" and "Roadmap" sections of this file.
 - Never kill processes by name pattern (pkill -f, killall). Only stop processes this session
   started, by PID. Other projects may be running on this machine.
+- Never use git worktree remove --force on a worktree that has junctions or symlinks to node_modules; remove the link first.
 - OG images and icons are committed PNGs. If name, role, scene framing or favicon change, run
   npm run og:generate and npm run icons:generate in the same ticket.
 
@@ -81,12 +82,22 @@ keys (`src/i18n/dictionaries.test.ts`). The monitor's job cards stay in `src/js/
   (`scripts/real-gpu.mjs`); it refuses a software renderer.
 - `npm run og:generate -- --only=how` — the same on the real GPU for the "How it's made" page only: `/og/how/<locale>/`
   into `public/og-how-<locale>.png` (T12b). Use `--only=how` so the home and project images stay as they are.
+- `npm run lighthouse` — Lighthouse 13 (performance, accessibility, best practices, SEO) on the built site, on the
+  real GPU (`scripts/real-gpu.mjs` flags), for `/`, `/en/`, a project page and "How it's made", desktop and phone.
+  It serves `dist/` with `astro preview` (started and stopped by the script) and writes `docs/perf/lighthouse.json`:
+  `after` is the run, `before` is the previous one (`--keep-before` keeps the old `after`). Build first.
+- `npm run test:e2e:browsers` — the browser suite on Firefox and WebKit too (`scripts/test-browsers.mjs` sets
+  `CROSS_BROWSER`, which adds those projects in `playwright.config.ts`; CI runs Chromium only). Playwright installs
+  them once: `npx playwright install firefox webkit`. Chromium-only checks (CDP throttling, `first-paint`) skip there.
+- Accessibility: `tests/a11y.spec.ts` runs axe (`@axe-core/playwright`, WCAG 2 A and AA) on every route and state;
+  serious and critical violations fail. The site's own frame (SofiGior) is excluded: it is not ours.
+- `npm audit`: the dev-only findings left are in `@gltf-transform/cli` (its fix is a major, 3.x, breaking
+  `models:optimize`); documented, not forced.
 - `npm run perf:js` — measures the built JavaScript (gzip): what the home loads before the scene, and the whole build
   (`scripts/measure-js.mjs`). The numbers committed in `docs/perf/js-size.json` are the "before" (847e1bc) and the
   "after"; the e2e of "How it's made" fails when the build no longer matches the "after", so measure again and commit.
-  Lighthouse SEO is measured on the built site with `npx lighthouse@13 <url> --only-categories=seo` (Chromium from
-  Playwright through `CHROME_PATH`) and kept in `docs/perf/lighthouse-seo.json`. The page reads these files, and the
-  test counts, at build time (`src/data/build-facts.ts`).
+  Lighthouse (all four categories, real GPU) is measured by `npm run lighthouse` and kept in `docs/perf/lighthouse.json`.
+  The page reads these files, and the test counts, at build time (`src/data/build-facts.ts`).
 - `npm run icons:generate` — builds `favicon.ico` and `apple-touch-icon.png` from
   `public/favicon.svg`; also committed
 - `/styleguide/` — internal page (noindex, out of the sitemap) with the tokens, the type, the
@@ -316,8 +327,22 @@ Phase B — redesign
   `section-signature`, `signature`, `scroll-hash`. Screenshots in `docs/screens/t11/`. Left for a cleanup: the
   dead rules of the old lists in `global.css` (`.company-item`, `.right-aligned-panel`, `.vertical-line`,
   `.little-dot`, `.horizontal-fade-in`, `.section-signature`).
-- [ ] T12 Final QA and Lighthouse
-  - npm audit: 15 dev-only vulnerabilities (eslint, @gltf-transform/cli).
+- [x] T12 Final QA and Lighthouse (`chore/final-qa`)
+  - Lighthouse on the real GPU for `/`, `/en/`, a project page and "How it's made", desktop and phone, before (`main`, 671eabc)
+    and after, in `docs/perf/lighthouse.json`. Every target met: accessibility, best practices and SEO >= 95; performance
+    >= 90 desktop (home es 90 -> 91) and >= 80 phone (all 97-100). The page reads the table.
+  - axe (WCAG 2 A/AA, serious and critical) on every route and state: 0 violations. Keyboard walk: every stop has a visible
+    focus, and the nav reaches each section (`tests/a11y.spec.ts`).
+  - Fixed: the phone landing (a section's title under the window: `scroll-margin-top` in `global.css`); the nav latency test
+    measures the input event (3 ms desktop, 14 ms phone with 4x CPU; the boot's longest main-thread task, 200-330 ms, stays a
+    known cost); probe WebGL contexts left alive (Firefox lost the scene's context); the dead CSS of the old lists (pixel check:
+    29 of 30 captures identical, the other within the noise of the same build).
+  - npm audit: astro 7.4.13 (a moderate advisory on @astrojs/node's image endpoint, not used here). Left: 4 moderate, dev-only,
+    all in @gltf-transform/cli (its fix is a major, 3.x, breaking `models:optimize`); documented, not forced.
+  - Tests: Chromium 194 pass. WebKit 193 pass, 1 skipped (`first-paint`, a Chromium API). Firefox 178 pass, 16 skipped, each
+    with a reason in the spec: `test.fixme` where a test waits for the scene's monitor after several scene boots in one run
+    (it passes alone, in 4-7 s; the Experience, hud-polish, i18n, about and no-webgl specs), and `first-paint`.
+  - Left open: the live smoke test (after the deploy of this ticket).
 
 Phase C — scene performance (no visual changes; compare against `main` with screenshots)
 
@@ -360,7 +385,7 @@ Phase D — client pages
   the stack with the versions from `package.json`; the scene (draw calls and triangles before and after from
   `docs/perf/baseline.json` and `gpu-d3d11.json`, and the before and after crops); the performance (JavaScript from
   `js-size.json`, the frame p95 on the real GPU, the two quality tiers as `quality.ts` sets them); the quality (the unit
-  and browser test counts from the runs, CI, and the Lighthouse SEO from `lighthouse-seo.json`). SEO: canonical, hreflang,
+  and browser test counts from the runs, CI, and the Lighthouse table from `lighthouse.json`). SEO: canonical, hreflang,
   the OG image of `/og/how/` (real GPU), and the sitemap. e2e: `tests/how-its-made.spec.ts`; units: `how-its-made`.
   Screenshots in `docs/screens/t12b/`. Honest notes: the total JavaScript grew from T9 to T11 (the page says so), and the
   frame p95 before and after are not comparable (Intel and AMD GPUs), so the page shows the frame only on the real GPU.
