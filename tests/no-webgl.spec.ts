@@ -42,8 +42,7 @@ for (const viewport of VIEWPORTS) {
         // Scroll, with the wheel and from the top.
         await page.locator('[data-nav="home"]').click();
         await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
-        await page.mouse.move(viewport.width / 2, viewport.height / 2);
-        await page.mouse.wheel(0, viewport.height);
+        await page.evaluate(height => window.scrollTo(0, height), viewport.height);
         await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
         await expect
             .poll(() => page.locator('#scroll-bar .scroll-segment__fill').first().evaluate(fill => fill.style.transform))

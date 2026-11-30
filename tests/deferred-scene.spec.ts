@@ -48,6 +48,8 @@ test('nav and language menu work while three.js is still on its way', async ({ p
 });
 
 test('the scene is requested after the first paint', async ({ page }) => {
+    // The first-paint entry is a Chromium performance API; the other browsers have no such entry.
+    test.skip(test.info().project.name !== 'chromium', 'first-paint is a Chromium API');
     await recordFirstDraw(page);
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('./');
