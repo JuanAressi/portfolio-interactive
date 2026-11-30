@@ -342,7 +342,11 @@ Phase B — redesign
   - Tests: Chromium 194 pass. WebKit 193 pass, 1 skipped (`first-paint`, a Chromium API). Firefox 178 pass, 16 skipped, each
     with a reason in the spec: `test.fixme` where a test waits for the scene's monitor after several scene boots in one run
     (it passes alone, in 4-7 s; the Experience, hud-polish, i18n, about and no-webgl specs), and `first-paint`.
-  - Left open: the live smoke test (after the deploy of this ticket).
+  - Live smoke test (https://portfolio.juan-aressi.workers.dev, after the deploy of this ticket): 15 routes answer 200 (the
+    home, the English home, two project pages in each language, How it's made in each language, styleguide, robots, sitemap,
+    humans.txt, the share images, the poster); an unknown path answers 404 with the 404 page. The scene renders on desktop
+    (5.1 s) and on the phone (1.7 s). The console has only the 404 response of the unknown path (expected) and SwiftShader's
+    GPU notice on this machine (headless Chromium without a GPU).
 
 Phase C — scene performance (no visual changes; compare against `main` with screenshots)
 
