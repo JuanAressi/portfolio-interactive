@@ -9,7 +9,7 @@
 //   each belongs to.
 import * as THREE from 'three';
 import { GLTFExporter } from 'three/examples/jsm/exporters/GLTFExporter.js';
-import { cameraPoseAt } from './camera-movement.js';
+import { cameraPathPose } from './camera-poses.ts';
 import { plainGeometry } from './geometry-parts.ts';
 import { INVENTORY_VIEWPORTS, isFaceLevel } from './inventory-config.ts';
 import { MONITOR_BAKE_INTENSITY } from './monitor-light.ts';
@@ -175,7 +175,7 @@ export function installBakeExport({ scene, camera, ready }: BakeExportContext): 
         // What no camera of the path ever sees, per mesh checked face by face.
         const hidden = new Map<THREE.Mesh, Set<number>>();
         buildInventory(scene, {
-            poseAt: cameraPoseAt,
+            poseAt: cameraPathPose,
             viewports: INVENTORY_VIEWPORTS,
             fov: camera.fov,
             near: camera.near,

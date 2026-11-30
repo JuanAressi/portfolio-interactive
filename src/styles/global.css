@@ -719,6 +719,30 @@ body::-webkit-scrollbar {
     overflow: hidden;
 }
 
+/* Desktop progress bar: one segment per section (T7b). A passed one is full (blue), the current one
+   fills as the scroll goes through it (scale set by scroll.ts), the ones to come stay empty. */
+#scroll-bar {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.scroll-segment {
+    position: relative;
+    flex: 1 1 0;
+    overflow: hidden;
+    border-radius: var(--radius-pill);
+    background: rgba(255, 255, 255, 0.14);
+}
+
+.scroll-segment__fill {
+    position: absolute;
+    inset: 0;
+    background: var(--gradient-blue);
+    transform: scaleY(0);
+    transform-origin: top;
+}
+
 .group:hover > .nav-label,
 .group:hover .nav-label,
 .dropdown:hover > .nav-label {

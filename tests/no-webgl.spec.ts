@@ -46,8 +46,8 @@ for (const viewport of VIEWPORTS) {
         await page.mouse.wheel(0, viewport.height);
         await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
         await expect
-            .poll(() => page.locator('#scroll-progress').evaluate(bar => bar.style.height))
-            .not.toBe('0%');
+            .poll(() => page.locator('#scroll-bar .scroll-segment__fill').first().evaluate(fill => fill.style.transform))
+            .not.toBe('scaleY(0)');
 
         // Language.
         if (viewport.width < 768 || viewport.height < 600) {

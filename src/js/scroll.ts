@@ -2,10 +2,15 @@
 // the scene arrives and on devices that never get one.
 //
 // Guillaume FakeScroll method: native document scroll → lerp → content translateY.
+import { CAMERA_SECTIONS } from './camera-poses.ts';
 
 export interface ScrollFrame {
-    /** Smoothed scroll position: 0 at the top of the page, 1 at the bottom. */
-    progress: number;
+    /** Smoothed scroll position in px: the content eases towards the native one. */
+    scrollY: number;
+    /** The scroll position at which each section of CAMERA_SECTIONS becomes the active one. */
+    anchors: readonly number[];
+    /** True on the phone layout. */
+    native: boolean;
     /** False while the position is easing, and on the frame after the page height changes. */
     settled: boolean;
 }
@@ -15,7 +20,7 @@ export interface ScrollHandle {
     onFrame(listener: (frame: ScrollFrame) => void): void;
 }
 
-const NAV_SECTION_IDS = ['home', 'work', 'about', 'contact'];
+const NAV_SECTION_IDS: readonly string[] = CAMERA_SECTIONS;
 
 // Guillaume uses ~0.1 on a 60fps ticker.
 const SMOOTHING = 0.16;
@@ -25,81 +30,51 @@ export function isNativeLayout(): boolean {
     return window.innerWidth < 768 || window.innerHeight < 600;
 }
 
+function readScrollY(): number {
+    return document.documentElement.scrollTop || document.body.scrollTop || 0;
+}
+
 /**
- * On the phone, the line a section must have passed to be the active one: the window's band plus 32
- * px. A section scrolled to sits 16 px under the band (scrollToSection), so it is active with a 16 px
- * margin; the page's own jump to a section's top stays inside the section above the next one, even
- * when the section is short (T7c).
+ * On the phone, the line a section must have passed to be the active one: the window's band plus
+ * 32 px. A section scrolled to sits 16 px under the band (scrollToSection), so it is active with a
+ * 16 px margin; the page's own jump to a section's top stays inside the section above the next
+ * one, even when the section is short (T7c).
  */
 function nativeReadingLine(): number {
     const bandBottom = (document.getElementById('canvas-container')?.getBoundingClientRect().bottom ?? 0) + 12;
     return bandBottom + 32;
 }
 
-function readScrollY(): number {
-    return document.documentElement.scrollTop || document.body.scrollTop || 0;
-}
-
-function initSectionNav(): (scrollPosition: number) => void {
-    const entries = NAV_SECTION_IDS.flatMap(id => {
-        const section = document.getElementById(id);
-        const button = document.querySelector(`[data-nav="${id}"]`);
-        return section && button ? [{ id, section, button }] : [];
-    });
-    let activeId: string | null = null;
-
-    function setActive(id: string): void {
-        if (activeId === id) return;
-        activeId = id;
-
-        for (const entry of entries) {
-            const isActive = entry.id === id;
-            entry.button.classList.toggle('is-active', isActive);
-            if (isActive) {
-                entry.button.setAttribute('aria-current', 'page');
-            } else {
-                entry.button.removeAttribute('aria-current');
-            }
-        }
-
-        // Keeps a reload or a language link on this section, without adding to the history.
-        const url = id === 'home' ? location.pathname + location.search : `#${id}`;
-        history.replaceState(history.state, '', url);
-    }
-
-    return scrollPosition => {
-        // On the phone the content starts under the window's band, not in the middle of the screen:
-        // a short section (Work, T7c) would otherwise lose to the next one when the page lands on it.
-        const referenceY = scrollPosition + (isNativeLayout() ? nativeReadingLine() : window.innerHeight * 0.5);
-        let nextId = entries[0]?.id;
-
-        for (const entry of entries) {
-            if (entry.section.offsetTop <= referenceY) nextId = entry.id;
-        }
-
-        // On the phone, the last section cannot reach the middle of the screen at the end of the
-        // page: at the bottom, the last one is the active one.
-        if (isNativeLayout() && scrollPosition >= document.documentElement.scrollHeight - window.innerHeight - 2) {
-            nextId = entries[entries.length - 1]?.id ?? nextId;
-        }
-
-        if (nextId) setActive(nextId);
-    };
-}
-
 export function initScroll(): ScrollHandle {
     const content = document.getElementById('content');
     const fakeScroll = document.querySelector<HTMLElement>('.FakeScroll');
     const scrollWrapper = document.getElementById('scroll-wrapper');
-    const progressBar = document.getElementById('scroll-progress');
-    const updateActiveSection = initSectionNav();
+    const sectionElements = NAV_SECTION_IDS.map(id => document.getElementById(id));
+    const navButtons = NAV_SECTION_IDS.map(id => document.querySelector<HTMLElement>(`[data-nav="${id}"]`));
+    const segmentFills = [...document.querySelectorAll<HTMLElement>('#scroll-bar .scroll-segment__fill')];
+    const segmentShares: number[] = segmentFills.map(() => -1);
     const listeners: Array<(frame: ScrollFrame) => void> = [];
 
+    let activeIndex = -1;
     let targetScrollY = 0;
     let smoothScrollY = 0;
     let maxScroll = 0;
     let useNativeLayout = false;
     let layoutChanged = false;
+
+    /** The activation points: a section is active from its offsetTop minus the layout's reading line. */
+    function readAnchors(): number[] {
+        const line = useNativeLayout ? nativeReadingLine() : window.innerHeight * 0.5;
+        const anchors = sectionElements.map(section => (section ? section.offsetTop - line : 0));
+        // The last section may never reach its line: the page ends first. It is the one active at the
+        // bottom, so its anchor is no further than the bottom of the page (T7b).
+        // The phone's page height can change after the last update of maxScroll (fonts, the job cards), so
+        // the phone reads it now.
+        const bottom = useNativeLayout ? Math.max(0, document.documentElement.scrollHeight - window.innerHeight) : maxScroll;
+        const last = anchors.length - 1;
+        anchors[last] = Math.min(anchors[last], bottom);
+        return anchors;
+    }
 
     function updateFakeScroll(): void {
         const previousMaxScroll = maxScroll;
@@ -120,6 +95,55 @@ export function initScroll(): ScrollHandle {
         }
 
         if (maxScroll !== previousMaxScroll) layoutChanged = true;
+    }
+
+    /** Sets the active section (nav, aria-current, hash) for the anchors the scroll is in. */
+    function updateActiveSection(scrollPosition: number, anchors: readonly number[]): void {
+        let nextIndex = 0;
+        for (let index = 0; index < anchors.length; index++) {
+            if (scrollPosition >= anchors[index]) nextIndex = index;
+        }
+
+        // On the phone, the last section cannot reach the reading line at the end of the page: at
+        // the bottom, the last one is the active one.
+        if (useNativeLayout && scrollPosition >= document.documentElement.scrollHeight - window.innerHeight - 2) {
+            nextIndex = anchors.length - 1;
+        }
+
+        if (nextIndex === activeIndex) return;
+        activeIndex = nextIndex;
+        const id = NAV_SECTION_IDS[nextIndex];
+
+        navButtons.forEach((button, index) => {
+            if (!button) return;
+            const isActive = index === nextIndex;
+            button.classList.toggle('is-active', isActive);
+            if (isActive) {
+                button.setAttribute('aria-current', 'page');
+            } else {
+                button.removeAttribute('aria-current');
+            }
+        });
+
+        // Keeps a reload or a language link on this section, without adding to the history.
+        const url = id === 'home' ? location.pathname + location.search : `#${id}`;
+        history.replaceState(history.state, '', url);
+    }
+
+    /**
+     * The progress bar on desktop: one segment per section. A passed one is full, the current one
+     * fills as the scroll goes through it, the ones to come are empty (CSS).
+     */
+    function paintSegments(scrollY: number, anchors: readonly number[]): void {
+        const last = segmentFills.length - 1;
+        segmentFills.forEach((fill, index) => {
+            const start = Math.max(anchors[index] ?? 0, 0);
+            const end = index < last ? Math.max(anchors[index + 1], start + 1) : Math.max(maxScroll, start + 1);
+            const share = Math.min(Math.max((scrollY - start) / (end - start), 0), 1);
+            if (share === segmentShares[index]) return;
+            segmentShares[index] = share;
+            fill.style.transform = `scaleY(${share})`;
+        });
     }
 
     function scrollToSection(id: string, behavior: ScrollBehavior = 'smooth'): void {
@@ -144,11 +168,9 @@ export function initScroll(): ScrollHandle {
         if (!useNativeLayout && content) {
             content.style.transform = `translateY(${-smoothScrollY}px)`;
         }
-        if (progressBar) {
-            const progress = maxScroll > 0 ? (smoothScrollY / maxScroll) * 100 : 0;
-            progressBar.style.height = `${progress}%`;
-        }
-        updateActiveSection(targetScrollY);
+        const anchors = readAnchors();
+        paintSegments(smoothScrollY, anchors);
+        updateActiveSection(targetScrollY, anchors);
     }
 
     /** A page starts at the section in the URL hash, or at the top without one. */
@@ -167,38 +189,38 @@ export function initScroll(): ScrollHandle {
 
         targetScrollY = readScrollY();
         smoothScrollY += (targetScrollY - smoothScrollY) * SMOOTHING;
+        // The easing never arrives: within the settled distance it lands, so a section's anchor is
+        // reached exactly (the camera jumps at it with reduced motion, and the flag is true).
+        if (Math.abs(targetScrollY - smoothScrollY) < SETTLED_DISTANCE) smoothScrollY = targetScrollY;
 
         if (!useNativeLayout && content) {
             content.style.transform = `translateY(${-smoothScrollY}px)`;
         }
-        if (progressBar) {
-            const progress = maxScroll > 0 ? (smoothScrollY / maxScroll) * 100 : 0;
-            progressBar.style.height = `${progress}%`;
-        }
-        updateActiveSection(targetScrollY);
+        const anchors = readAnchors();
+        paintSegments(smoothScrollY, anchors);
+        updateActiveSection(targetScrollY, anchors);
 
-        const frame = {
-            progress: Math.min(smoothScrollY / Math.max(maxScroll, 1), 1),
+        const frame: ScrollFrame = {
+            scrollY: smoothScrollY,
+            anchors,
+            native: useNativeLayout,
             settled: !layoutChanged && Math.abs(targetScrollY - smoothScrollY) < SETTLED_DISTANCE,
         };
         layoutChanged = false;
         for (const listener of listeners) listener(frame);
     }
 
-    document
-        .querySelectorAll(NAV_SECTION_IDS.map(id => `[data-nav="${id}"]`).join(', '))
-        .forEach(button => {
-            button.addEventListener('click', () => {
-                const id = button.getAttribute('data-nav');
-                if (id) scrollToSection(id);
-            });
+    navButtons.forEach((button, index) => {
+        button?.addEventListener('click', () => {
+            scrollToSection(NAV_SECTION_IDS[index]);
         });
+    });
 
     window.addEventListener(
         'scroll',
         () => {
             targetScrollY = readScrollY();
-            updateActiveSection(targetScrollY);
+            updateActiveSection(targetScrollY, readAnchors());
         },
         { passive: true }
     );
