@@ -50,8 +50,12 @@ for (const viewport of VIEWPORTS) {
             .not.toBe('0%');
 
         // Language.
-        await page.locator('.dropdown-trigger').click();
-        await page.locator('[data-language="en"]').click();
+        if (viewport.width < 768 || viewport.height < 600) {
+            await page.locator('.native-lang a[hreflang="en"]').click();
+        } else {
+            await page.locator('.dropdown-trigger').click();
+            await page.locator('[data-language="en"]').click();
+        }
         await expect(page.locator('#work h2')).toHaveText('My Work Experience');
         await page.waitForFunction(() => 'webglRefused' in window);
 

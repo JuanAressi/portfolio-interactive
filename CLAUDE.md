@@ -71,8 +71,8 @@ keys (`src/i18n/dictionaries.test.ts`). The monitor's job cards stay in `src/js/
 - `npm run og:generate` — captures the internal `/og/<locale>/` pages into `public/og-<locale>.png`
   (1200×630) over its own dev server. Rerun it when the name, the role (`meta.role`) or the scene
   change; the PNGs are committed and neither the build nor CI generates them
-- `npm run poster:generate` — captures the scene's first frame (Home, no text) at 1440×900 and 390×844
-  into `public/posters/poster-{desktop,mobile}.webp`, the still the page shows until the scene renders,
+- `npm run poster:generate` — captures the scene's first frame (Home, no text) at 1440×900 and, on the
+  phone, the top window (390×844 viewport) into `public/posters/poster-{desktop,mobile}.webp`, the still the page shows until the scene renders,
   without WebGL, and with Save-Data (`navigator.connection.saveData`). Needs a fresh build; committed.
   Rerun when the scene, the lights or the Home camera change.
 - `npm run icons:generate` — builds `favicon.ico` and `apple-touch-icon.png` from
@@ -208,7 +208,13 @@ Phase B — redesign
   Spanish), `LineSignature` and `Button` with unit tests, `/styleguide/` with e2e. `/` and `/en/` match
   `main` pixel for pixel at 1440×900 and 390×844. Favicon: isometric cube in `#6366f1`/`#334155`/`#1e293b`
 - [ ] T6 Identity tokens and mockups
-- [ ] T7 Mobile layout
+- [x] T7 Mobile layout (below 768 px wide or 600 px high): the scene is a window at the top (12 px
+  sides, 38svh, `--radius-window`), sized by a ResizeObserver; the solid band hides what passes behind it
+  and under the nav; the nav is a pill 12 px from the sides, 60 px high, with the active item's label; the
+  languages are a pill in the window; h1 44 px, h2 32 px; the mobile poster is the window's still.
+  `uExposure` unchanged: the poster's mean luma is 0.88 of `main` (within −15 %). Desktop pixel for pixel
+  equal to `main` at 1440×900. Screenshots at 390×844 in `docs/screens/t7/`. Known: the home window opens
+  on the monitor's idle screen (the start pose is T8).
 - [ ] T7b Section-based camera (holds + transition bands)
 - [ ] T8 Hero
   - Nav entrance blocks clicks for ~1.46s (1.3s delay + pointer-events: none during animation). Fix as part of the hero entrance choreography.

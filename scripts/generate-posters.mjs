@@ -52,10 +52,13 @@ try {
         await page.waitForFunction(() => document.getElementById('canvas-container')?.classList.contains('is-rendered'));
         // The still is the scene alone: the text and the job card would be in another language per page.
         await page.addStyleTag({
-            content: '#scroll-wrapper, #css3d-root, .scene-poster { visibility: hidden !important; }',
+            content:
+                '#scroll-wrapper, #css3d-root, .scene-poster, .native-lang { visibility: hidden !important; }',
         });
         await page.waitForTimeout(SETTLE_MS);
-        const png = await page.screenshot();
+        // On the phone the scene is the top window (T7): the still is that window, as the page shows it.
+        const clip = isMobile ? await page.locator('#canvas-container').boundingBox() : undefined;
+        const png = await page.screenshot(clip ? { clip } : undefined);
         await sharp(png).webp({ quality: 82 }).toFile(join(root, file));
         await context.close();
         console.log(`${name}: ${join('public/posters', file)}`);

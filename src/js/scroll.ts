@@ -64,6 +64,12 @@ function initSectionNav(): (scrollPosition: number) => void {
             if (entry.section.offsetTop <= referenceY) nextId = entry.id;
         }
 
+        // On the phone, the last section cannot reach the middle of the screen at the end of the
+        // page: at the bottom, the last one is the active one.
+        if (isNativeLayout() && scrollPosition >= document.documentElement.scrollHeight - window.innerHeight - 2) {
+            nextId = entries[entries.length - 1]?.id ?? nextId;
+        }
+
         if (nextId) setActive(nextId);
     };
 }
@@ -107,8 +113,13 @@ export function initScroll(): ScrollHandle {
         const section = document.getElementById(id);
         if (!section) return;
         updateFakeScroll();
+        // On the phone, a section lands under the band that hides the window's edge (T7): Home is
+        // the top of the page, the others start 16 px below the band.
+        const bandBottom = (document.getElementById('canvas-container')?.getBoundingClientRect().bottom ?? 0) + 12;
         const top = useNativeLayout
-            ? section.getBoundingClientRect().top + readScrollY()
+            ? id === 'home'
+                ? 0
+                : section.getBoundingClientRect().top + readScrollY() - bandBottom - 16
             : section.offsetTop;
         window.scrollTo({ top: Math.max(0, Math.min(top, maxScroll || top)), behavior });
     }

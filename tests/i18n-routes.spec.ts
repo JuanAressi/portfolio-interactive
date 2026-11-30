@@ -120,7 +120,10 @@ for (const { locale, route, other, otherPath } of ROUTES) {
                 await page.addInitScript(() => {
                     document.addEventListener('DOMContentLoaded', () => {
                         const work = document.getElementById('work')!;
-                        Object.assign(window, { workTopAtStart: work.getBoundingClientRect().top });
+                        Object.assign(window, {
+                            workTopAtStart: work.getBoundingClientRect().top,
+                            workTransformAtStart: getComputedStyle(work).transform,
+                        });
                     });
                 });
                 await page.setViewportSize(viewport);
@@ -131,8 +134,13 @@ for (const { locale, route, other, otherPath } of ROUTES) {
                     'aria-current',
                     'page'
                 );
-                await page.locator('.dropdown-trigger').click();
-                await page.locator(`a[data-language="${other}"]`).click();
+                // On the phone the languages are the pill in the window; elsewhere, the nav's menu.
+                if (viewport.width < 768 || viewport.height < 600) {
+                    await page.locator(`.native-lang a[hreflang="${other}"]`).click();
+                } else {
+                    await page.locator('.dropdown-trigger').click();
+                    await page.locator(`a[data-language="${other}"]`).click();
+                }
 
                 await expect(page).toHaveURL(`${baseURL}${otherPath}#work`);
                 await expect(page.locator('html')).toHaveAttribute('lang', other);
@@ -145,7 +153,15 @@ for (const { locale, route, other, otherPath } of ROUTES) {
                 const workTopAtStart = await page.evaluate(
                     () => (window as unknown as { workTopAtStart: number }).workTopAtStart
                 );
-                expect(Math.abs(workTopAtStart)).toBeLessThan(1);
+                if (viewport.width < 768 || viewport.height < 600) {
+                    // On the phone the section sits lower in the page: what must not be there is a transform.
+                    const workTransformAtStart = await page.evaluate(
+                        () => (window as unknown as { workTransformAtStart: string }).workTransformAtStart
+                    );
+                    expect(workTransformAtStart).toBe('none');
+                } else {
+                    expect(Math.abs(workTopAtStart)).toBeLessThan(1);
+                }
                 expect(await page.evaluate(() => localStorage.length)).toBe(0);
             });
         }
@@ -174,11 +190,18 @@ for (const viewport of VIEWPORTS) {
 
         await expect(page).toHaveURL(`${baseURL}en/#about`);
         await expect(page.locator('[data-nav="about"]')).toHaveAttribute('aria-current', 'page');
+        // The section lands at the top of the page's visible part: on the phone, 16 px under the band
+        // that hides the window's edge (T7).
+        const native = viewport.width < 768 || viewport.height < 600;
         await expect
             .poll(() =>
-                page.evaluate(() => document.getElementById('about')!.getBoundingClientRect().top)
+                page.evaluate(() => {
+                    const windowBottom = document.getElementById('canvas-container')!.getBoundingClientRect().bottom;
+                    const band = getComputedStyle(document.querySelector('.native-band')!).display === 'none' ? 0 : windowBottom + 12;
+                    return document.getElementById('about')!.getBoundingClientRect().top - band;
+                })
             )
-            .toBeCloseTo(0, 0);
+            .toBeCloseTo(native ? 16 : 0, 0);
 
         await page.evaluate(() => window.scrollTo(0, 0));
         await expect(page).toHaveURL(`${baseURL}en/`);

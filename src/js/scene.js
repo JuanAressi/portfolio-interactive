@@ -26,11 +26,20 @@ import { getJobPreview, getLangCode, isDenseJobPreview } from './jobs-data.ts';
 export { setMonitorLight };
 
 export function startScene(scroll) {
+    // The scene is drawn in #canvas-container: the whole window on desktop, the top window on the
+    // phone (T7). Its size is the container's, and a ResizeObserver follows it.
+    const canvasContainer = document.getElementById('canvas-container');
+    const viewSize = () => ({
+        width: canvasContainer.clientWidth || window.innerWidth,
+        height: canvasContainer.clientHeight || window.innerHeight,
+    });
+    const initialView = viewSize();
+
     // Scene configuration.
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(
         75,
-        window.innerWidth / window.innerHeight,
+        initialView.width / initialView.height,
         0.1,
         1000
     );
@@ -43,17 +52,15 @@ export function startScene(scroll) {
     // The pixel ratio follows the frame time within the tier's range (quality.ts).
     let quality = createQualityController(tier.settings);
     renderer.setPixelRatio(quality.pixelRatio);
-    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setSize(initialView.width, initialView.height);
     // No real-time shadows: what is static is lit by its lightmaps.
 
     const cssRenderer = new CSS3DRenderer();
-    cssRenderer.setSize(window.innerWidth, window.innerHeight);
+    cssRenderer.setSize(initialView.width, initialView.height);
     cssRenderer.domElement.id = 'css3d-root';
 
-    const canvasContainer = document.getElementById('canvas-container');
-    canvasContainer.appendChild(renderer.domElement);
-    // Sibling of #canvas-container — z-index under #content so intro stays visible.
-    canvasContainer.insertAdjacentElement('afterend', cssRenderer.domElement);
+    // Both inside the container, so the window clips them; the CSS sets their place.
+    canvasContainer.append(renderer.domElement, cssRenderer.domElement);
 
     // Camera.
     camera.position.set(0.52, 1.028, 1 - 2.17 - 0.256);
@@ -307,14 +314,16 @@ export function startScene(scroll) {
         }
     });
 
-    window.addEventListener('resize', () => {
-        camera.aspect = window.innerWidth / window.innerHeight;
+    // Any change of the container's size: the window, the layout breakpoint, the phone rotating.
+    new ResizeObserver(() => {
+        const { width, height } = viewSize();
+        camera.aspect = width / height;
         camera.updateProjectionMatrix();
         updateTier();
-        renderer.setSize(window.innerWidth, window.innerHeight);
-        cssRenderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setSize(width, height);
+        cssRenderer.setSize(width, height);
         requestRender();
-    });
+    }).observe(canvasContainer);
 
     // Diagnostics (window.__perf) and the bake's export only exist on request; a normal visit
     // never loads them.

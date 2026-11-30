@@ -54,7 +54,26 @@ const t = dictionaries[locale];
                     decoding="async"
                 />
             </picture>
+            <!-- Native layout only: the languages as a small pill inside the window (T7). -->
+            <div class="native-lang">
+                {
+                    LANGUAGES.map(language => (
+                        <a
+                            href={getRelativeLocaleUrl(language.locale, '/')}
+                            hreflang={language.locale}
+                            aria-current={language.locale === locale ? 'true' : undefined}
+                        >
+                            {language.locale.toUpperCase()}
+                        </a>
+                    ))
+                }
+            </div>
         </div>
+
+        <!-- Native layout only: a solid band from the top to 12 px under the window (T7). -->
+        <div class="native-band" aria-hidden="true"></div>
+        <!-- Native layout only: the same band under the nav, so text never shows beneath it (T7). -->
+        <div class="native-band native-band--bottom" aria-hidden="true"></div>
 
         <div id="scroll-wrapper">
             <div
