@@ -1,5 +1,5 @@
 // Step 3 of `npm run scene:bake`: what Blender wrote (--in) becomes what the site loads:
-//   src/assets/models/room.glb                    three meshes (static, chair, cube-glow), meshopt, the lightmap's
+//   src/assets/models/room.glb                    four meshes (static, chair, cube-body, cube-glow), meshopt, the lightmap's
 //                                                 uv set as TEXCOORD_1 (uv1), albedo as COLOR_0, the lightmaps'
 //                                                 scales in the scene's extras
 //   src/assets/lightmaps/room-<map>-<size>.webp   8-bit sRGB irradiance, 2048 and 1024 (desktop and mobile)
@@ -26,6 +26,7 @@ const MAPS = ['base', 'monitor'];
 // The mesh that is drawn apart from the rest, and why.
 const CHAIR = 'chair-00'; // the light tier leaves it out
 const GLOW = 'cube-glow'; // drawn unlit, in the brand's orange
+const CUBE_BODY = 'cube-body'; // its own mesh: the scene gives it a floor of light of its own
 
 await MeshoptEncoder.ready;
 await MeshoptDecoder.ready;
@@ -37,14 +38,16 @@ const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies(
 // --- the model ----------------------------------------------------------------------------------
 const document = await io.read(join(inDir, 'room.glb'));
 const root = document.getRoot();
-const groups = new Map(['static', 'chair', 'cube-glow'].map(name => [name, document.createMaterial(name)]));
+const groups = new Map(['static', 'chair', 'cube-body', 'cube-glow'].map(name => [name, document.createMaterial(name)]));
 
 // Blender names the meshes by their data and the nodes by the objects: the nodes are the ones that tell.
 for (const node of root.listNodes()) {
     const mesh = node.getMesh();
     if (!mesh) continue;
     const name = node.getName().replace(/\.\d+$/, '');
-    const material = groups.get(name === CHAIR ? 'chair' : name === GLOW ? 'cube-glow' : 'static');
+    const material = groups.get(
+        name === CHAIR ? 'chair' : name === GLOW ? 'cube-glow' : name === CUBE_BODY ? 'cube-body' : 'static'
+    );
     for (const primitive of mesh.listPrimitives()) {
         // The lightmap's uvs are the second set: the first is for albedo textures, of which there is none.
         const uv = primitive.getAttribute('TEXCOORD_0');

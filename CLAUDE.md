@@ -227,6 +227,11 @@ Phase C — scene performance (no visual changes; compare against `main` with sc
   `docs/perf/gpu-d3d11.{json,md}`: frame p50 16.7 ms and p95 16.7–16.8 ms on desktop and on mobile
   (CPU 4× slower), draw calls 4–7 desktop / 4–6 mobile, triangles 22–29k. About crop in
   `docs/perf/bake-cube-crop.png`
+- [x] T0b Cube angle and greys: a vertical edge of the cube points at the About camera (progress 0.75),
+  stickers raised (top `#e9e9e9`, left `#d0d0d0`, right `#a8a8a8`), grooves dark grey, and the cube body is
+  its own mesh in `room.glb` with a floor of light of its own (`CUBE_OWN_LIGHT` in `baked-room.ts`, not the
+  room's). Measured on the About crop (`docs/perf/bake-cube-crop.png`, sRGB luminance of flat patches):
+  top sticker 138, left 108, right 96, grooves about 15. Re-baked; `room.glb` has four meshes now
 
 Phase D — client pages
 

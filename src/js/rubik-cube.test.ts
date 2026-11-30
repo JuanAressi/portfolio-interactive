@@ -81,8 +81,8 @@ describe('rubik cube', () => {
             seen.set(sign + axis, `#${new THREE.Color().setRGB(colors.getX(i), colors.getY(i), colors.getZ(i)).getHexString()}`);
         }
 
-        expect(seen.get('+y')).toBe('#d8d8d8');
-        expect(seen.get('+z')).toBe('#c9c9c9');
-        expect(seen.get('+x')).toBe('#6b6b6b');
+        expect(seen.get('+y')).toBe('#e9e9e9');
+        expect(seen.get('+z')).toBe('#d0d0d0');
+        expect(seen.get('+x')).toBe('#a8a8a8');
     });
 });
