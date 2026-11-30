@@ -38,7 +38,7 @@ test('nav and language menu work while three.js is still on its way', async ({ p
     three = undefined;
     await page.locator('.dropdown-trigger').click();
     await page.locator('[data-language="en"]').click();
-    await expect(page.locator('[data-about-copy]')).toContainText("I'm a Systems Engineer");
+    await expect(page.locator('[data-about-copy]')).toContainText("I'm Juan, a Systems Engineer");
     await expect(page.locator('[data-nav="about"]')).toHaveAttribute('aria-current', 'page');
     await expect.poll(() => three).toBeDefined();
 

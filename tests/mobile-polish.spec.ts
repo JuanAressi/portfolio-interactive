@@ -24,7 +24,7 @@ test('each section shows exactly one line signature row on the phone', async ({ 
             const section = document.getElementById(id)!;
             const visible = (el: Element) => getComputedStyle(el).display !== 'none' && el.getBoundingClientRect().width > 0;
             // The Work cards' signature is the section's row on the phone: only the card in view shows its own.
-            const signatures = [...section.querySelectorAll('.section-signature, .hero__signature, .project-card__lines, .experience__lines')].filter(visible);
+            const signatures = [...section.querySelectorAll('.section-signature, .hero__signature, .project-card__lines, .experience__lines, .about__lines, .contact__lines')].filter(visible);
             return {
                 id,
                 signatures: signatures.length,
@@ -32,7 +32,9 @@ test('each section shows exactly one line signature row on the phone', async ({ 
                 rows: signatures.reduce(
                     (count, signature) =>
                         count +
-                        (signature.classList.contains('hero__signature') || signature.classList.contains('project-card__lines') || signature.classList.contains('experience__lines')
+                        (signature.classList.contains('hero__signature') || signature.classList.contains('project-card__lines') || signature.classList.contains('experience__lines') ||
+                        signature.classList.contains('about__lines') ||
+                        signature.classList.contains('contact__lines')
                             ? 1
                             : [...signature.children].filter(visible).length),
                     0
@@ -63,7 +65,7 @@ test('the headings and the lists read from the left edge of the content', async 
     await openHome(page);
     const edges = await page.evaluate(() => {
         const paddingLeft = parseFloat(getComputedStyle(document.getElementById('content')!).paddingLeft);
-        const items = [...document.querySelectorAll<HTMLElement>('#experience h2, #experience .experience__row, #about h2, #contact h2, #contact .company-item')];
+        const items = [...document.querySelectorAll<HTMLElement>('#experience h2, #experience .experience__row, #about h2, #contact h2, #contact .contact__links li:first-child a')];
         return {
             paddingLeft,
             items: items.map(el => ({

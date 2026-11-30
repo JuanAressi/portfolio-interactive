@@ -1,12 +1,16 @@
 import { afterFirstPaint, supportsWebGL2, wantsSaveData } from './scene-boot.ts';
 import { initProjects } from './projects-dom.ts';
 import { initExperience } from './experience-dom.ts';
+import { initSectionSignatures } from './section-signature.ts';
+import { logSignature } from './signature.ts';
 import { initScroll } from './scroll.ts';
 import { playEntranceGlitch } from './text-glitch.ts';
 
 const scroll = initScroll();
 initProjects(scroll);
 initExperience(scroll);
+initSectionSignatures(scroll);
+logSignature(document.documentElement.lang, location.origin, import.meta.env.BASE_URL);
 playEntranceGlitch();
 
 afterFirstPaint(() => {

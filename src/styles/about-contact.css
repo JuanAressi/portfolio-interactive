@@ -1,0 +1,180 @@
+/*
+ * About and Contact (T11). Desktop: About's text on a solid panel on the left, clear of the monitor; Contact's
+ * panel on the right, low enough that the cube on the books stays uncovered (checked in tests/about-contact.spec.ts).
+ * Contact's footer sits in the bottom right corner. Phone: both read in one column from the left edge.
+ */
+
+#about.about,
+#contact.contact {
+    position: relative;
+    display: flex;
+    min-height: 100vh;
+}
+
+#about.about {
+    justify-content: flex-start;
+    align-items: flex-start;
+    padding-top: 10vh;
+}
+
+#contact.contact {
+    justify-content: flex-end;
+    align-items: flex-start;
+    padding-top: 42vh;
+}
+
+.about__panel,
+.contact__panel {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding: 28px;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
+}
+
+.about__panel {
+    width: clamp(18rem, 27vw, 25rem);
+}
+
+.contact__panel {
+    width: clamp(18rem, 28vw, 24rem);
+    margin-right: clamp(0rem, 2vw, 2rem);
+}
+
+.about__title,
+.contact__title {
+    margin: 0;
+    font-family: var(--font-sans);
+    font-size: 2.25rem;
+    font-weight: 600;
+    line-height: 1.1;
+    color: var(--color-text);
+}
+
+.about__text,
+.contact__text {
+    margin: 0;
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    color: var(--color-text-2);
+}
+
+.about__stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.about__stack li {
+    padding: 4px 10px;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-pill);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    color: var(--color-meta);
+}
+
+.contact__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.contact__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.contact__link,
+.contact__how {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-text-2);
+    text-underline-offset: 4px;
+}
+
+.contact__footer {
+    position: absolute;
+    right: 50px;
+    bottom: 28px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+    text-align: right;
+}
+
+.contact__credit {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    color: var(--color-meta);
+}
+
+.contact__credit a {
+    color: var(--color-meta);
+    text-underline-offset: 3px;
+}
+
+.contact__credit a span {
+    display: inline-block;
+}
+
+.contact__how {
+    color: var(--color-meta);
+}
+
+#about a:focus-visible,
+#contact a:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+}
+
+/* The phone: one column under the window, reading from the left edge. */
+@media (max-width: 767px), (max-height: 599px) {
+    #about.about,
+    #contact.contact {
+        display: block;
+        min-height: 0;
+        padding-top: 0;
+        margin-top: 96px;
+    }
+
+    .about__panel,
+    .contact__panel {
+        width: auto;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        background: none;
+    }
+
+    .about__title,
+    .contact__title {
+        font-size: 32px;
+        line-height: 1.1;
+        text-align: left;
+    }
+
+    .contact__footer {
+        position: static;
+        align-items: flex-start;
+        margin-top: 48px;
+        text-align: left;
+    }
+}

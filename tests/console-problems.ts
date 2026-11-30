@@ -19,3 +19,16 @@ export function collectConsoleProblems(page: Page): string[] {
 
     return problems;
 }
+
+// The technical signature (T11) is console.info: it is not a problem, so the check above never counts it.
+// Tests that want it read it with this helper instead.
+const SIGNATURE_LINE = /^Juan Aressi ·/;
+
+/** Collects the signature lines (console.info) for as long as the page lives. */
+export function collectConsoleSignature(page: Page): string[] {
+    const lines: string[] = [];
+    page.on('console', message => {
+        if (message.type() === 'info' && SIGNATURE_LINE.test(message.text())) lines.push(message.text());
+    });
+    return lines;
+}

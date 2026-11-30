@@ -208,15 +208,16 @@ test.describe('HUD polish', () => {
     });
 
     for (const width of [1280, 1024]) {
-        test(`About uses the wider reading measure at ${width}px`, async ({ page }) => {
+        // About is a solid panel on the left, clear of the monitor (T11): its reading column stays narrow.
+        test(`About reads in a narrow panel on the left at ${width}px`, async ({ page }) => {
             await page.setViewportSize({ width, height: 800 });
             await openPortfolio(page);
 
-            const paragraphs = page.locator('[data-about-copy]');
-            const box = await paragraphs.boundingBox();
+            const box = await page.locator('#about .about__panel').boundingBox();
             expect(box).not.toBeNull();
-            expect(box!.width).toBeGreaterThan(600);
-            expect(box!.width).toBeLessThanOrEqual(673);
+            expect(box!.width).toBeGreaterThan(260);
+            expect(box!.width).toBeLessThanOrEqual(420);
+            expect(box!.x).toBeLessThan(width * 0.4);
         });
     }
 

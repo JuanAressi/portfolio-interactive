@@ -26,6 +26,16 @@ export interface ScrollHandle {
 
 const NAV_SECTION_IDS: readonly string[] = CAMERA_SECTIONS;
 
+/** The hashes of sections that were renamed: an old link still lands on its section (T11). */
+export const LEGACY_SECTION_HASHES: Readonly<Record<string, string>> = { work: 'projects' };
+
+/** The section a URL hash names (`#projects`, or a legacy one such as `#work`), or null. */
+export function sectionFromHash(hash: string): string | null {
+    const raw = hash.replace(/^#/, '');
+    const id = Object.hasOwn(LEGACY_SECTION_HASHES, raw) ? LEGACY_SECTION_HASHES[raw] : raw;
+    return NAV_SECTION_IDS.includes(id) ? id : null;
+}
+
 // Guillaume uses ~0.1 on a 60fps ticker.
 const SMOOTHING = 0.16;
 const SETTLED_DISTANCE = 0.05;
@@ -198,8 +208,12 @@ export function initScroll(): ScrollHandle {
 
     /** A page starts at the section in the URL hash, or at the top without one. */
     function goToStart(): void {
-        const id = location.hash.slice(1);
-        if (NAV_SECTION_IDS.includes(id)) {
+        const id = sectionFromHash(location.hash);
+        if (id) {
+            // An old link (#work) lands on its section, and the address shows the section's own hash.
+            if (location.hash !== `#${id}` && id !== 'home') {
+                history.replaceState(history.state, '', `#${id}`);
+            }
             scrollToSection(id, 'instant');
         } else {
             window.scrollTo(0, 0);

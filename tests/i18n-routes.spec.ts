@@ -43,19 +43,11 @@ for (const { locale, route, other, otherPath } of ROUTES) {
                 await expect(page.locator('#experience h2')).toHaveText(t.experience.title);
                 await expect(page.locator('#about h2')).toHaveText(t.about.title);
                 await expect(page.locator('#contact h2')).toHaveText(t.contact.title);
-                await expect(page.locator('[data-about-copy] p')).toHaveText([
-                    t.about['paragraph-1'],
-                    t.about['paragraph-2'],
-                    t.about['paragraph-3'],
-                    t.about['paragraph-4'],
-                ]);
+                await expect(page.locator('[data-about-copy]')).toHaveText(t.about.text);
                 await expect(page.locator('.hero__role')).toHaveText(t.hero.role);
-                await expect(page.locator('#contact a')).toContainText([
-                    t.contact.email,
-                    t.contact.github,
-                    t.contact.linkedin,
-                    t.contact.cv,
-                ]);
+                for (const text of [t.contact.email, t.contact.github, t.contact.linkedin, t.contact.cv, t.footer.how]) {
+                    await expect(page.locator('#contact a', { hasText: text })).toHaveCount(1);
+                }
                 await expect(page.locator('#bottom-nav .nav-label')).toHaveText([
                     t.navbar.home,
                     t.navbar.projects,
