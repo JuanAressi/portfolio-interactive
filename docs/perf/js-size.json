@@ -1,0 +1,25 @@
+{
+  "method": "scripts/measure-js.mjs (npm run perf:js): gzip level 9 of the built JavaScript. entry = the scripts the home page loads plus their static imports; total = every .js of the build (the internal share pages included); lazy = total minus entry.",
+  "before": {
+    "commit": "847e1bc",
+    "entryGzip": 1547,
+    "totalGzip": 162607,
+    "lazyGzip": 161060,
+    "files": 7,
+    "entryFiles": [
+      "_astro/Portfolio.astro_astro_type_script_index_0_lang.h3OaS8EW.js",
+      "_astro/Portfolio.astro_astro_type_script_index_1_lang.CIkIiOWz.js"
+    ]
+  },
+  "after": {
+    "commit": "feat/how-its-made (T12b)",
+    "entryGzip": 2157,
+    "totalGzip": 189120,
+    "lazyGzip": 186963,
+    "files": 15,
+    "entryFiles": [
+      "_astro/Portfolio.astro_astro_type_script_index_0_lang.B0rxClCi.js",
+      "_astro/Portfolio.astro_astro_type_script_index_1_lang.DgL4Qbci.js"
+    ]
+  }
+}

@@ -9,6 +9,7 @@ import { projectsStore } from './projects-state.ts';
 const ANCHORS = [0, 1, 2, 3, 4];
 const CONTACT_SCROLL_Y = 4;
 const PROJECTS_SCROLL_Y = 1;
+const ABOUT_SCROLL_Y = 3;
 
 // The page's project, when it is a project's share image.
 const slug = document.body.dataset.project;
@@ -17,12 +18,14 @@ if (project) {
     projectsStore.select(project);
     projectsStore.setSectionActive(true);
 }
-const shareScrollY = project ? PROJECTS_SCROLL_Y : CONTACT_SCROLL_Y;
+// The How page (T12b) frames the About pose: the cube on the books, the scroll at its anchor.
+const pose = document.body.dataset.pose;
+const shareScrollY = project ? PROJECTS_SCROLL_Y : pose === 'about' ? ABOUT_SCROLL_Y : CONTACT_SCROLL_Y;
 
 // A scroll that never moves. `settled` lets the scene stop drawing once the picture is complete.
 const stillScroll: ScrollHandle = {
     onSection() {},
-    activeSection: () => (project ? 'projects' : 'contact'),
+    activeSection: () => (project ? 'projects' : shareScrollY === ABOUT_SCROLL_Y ? 'about' : 'contact'),
     onFrame(listener) {
         const tick = () => {
             listener({ scrollY: shareScrollY, anchors: ANCHORS, native: false, settled: true });

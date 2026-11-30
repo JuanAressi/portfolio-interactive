@@ -183,11 +183,13 @@ test.describe('crawlers', () => {
         const pageUrls = [...sitemap.matchAll(/<loc>(.+?)<\/loc>/g)].map(match => match[1]);
         const paths = pageUrls.map(url => new URL(url).pathname).sort();
         const base = new URL(baseURL!).pathname;
-        // The home in both languages, and the four project pages (T9b). The alternates are the home's.
+        // The home in both languages, the four project pages (T9b) and the two "How it's made" pages (T12b). The alternates are the home's.
         expect(paths).toEqual(
             [
                 base,
+                `${base}como-esta-hecho/`,
                 `${base}en/`,
+                `${base}en/how-its-made/`,
                 `${base}en/work/sofigior/`,
                 `${base}en/work/voryn/`,
                 `${base}trabajos/sofigior/`,

@@ -1,0 +1,222 @@
+---
+// "How it's made" (T12b): a static page, with no 3D scene, about the stack, the scene, the performance and the
+// quality of this site. Every number comes from getBuildFacts() (measured files, package versions, the test runs).
+import '../styles/global.css';
+import '../styles/how-its-made.css';
+import manropeUrl from '../assets/fonts/Manrope/Manrope-Variable-latin.woff2?url';
+import propsImage from '../assets/how/keyboard-before-after.webp';
+import cubeImage from '../assets/how/cube-after.webp';
+import SeoHead from './SeoHead.astro';
+import Button from './ui/Button.astro';
+import LineSignature from './ui/LineSignature.astro';
+import { getBuildFacts } from '../data/build-facts.ts';
+import { HOW_TEXT, type HowLocale } from '../data/how-its-made.ts';
+
+interface Props {
+    locale: HowLocale;
+}
+
+const { locale } = Astro.props;
+const text = HOW_TEXT[locale];
+const other: HowLocale = locale === 'es' ? 'en' : 'es';
+const facts = getBuildFacts();
+const base = import.meta.env.BASE_URL;
+const paths = { es: `${base}como-esta-hecho/`, en: `${base}en/how-its-made/` } as const;
+const numberLocale = locale === 'es' ? 'es-AR' : 'en-US';
+
+const nf = (value: number) => value.toLocaleString(numberLocale);
+const kb = (bytes: number) =>
+    (bytes / 1024).toLocaleString(numberLocale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const fill = (template: string, values: Record<string, string | number>) =>
+    template.replace(/\{(\w+)\}/g, (_, key: string) => String(values[key]));
+
+// The GPU's name without the driver's wrapping: "AMD Radeon RX 5500 XT".
+const gpuName = facts.frame.gpu.replace(/^ANGLE \([^,]+, /, '').split(' (0x')[0];
+const lighthouseDate = new Date(facts.lighthouse.measuredAt).toLocaleDateString(numberLocale, {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+});
+const title = `${text.title} · Juan Aressi`;
+const description = text.lead;
+const stackItems = [
+    fill(text.stack[0], { astro: facts.versions.astro }),
+    fill(text.stack[1], { three: facts.versions.three }),
+    fill(text.stack[2], { typescript: facts.versions.typescript }),
+    fill(text.stack[3], { wrangler: facts.versions.wrangler }),
+    text.stack[4],
+];
+const high = facts.tiers.high;
+const low = facts.tiers.low;
+const jsonLd = {
+    '@type': 'WebPage',
+    name: title,
+    description,
+    url: paths[locale],
+    inLanguage: locale,
+    about: { '@type': 'Thing', name: 'Juan Aressi · Stack' },
+};
+const lines = [
+    { kind: 'bar' as const, gradient: 'blue' as const },
+    { kind: 'square' as const, gradient: 'blue' as const },
+    { kind: 'dot' as const, gradient: 'blue' as const },
+];
+---
+
+<!doctype html>
+<html lang={locale}>
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <SeoHead
+            locale={locale}
+            page={{
+                title,
+                description,
+                paths: { es: paths.es, en: paths.en },
+                image: `${base}og-how-${locale}.png`,
+                jsonLd,
+            }}
+        />
+        <link rel="preload" href={manropeUrl} as="font" type="font/woff2" crossorigin />
+    </head>
+    <body class="how-page">
+        <header class="how__top">
+            <a class="how__home" href={base}>Juan Aressi</a>
+            <nav class="how__lang" aria-label={locale === 'es' ? 'Idioma' : 'Language'}>
+                <a href={paths[other]} hreflang={other}>{other.toUpperCase()}</a>
+            </nav>
+        </header>
+
+        <main class="how">
+            <section class="how__hero">
+                <LineSignature class="how__lines" items={lines} active />
+                <h1 class="how__title">{text.title}</h1>
+                <p class="how__lead">{text.lead}</p>
+            </section>
+
+            <section class="how__block" aria-labelledby="how-stack">
+                <h2 id="how-stack" class="how__heading">{text.stackTitle}</h2>
+                <ul class="how__list">
+                    {stackItems.map(item => <li>{item}</li>)}
+                </ul>
+            </section>
+
+            <section class="how__block" aria-labelledby="how-scene">
+                <h2 id="how-scene" class="how__heading">{text.sceneTitle}</h2>
+                <p class="how__text">{text.sceneLead}</p>
+                <table class="how__table">
+                    <thead>
+                        <tr>
+                            <th scope="col">{text.sceneHead[0]}</th>
+                            <th scope="col">{text.sceneHead[1]}</th>
+                            <th scope="col">{text.sceneHead[2]}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {
+                            facts.scene.rows.map(row => (
+                                <tr>
+                                    <th scope="row">{text.sceneSections[row.section as keyof typeof text.sceneSections]}</th>
+                                    <td>
+                                        {nf(row.beforeCalls)} → {nf(row.afterCalls)}
+                                    </td>
+                                    <td>
+                                        {nf(row.beforeTris)} → {nf(row.afterTris)}
+                                    </td>
+                                </tr>
+                            ))
+                        }
+                    </tbody>
+                </table>
+                <p class="how__note">
+                    {fill(text.sceneNote, {
+                        beforeCommit: facts.scene.beforeCommit,
+                        afterCommit: facts.scene.afterCommit,
+                        gpu: gpuName,
+                    })}
+                </p>
+                <p class="how__text">{text.cube}</p>
+            </section>
+
+            <section class="how__block" aria-labelledby="how-perf">
+                <h2 id="how-perf" class="how__heading">{text.perfTitle}</h2>
+                <h3 class="how__subheading">{text.jsTitle}</h3>
+                <p class="how__text">
+                    {fill(text.jsText, {
+                        entryBefore: kb(facts.js.before.entryGzip),
+                        entryAfter: kb(facts.js.after.entryGzip),
+                        totalBefore: kb(facts.js.before.totalGzip),
+                        totalAfter: kb(facts.js.after.totalGzip),
+                    })}
+                </p>
+                <h3 class="how__subheading">{text.frameTitle}</h3>
+                <p class="how__text">
+                    {fill(text.frameText, {
+                        gpu: gpuName,
+                        desktop: facts.frame.desktopP95.toLocaleString(numberLocale, { maximumFractionDigits: 1 }),
+                        mobile: facts.frame.mobileP95.toLocaleString(numberLocale, { maximumFractionDigits: 1 }),
+                    })}
+                </p>
+                <h3 class="how__subheading">{text.tiersTitle}</h3>
+                <p class="how__text">
+                    {fill(text.tiersText, {
+                        highMap: nf(high.lightmapSize),
+                        highPixel: high.maxPixelRatio.toLocaleString(numberLocale, { maximumFractionDigits: 2 }),
+                        highAA: high.antialias ? text.antialias : text.noAntialias,
+                        lowMap: nf(low.lightmapSize),
+                        lowPixel: low.maxPixelRatio.toLocaleString(numberLocale, { maximumFractionDigits: 2 }),
+                        lowAA: low.antialias ? text.antialias : text.noAntialias,
+                    })}
+                </p>
+            </section>
+
+            <section class="how__block" aria-labelledby="how-quality">
+                <h2 id="how-quality" class="how__heading">{text.qualityTitle}</h2>
+                <p class="how__text">
+                    {fill(text.qualityTests, {
+                        unit: nf(facts.tests.unit.total),
+                        passed: nf(facts.tests.unit.passed),
+                        e2e: nf(facts.tests.e2e.total),
+                    })}
+                </p>
+                <p class="how__text">{text.qualityCI}</p>
+                <p class="how__text">
+                    {fill(text.qualitySEO, {
+                        seo: facts.lighthouse.seo,
+                        date: lighthouseDate,
+                    })}
+                </p>
+            </section>
+
+            <section class="how__block" aria-labelledby="how-images">
+                <h2 id="how-images" class="how__heading">{text.imagesTitle}</h2>
+                <figure class="how__figure">
+                    <img
+                        src={propsImage.src}
+                        width={propsImage.width}
+                        height={propsImage.height}
+                        alt={text.propsCaption}
+                        decoding="async"
+                    />
+                    <figcaption>{text.propsCaption}</figcaption>
+                </figure>
+                <figure class="how__figure how__figure--cube">
+                    <img
+                        src={cubeImage.src}
+                        width={cubeImage.width}
+                        height={cubeImage.height}
+                        alt={text.cubeCaption}
+                        decoding="async"
+                    />
+                    <figcaption>{text.cubeCaption}</figcaption>
+                </figure>
+            </section>
+
+            <nav class="how__actions" aria-label={locale === 'es' ? 'Siguiente' : 'Next'}>
+                <Button href={base} variant="secondary">{text.back}</Button>
+                <Button href={`${base}${locale === 'es' ? '' : 'en/'}#projects`} variant="primary">{text.work}</Button>
+            </nav>
+        </main>
+    </body>
+</html>
