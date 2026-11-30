@@ -50,14 +50,22 @@ uniform float uBaseScale;
 uniform float uMonitorScale;
 uniform vec3 uMonitorColor;
 uniform float uMonitorIntensity;
-uniform float uExposure;`
+uniform float uExposure;
+uniform float uOwnLight;`
         )
         .replace(
             line,
             `reflectedLight.indirectDiffuse += (lightMapTexel.rgb * uBaseScale
-    + texture2D( monitorMap, vLightMapUv ).rgb * uMonitorScale * uMonitorColor * uMonitorIntensity) * uExposure;`
+    + texture2D( monitorMap, vLightMapUv ).rgb * uMonitorScale * uMonitorColor * uMonitorIntensity) * uExposure
+    + uOwnLight;`
         );
 }
+
+/**
+ * The cube's own floor of light, in the lightmap's units, added to what the room gives its pieces.
+ * Tuned on the About capture (`docs/perf/bake-cube-crop.png`): the stickers' sRGB luminance.
+ */
+export const CUBE_OWN_LIGHT = 0.138;
 
 /** Shared by every baked material: the tier sets it (scene-tier.ts). */
 const roomExposure = { value: 1 };
@@ -66,10 +74,16 @@ export function setRoomExposure(value: number): void {
     roomExposure.value = value;
 }
 
+/**
+ * `ownLight` is a floor of light that the mesh gives itself, the same for every texel, in the
+ * lightmap's units (it is multiplied by the albedo like the lightmap is). The room has none; the
+ * cube has a little, so its greys read in a room that is dark where the cube sits.
+ */
 export function createBakedMaterial(
     base: THREE.Texture,
     monitor: THREE.Texture,
-    scales: LightmapScales
+    scales: LightmapScales,
+    ownLight = 0
 ): THREE.MeshBasicMaterial {
     // The room is a box seen from inside and the floor a single plane: no culling to get wrong.
     const material = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide });
@@ -82,6 +96,7 @@ export function createBakedMaterial(
         shader.uniforms.uMonitorColor = monitorLightUniforms.uMonitorColor;
         shader.uniforms.uMonitorIntensity = monitorLightUniforms.uMonitorIntensity;
         shader.uniforms.uExposure = roomExposure;
+        shader.uniforms.uOwnLight = { value: ownLight };
         patchLightmapShader(shader);
     };
     return material;
@@ -122,6 +137,8 @@ export async function loadBakedRoom(size: LightmapSize): Promise<BakedRoom> {
         base: scales.base.scale,
         monitor: scales.monitor.scale,
     });
+    // The cube's pieces get the same lightmaps and their own floor of light (see CUBE_OWN_LIGHT).
+    const cubeBody = createBakedMaterial(base, monitor, { base: scales.base.scale, monitor: scales.monitor.scale }, CUBE_OWN_LIGHT);
     // Its orange is the brand's, as it is: no lightmap and no tone mapping on it.
     const glow = new THREE.MeshBasicMaterial({ color: CUBRAMA_ORANGE, toneMapped: false });
 
@@ -129,7 +146,7 @@ export async function loadBakedRoom(size: LightmapSize): Promise<BakedRoom> {
     gltf.scene.traverse(object => {
         const mesh = object as THREE.Mesh;
         if (!mesh.isMesh) return;
-        mesh.material = mesh.name === 'cube-glow' ? glow : baked;
+        mesh.material = mesh.name === 'cube-glow' ? glow : mesh.name === 'cube-body' ? cubeBody : baked;
         // What is lit is in the texture: nothing here casts or receives anything.
         mesh.castShadow = false;
         mesh.receiveShadow = false;

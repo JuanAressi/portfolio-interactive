@@ -18,9 +18,10 @@ const ITEM_COLOR = 0xacbac1;
 const TINTED_ITEM = { tint: ITEM_COLOR };
 const MATTE_ITEM = { replace: { color: ITEM_COLOR, metalness: 0.1, roughness: 0.8 } };
 
-// The cube stands on the books, with the corner the logo looks at pointing to the camera.
+// The cube stands on the books, with one of its vertical edges (the column under the orange
+// corner piece) pointing at the camera of the About section (point 6 of 8 on the scroll).
 const CUBE_EDGE = 0.055;
-const CUBE_PROGRESS = 0.5;
+const CUBE_PROGRESS = 0.75;
 
 /** The y of the highest point of `target` under the footprint of the cube, by shooting down. */
 function topUnder(target, center, yaw) {
@@ -45,7 +46,7 @@ function placeCube(scene, booksModel) {
     const box = new THREE.Box3().setFromObject(booksModel);
     const center = box.getCenter(new THREE.Vector3());
 
-    // Yaw that turns the cube's (+x, +z) corner toward where the camera is along its path.
+    // Yaw that turns the cube's (+x, +z) vertical edge toward where the camera is at that progress.
     const camera = new THREE.Vector3();
     cameraPoseAt(CUBE_PROGRESS, 0, camera, new THREE.Vector3());
     const yaw = Math.atan2(camera.x - center.x, camera.z - center.z) - Math.PI / 4;

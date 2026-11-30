@@ -19,13 +19,14 @@ export const CUBE_GLOW_LIGHT_INTENSITY = 0.0007;
 // +y up, +z on the left, +x on the right when the corner (+x, +y, +z) points at the viewer.
 const CORNER = [1, 1, 1] as const;
 
-// Greys of the logo, not the colors of a real cube: the top is a little lighter than the two
-// visible sides (+z is the logo's left, +x its right), so the three faces read as three planes.
-// The top sticker of the corner piece is the orange one; every other sticker keeps its grey.
+// Greys of the logo, not the colors of a real cube, raised so the stickers read as medium and light
+// greys in the room's light: the top is lighter than the two visible sides (+z is the logo's left,
+// +x its right), so the three faces read as three planes. The top sticker of the corner piece is the
+// orange one; every other sticker keeps its grey.
 const STICKER_COLORS = {
-    '+y': 0xd8d8d8,
-    '+z': 0xc9c9c9,
-    '+x': 0x6b6b6b,
+    '+y': 0xe9e9e9,
+    '+z': 0xd0d0d0,
+    '+x': 0xa8a8a8,
     '-z': 0xededed,
     '-x': 0x595959,
     '-y': 0x888888,
