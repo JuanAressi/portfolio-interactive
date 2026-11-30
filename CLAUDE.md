@@ -138,7 +138,8 @@ Loading any page with `?debug=perf` loads `src/js/perf-debug.ts` (a separate chu
 `window.__perf` (`snapshot()`, `start()`/`stop()` for a recording, `inventory()`, `scroll()` for the
 eased scroll and whether it settled, `monitorScreen()` for where the monitor's screen lands in the
 frame: the section camera's rules are checked on it) and
-`window.__scene.setMonitorLight` (what `scene:capture` uses). A normal visit neither loads nor
+`window.__scene.setMonitorLight` (what `scene:capture` uses) and `monitorLight()` (the light the screen gives
+the room now, `{ color, intensity }`: T9's e2e reads it). A normal visit neither loads nor
 exposes it (`tests/perf-debug.spec.ts`). `?debug=bake` builds the scene's source instead of loading
 the baked one and exposes `window.__bake.export()` (`scene:bake` only).
 
@@ -263,7 +264,24 @@ Phase B — redesign
   Chromium with D3D11 (Windows) or GL/EGL and fail on SwiftShader/llvmpipe (`scripts/real-gpu.mjs`,
   unit tests in `scripts/real-gpu.test.mjs`). OG and posters regenerated with the T8 hero.
   Screenshots in `docs/screens/t0/`.
-- [ ] T9 Projects with the monitor
+- [x] T9 Projects with the monitor: `#projects` ("Trabajos" / "Work") between Home and `#experience`
+  (the old `#work`, "Experiencia" / "Experience"). Nav: Inicio (mini cube), Trabajos, Experiencia, Sobre mí,
+  Contacto. Data in `src/data/projects.ts` (captures copied to `src/assets/projects`, the optimized
+  `assets-src/projects`). Desktop: cards (buttons) on the left, the monitor in the scene, the detail on a
+  solid panel on the right. Cards select on hover, focus and click; the store is `src/js/projects-state.ts`
+  (selected project, section in view, browsing), the page's controls are `src/js/projects-dom.ts`, the
+  screen's DOM is `src/js/project-screen.ts`, and the scene draws the screen (CSS3D, `scene.js`).
+  SofiGior is embedded in an iframe (its headers allow it: no X-Frame-Options, no frame-ancestors), created
+  only while the section shows it and interactive only while browsing (Explorar / Volver / Esc; the camera
+  goes to the screen, 90 % of the window). Voryn is not embeddable (its CSP allows only Tiendanube as an
+  ancestor): its capture scrolls slowly on the screen, static with reduced motion. The light is the
+  project's color while the section is in view, and a low neutral light (`MONITOR_IDLE_INTENSITY`) at rest.
+  Phone: the cards are links to the project pages, the one in view (IntersectionObserver, by its ratio in
+  the band) picks the project, and the window shows its capture (no site). Sandbox: `allow-same-origin` is
+  needed for the site to run (CORS otherwise); Chrome warns about it, so the frame exists only while shown.
+  Posters and OG regenerated (the room's idle light changed). e2e: `tests/projects.spec.ts`; units:
+  `projects-state`, `projects-dom`, `project-screen`, `project-explore`, `src/data/projects`. Screenshots in
+  `docs/screens/t9/`. Known: the "Ver caso" links go to the project pages of T9b (404 until then).
 - [ ] T10 Accessible experience
 - [ ] T11 About and Contact
 - [ ] T12 Final QA and Lighthouse

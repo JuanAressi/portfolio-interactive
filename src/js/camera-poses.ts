@@ -3,7 +3,7 @@
 // the scroll. Pure functions, no three.js: the scene copies the numbers into its camera.
 
 export type CameraLayout = 'desktop' | 'native';
-export const CAMERA_SECTIONS = ['home', 'work', 'about', 'contact'] as const;
+export const CAMERA_SECTIONS = ['home', 'projects', 'experience', 'about', 'contact'] as const;
 export type CameraSection = (typeof CAMERA_SECTIONS)[number];
 
 export interface Vec3 {
@@ -33,13 +33,15 @@ const CONTACT = pose([1.12, 1.2, -1.15], [1.12, 0.328, -2.43]);
 export const CAMERA_POSES: Record<CameraLayout, Record<CameraSection, CameraPose>> = {
     desktop: {
         home: pose([1.12, 1.05, -0.98], [0.587, 0.966, -2.382]),
-        work: pose([1.12, 0.99, -1.68], [1.12, 0.97, -2.382]),
+        projects: pose([1.12, 0.99, -1.64], [1.12, 0.97, -2.382]),
+        experience: pose([1.12, 0.99, -1.68], [1.12, 0.97, -2.382]),
         about: ABOUT,
         contact: CONTACT,
     },
     native: {
         home: pose([1.12, 1.05, -1.13], [1.12, 0.97, -2.382]),
-        work: pose([1.12, 0.99, -1.63], [1.12, 0.97, -2.382]),
+        projects: pose([1.12, 0.99, -1.45], [1.12, 0.97, -2.382]),
+        experience: pose([1.12, 0.99, -1.63], [1.12, 0.97, -2.382]),
         about: ABOUT,
         contact: CONTACT,
     },
@@ -58,13 +60,15 @@ const ANY: [number, number] = [0, 1];
 export const FRAMING: Record<CameraLayout, Record<CameraSection, Framing>> = {
     desktop: {
         home: { centerX: [0.6, 0.85], centerY: ANY, maxWidth: 0.3 },
-        work: { centerX: [0.4, 0.6], centerY: [0.4, 0.6], maxWidth: 0.7 },
+        projects: { centerX: [0.45, 0.55], centerY: [0.4, 0.6], maxWidth: 0.4 },
+        experience: { centerX: [0.4, 0.6], centerY: [0.4, 0.6], maxWidth: 0.7 },
         about: { centerX: [0.2, 0.8], centerY: ANY, maxWidth: 0.7 },
         contact: { centerX: [0.2, 0.8], centerY: ANY, maxWidth: 0.4 },
     },
     native: {
         home: { centerX: [0.4, 0.6], centerY: ANY, maxWidth: 0.7 },
-        work: { centerX: [0.4, 0.6], centerY: ANY, maxWidth: 0.6 },
+        projects: { centerX: [0.4, 0.6], centerY: ANY, maxWidth: 0.6 },
+        experience: { centerX: [0.4, 0.6], centerY: ANY, maxWidth: 0.6 },
         about: { centerX: [0.2, 0.8], centerY: ANY, maxWidth: 0.7 },
         contact: { centerX: [0.2, 0.8], centerY: ANY, maxWidth: 0.4 },
     },
@@ -131,12 +135,12 @@ export function sectionCameraPose(
     lookAt.z = mix(from.lookAt.z, to.lookAt.z);
 }
 
-// The camera path the bake and the scene inventory sample: 0..1 across the four sections, with the
+// The camera path the bake and the scene inventory sample: 0..1 across the five sections, with the
 // same holds and bands as the page at a 900 px viewport (a section is 900 px of scroll).
-const PATH_ANCHORS = [0, 900, 1800, 2700];
+const PATH_ANCHORS = [0, 900, 1800, 2700, 3600];
 const PATH_VIEWPORT = 900;
 
-/** The camera at `progress` (0..1) along the path of the four sections. */
+/** The camera at `progress` (0..1) along the path of the five sections. */
 export function cameraPathPose(progress: number, layout: CameraLayout, position: Vec3, lookAt: Vec3): void {
     sectionCameraPose(
         progress * PATH_ANCHORS[PATH_ANCHORS.length - 1],

@@ -18,6 +18,10 @@ export interface ScrollFrame {
 export interface ScrollHandle {
     /** Runs on every animation frame, right after the content has moved. */
     onFrame(listener: (frame: ScrollFrame) => void): void;
+    /** Runs when the section in view changes, with its id (CAMERA_SECTIONS). */
+    onSection(listener: (id: string) => void): void;
+    /** The id of the section in view right now. */
+    activeSection(): string;
 }
 
 const NAV_SECTION_IDS: readonly string[] = CAMERA_SECTIONS;
@@ -54,6 +58,7 @@ export function initScroll(): ScrollHandle {
     const segmentFills = [...document.querySelectorAll<HTMLElement>('#scroll-bar .scroll-segment__fill')];
     const segmentShares: number[] = segmentFills.map(() => -1);
     const listeners: Array<(frame: ScrollFrame) => void> = [];
+    const sectionListeners: Array<(id: string) => void> = [];
 
     let activeIndex = -1;
     let targetScrollY = 0;
@@ -142,6 +147,7 @@ export function initScroll(): ScrollHandle {
         // Keeps a reload or a language link on this section, without adding to the history.
         const url = id === 'home' ? location.pathname + location.search : `#${id}`;
         history.replaceState(history.state, '', url);
+        for (const listener of sectionListeners) listener(id);
     }
 
     /**
@@ -280,5 +286,9 @@ export function initScroll(): ScrollHandle {
 
     tick();
 
-    return { onFrame: listener => listeners.push(listener) };
+    return {
+        onFrame: listener => listeners.push(listener),
+        onSection: listener => sectionListeners.push(listener),
+        activeSection: () => NAV_SECTION_IDS[Math.max(activeIndex, 0)],
+    };
 }

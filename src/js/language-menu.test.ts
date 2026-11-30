@@ -61,13 +61,13 @@ describe('initLanguageMenu', () => {
     });
 
     it('carries the active section to the other language', () => {
-        history.replaceState(null, '', '#work');
+        history.replaceState(null, '', '#experience');
 
         const { navigated, href } = clickLink(otherLanguage);
 
         expect(navigated).toBe(true);
         expect(new URL(href).pathname).toBe('/en/');
-        expect(new URL(href).hash).toBe('#work');
+        expect(new URL(href).hash).toBe('#experience');
     });
 
     it('flags the switch for the destination page', () => {

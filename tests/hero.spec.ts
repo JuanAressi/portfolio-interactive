@@ -31,8 +31,8 @@ for (const { name, width, height, isMobile } of VIEWPORTS) {
                 await openHome(page, route);
 
                 await page.locator('.hero__actions a', { hasText: t.hero.work }).click();
-                await expect(page.locator('[data-nav="work"]')).toHaveAttribute('aria-current', 'page');
-                await expect(page).toHaveURL(new RegExp(`${route.replace('./', '')}#work$`));
+                await expect(page.locator('[data-nav="projects"]')).toHaveAttribute('aria-current', 'page');
+                await expect(page).toHaveURL(new RegExp(`${route.replace('./', '')}#projects$`));
 
                 await openHome(page, route);
                 await page.locator('.hero__actions a', { hasText: t.hero.contact }).click();
@@ -56,7 +56,7 @@ for (const { name, width, height, isMobile } of VIEWPORTS) {
                 });
                 // When the nav marks its section: the handler's own answer, not the test's clicking.
                 new MutationObserver(() => {
-                    const target = document.querySelector('[data-nav="work"]');
+                    const target = document.querySelector('[data-nav="projects"]');
                     if (target?.getAttribute('aria-current') === 'page') {
                         (window as unknown as { answeredAt?: number }).answeredAt ??= performance.now();
                     }
@@ -67,8 +67,8 @@ for (const { name, width, height, isMobile } of VIEWPORTS) {
 
             expect(await page.evaluate(() => (window as unknown as { navPointerEventsAtStart: string }).navPointerEventsAtStart)).not.toBe('none');
 
-            await page.evaluate(() => document.querySelector<HTMLElement>('[data-nav="work"]')!.click());
-            await expect(page.locator('[data-nav="work"]')).toHaveAttribute('aria-current', 'page');
+            await page.evaluate(() => document.querySelector<HTMLElement>('[data-nav="projects"]')!.click());
+            await expect(page.locator('[data-nav="projects"]')).toHaveAttribute('aria-current', 'page');
             const latency = await page.evaluate(() => {
                 const w = window as unknown as { loadedAt: number; answeredAt?: number };
                 return (w.answeredAt ?? NaN) - w.loadedAt;

@@ -10,6 +10,8 @@ import { readRendererName } from './scene-boot.ts';
 import { setRoomExposure } from './baked-room.ts';
 import {
     MONITOR_GLOW_INTENSITY,
+    MONITOR_IDLE_INTENSITY,
+    MONITOR_PROJECT_INTENSITY,
     MONITOR_WHITE,
     onMonitorLightChange,
     setMonitorLight,
@@ -21,6 +23,18 @@ import {
     setMonitorJobIdle,
 } from './work-card.ts';
 import { getJobPreview, getLangCode, isDenseJobPreview } from './jobs-data.ts';
+import { getProject } from '../data/projects.ts';
+import { projectsStore } from './projects-state.ts';
+import { SCREEN_CARD, createProjectScreen, renderProjectScreen } from './project-screen.ts';
+import { easeInOut, exploreDistance } from './project-explore.ts';
+import { dictionaries } from '../i18n/index.ts';
+
+// How long the Work section's changes take on the monitor and in the room (T9).
+const PROJECT_LIGHT_MS = 400;
+// Browsing a site: the camera travels to the screen in this time (none with reduced motion).
+const EXPLORE_MS = 900;
+// The share of the window the screen covers while browsing (T9).
+const EXPLORE_FILL = 0.9;
 
 // Where a page tints the room with the color of what the monitor shows (T9).
 export { setMonitorLight };
@@ -78,6 +92,8 @@ export function startScene(scroll) {
 
     let cssWorkCard = null;
     let cssObject = null;
+    let cssProjectCard = null;
+    let cssProjectObject = null;
     let activeJobId = null;
 
     // The loop stops drawing while idle, so anything that changes the picture without scroll or
@@ -106,9 +122,7 @@ export function startScene(scroll) {
         const targetColor = active ? SCREEN_ACTIVE_COLOR : SCREEN_IDLE_COLOR;
         const start = performance.now();
 
-        setMonitorLight(MONITOR_WHITE, active ? MONITOR_GLOW_INTENSITY : 0, {
-            duration: GLOW_FADE_MS,
-        });
+        syncMonitorLight(GLOW_FADE_MS);
 
         function tick(now) {
             const t = Math.min((now - start) / GLOW_FADE_MS, 1);
@@ -121,6 +135,70 @@ export function startScene(scroll) {
             }
         }
         glowAnimFrame = requestAnimationFrame(tick);
+    }
+
+    // The light the screen gives the room (T9): the project's color while the Work section is in view;
+    // otherwise the job's glow when one is on the screen, or a low neutral light at rest (the screen saver).
+    let lightKey = null;
+    function syncMonitorLight(duration = PROJECT_LIGHT_MS) {
+        const state = projectsStore.get();
+        if (state.sectionActive) {
+            setMonitorLight(getProject(state.selected).color, MONITOR_PROJECT_INTENSITY, { duration });
+        } else {
+            const intensity = activeJobId ? MONITOR_GLOW_INTENSITY : MONITOR_IDLE_INTENSITY;
+            setMonitorLight(MONITOR_WHITE, intensity, { duration });
+        }
+    }
+
+    // The light changes with the section and the selected project, not with the explore state.
+    function updateLightFor(state) {
+        const key = `${state.sectionActive}|${state.selected}`;
+        if (key === lightKey) return;
+        lightKey = key;
+        syncMonitorLight();
+    }
+
+    // The Work section's screen (T9): the same place as the job card, shown in its place while the section
+    // is in view. Both are CSS3D objects; only one is displayed.
+    function mountProjectScreen() {
+        const bezelGroup = monitor.userData.bezelGroup;
+        const screen = monitor.userData.screen;
+        const screenSize = bezelGroup?.userData.screenSize;
+        if (!bezelGroup || !screen || !screenSize || cssProjectObject) return;
+
+        cssProjectCard = createProjectScreen();
+        cssProjectObject = new CSS3DObject(cssProjectCard);
+        // The renderer shows or hides each object by its `visible` (it writes the element's display itself).
+        cssProjectObject.visible = false;
+        cssProjectObject.position.copy(screen.position);
+        cssProjectObject.position.z -= 0.004;
+        cssProjectObject.scale.set(screenSize.width / SCREEN_CARD.width, screenSize.height / SCREEN_CARD.height, 1);
+        bezelGroup.add(cssProjectObject);
+    }
+
+    let showingProject = null;
+    // Draws the Work section's screen for the store's state; cheap when nothing changed.
+    function syncProjectScreen(native) {
+        if (!cssProjectCard || !cssWorkCard) return;
+        const state = projectsStore.get();
+        if (state.sectionActive !== showingProject) {
+            showingProject = state.sectionActive;
+            cssProjectObject.visible = showingProject;
+            cssObject.visible = !showingProject;
+            requestRender();
+        }
+        if (!showingProject) return;
+
+        const project = getProject(state.selected);
+        renderProjectScreen(cssProjectCard, {
+            project,
+            layout: native ? 'native' : 'desktop',
+            // The live site is for the desktop only: the phone shows the capture (T9).
+            site: !native && project.embeddable,
+            exploring: state.exploring,
+            reducedMotion: reducedMotion.matches,
+            frameTitle: dictionaries[document.documentElement.lang === 'en' ? 'en' : 'es'].projects.siteFrame,
+        });
     }
 
     function mountCss3dWorkCard() {
@@ -166,7 +244,7 @@ export function startScene(scroll) {
     }
 
     function bindCompanyHoverPreview() {
-        const workSection = document.getElementById('work');
+        const workSection = document.getElementById('experience');
         if (!workSection) return;
 
         workSection.querySelectorAll('.company-item[data-job-id]').forEach(item => {
@@ -190,7 +268,15 @@ export function startScene(scroll) {
     }
 
     mountCss3dWorkCard();
+    mountProjectScreen();
     bindCompanyHoverPreview();
+    // The page's Work controls write to the store; the scene redraws from it (T9).
+    projectsStore.subscribe(state => {
+        updateLightFor(state);
+        requestRender();
+    });
+    updateLightFor(projectsStore.get());
+    syncMonitorLight(0);
 
     // The static scene: the baked room, or its source when the bake asks for it.
     let chair = null;
@@ -258,6 +344,47 @@ export function startScene(scroll) {
     // between two sections, tied to the scroll (camera-poses.ts). Reduced motion jumps instead.
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
+    // Browsing a project's site (T9): the camera leaves the scroll's view for the screen's, and comes
+    // back when browsing ends. `blend` is 0 for the scroll's view and 1 for the screen's.
+    const explore = {
+        want: 0,
+        blend: 0,
+        from: 0,
+        startedAt: 0,
+        position: new THREE.Vector3(),
+        lookAt: new THREE.Vector3(),
+    };
+
+    // Where the browsing view stands: on the side the camera is on now, far enough for the screen to
+    // cover EXPLORE_FILL of the window.
+    function prepareExploreView() {
+        const screen = monitor.userData.screen;
+        const box = new THREE.Box3().setFromObject(screen, true);
+        const center = box.getCenter(new THREE.Vector3());
+        const size = box.getSize(new THREE.Vector3());
+        const side = new THREE.Vector3().copy(camera.position).sub(center).normalize();
+        const distance = exploreDistance(size.x, size.y, camera.fov, camera.aspect, EXPLORE_FILL);
+        explore.lookAt.copy(center);
+        explore.position.copy(center).addScaledVector(side, distance);
+    }
+
+    function updateExploreBlend() {
+        const want = projectsStore.get().exploring ? 1 : 0;
+        const now = performance.now();
+        if (want !== explore.want) {
+            if (want === 1) prepareExploreView();
+            explore.want = want;
+            explore.from = explore.blend;
+            explore.startedAt = now;
+        }
+        const duration = reducedMotion.matches ? 0 : EXPLORE_MS;
+        const t = duration === 0 ? 1 : (now - explore.startedAt) / duration;
+        const previous = explore.blend;
+        explore.blend = t >= 1 ? want : explore.from + (want - explore.from) * easeInOut(t);
+        // A frame is drawn for every step of the travel, and for its last one.
+        if (explore.blend !== previous) requestRender();
+    }
+
     function updateCameraPosition(frame) {
         sectionCameraPose(
             frame.scrollY,
@@ -268,6 +395,11 @@ export function startScene(scroll) {
             camera.position,
             lookAtTarget
         );
+        updateExploreBlend();
+        if (explore.blend > 0) {
+            camera.position.lerp(explore.position, explore.blend);
+            lookAtTarget.lerp(explore.lookAt, explore.blend);
+        }
         camera.lookAt(lookAtTarget);
     }
 
@@ -293,8 +425,9 @@ export function startScene(scroll) {
     scroll.onFrame(frame => {
         lastScrollFrame = { scrollY: frame.scrollY, settled: frame.settled, anchors: [...frame.anchors] };
         updateCameraPosition(frame);
+        syncProjectScreen(frame.native);
 
-        const isIdle = frame.settled;
+        const isIdle = frame.settled && explore.blend === explore.want;
 
         if (isIdle) {
             idleFrames += 1;
@@ -313,7 +446,7 @@ export function startScene(scroll) {
             // takes the poster away with it.
             renderer.domElement.classList.add('is-rendered');
             canvasContainer.classList.add('is-rendered');
-            if (cssObject) {
+            if (cssObject || cssProjectObject) {
                 cssRenderer.render(scene, camera);
             }
             if (pendingRenderFrames > 0) pendingRenderFrames -= 1;

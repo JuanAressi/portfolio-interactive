@@ -228,12 +228,12 @@ body::-webkit-scrollbar {
     filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.45));
 }
 
-/* #work's heading/company names can visually sit over the monitor's white
+/* #experience's heading/company names can visually sit over the monitor's white
    screen when a dense job is active — same dark shadow the icons above use,
    so the light text keeps contrast against a white background, not just the
    dark room. Invisible against the dark room, load-bearing against the screen. */
-#work h2,
-#work .company-item {
+#experience h2,
+#experience .company-item {
     text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
 }
 
@@ -268,7 +268,7 @@ body::-webkit-scrollbar {
 }
 
 /* Right-aligned panel: everything hugs the right edge, dots/line on the
-   right, and hovered items grow leftwards. Shared by #work and #contact. */
+   right, and hovered items grow leftwards. Shared by #experience and #contact. */
 .right-aligned-panel {
     flex-direction: row-reverse;
 }
@@ -450,31 +450,12 @@ body::-webkit-scrollbar {
     top: calc(100% - 6px);
 }
 
-.nav-home-circle {
-    display: block;
-    width: 14px;
-    height: 14px;
-    border-radius: 50%;
-    background: #e2e8f0;
-    border: 1px solid rgba(255, 255, 255, 0.55);
-    transition: background-color 200ms ease, transform 200ms ease;
-}
-
-.group:hover .nav-home-circle {
-    background: var(--color-primary);
-}
-
 #bottom-nav [data-nav].is-active > svg {
     color: var(--color-primary);
 }
 
-#bottom-nav [data-nav].is-active .nav-home-circle {
-    background: var(--color-primary);
-    box-shadow: 0 0 0 4px oklch(58.5% 0.233 277.117 / 0.18);
-}
-
 @media (min-width: 1024px) {
-    #work,
+    #experience,
     #contact {
         align-items: flex-end;
     }
@@ -1060,7 +1041,7 @@ body::-webkit-scrollbar {
     }
 
     /* Everything reads from the left on the phone, the lists included (T7c). Desktop keeps the
-       right-aligned panels of #work and #contact. */
+       right-aligned panels of #experience and #contact. */
     .right-aligned-panel {
         flex-direction: row;
     }
@@ -1096,13 +1077,13 @@ body::-webkit-scrollbar {
     }
 
     #home,
-    #work,
+    #experience,
     #about,
     #contact {
         min-height: 0 !important;
     }
 
-    #work,
+    #experience,
     #about,
     #contact {
         margin-top: 96px;

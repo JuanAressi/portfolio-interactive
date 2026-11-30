@@ -8,6 +8,11 @@ interface Props {
     href?: string;
     type?: 'button' | 'submit' | 'reset';
     class?: string;
+    target?: string;
+    rel?: string;
+    hidden?: boolean;
+    /** The data attributes the page reads (e.g. data-explore). */
+    [dataAttribute: `data-${string}`]: unknown;
 }
 
 const { variant = 'primary', href, type = 'button', class: className, ...rest } = Astro.props;
@@ -43,8 +48,15 @@ const Tag = href ? 'a' : 'button';
         border: 1px solid transparent;
     }
 
+    /* Light on dark: the primary is the text color, with the surface's text on it (T6b, T9). */
     .button--primary {
-        background: var(--color-accent);
+        background: var(--color-text-2);
+        color: var(--color-surface);
+    }
+
+    /* `display` above would keep a hidden button on screen. */
+    .button[hidden] {
+        display: none;
     }
 
     .button--secondary {

@@ -30,7 +30,7 @@ function mockLayout(): void {
     vi.spyOn(HTMLElement.prototype, 'offsetTop', 'get').mockImplementation(function (
         this: HTMLElement
     ) {
-        return ['home', 'work', 'about', 'contact'].indexOf(this.id) * 1000;
+        return ['home', 'projects', 'experience', 'about', 'contact'].indexOf(this.id) * 1000;
     });
 }
 
@@ -52,13 +52,15 @@ describe('initScroll', () => {
             <div class="FakeScroll"></div>
             <div id="scroll-wrapper">
                 <div id="content">
-                    <div id="home"></div><div id="work"></div>
+                    <div id="home"></div><div id="projects"></div><div id="experience"></div>
                     <div id="about"></div><div id="contact"></div>
                 </div>
             </div>
-            <button data-nav="home"></button><button data-nav="work"></button>
-            <button data-nav="about"></button><button data-nav="contact"></button>
+            <button data-nav="home"></button><button data-nav="projects"></button>
+            <button data-nav="experience"></button><button data-nav="about"></button>
+            <button data-nav="contact"></button>
             <div id="scroll-bar">
+                <span class="scroll-segment"><span class="scroll-segment__fill"></span></span>
                 <span class="scroll-segment"><span class="scroll-segment__fill"></span></span>
                 <span class="scroll-segment"><span class="scroll-segment__fill"></span></span>
                 <span class="scroll-segment"><span class="scroll-segment__fill"></span></span>
@@ -93,7 +95,7 @@ describe('initScroll', () => {
 
         const content = document.getElementById('content')!;
         expect(content.style.transform).toBe('translateY(-160px)');
-        // Home is the first segment: 160 px of its 600 px (its anchor is the work anchor, 600).
+        // Home is the first segment: 160 px of its 600 px (its anchor is the projects anchor, 600).
         expect(fills()[0].style.transform).toBe(`scaleY(${160 / 600})`);
         expect(fills()[1].style.transform).toBe('scaleY(0)');
     });
@@ -103,13 +105,14 @@ describe('initScroll', () => {
         setScrollY(1500);
         for (let i = 0; i < 100; i++) runFrame();
 
-        // The bar follows the eased position: Home is passed (full), Work is current (1500 is 0.9 of the way
-        // from its anchor, 600, to About's, 1600), and About and Contact are still empty.
+        // The bar follows the eased position: Home is passed (full), Projects is current (1500 is 0.9 of the way
+        // from its anchor, 600, to Experience's, 1600), and the rest are still empty.
         const shares = fills().map(fill => parseFloat(fill.style.transform.slice('scaleY('.length, -1)));
         expect(shares[0]).toBe(1);
         expect(shares[1]).toBeCloseTo(0.9, 2);
         expect(shares[2]).toBe(0);
         expect(shares[3]).toBe(0);
+        expect(shares[4]).toBe(0);
     });
 
     it('hands every frame the smoothed scroll and the anchors of the sections', () => {
@@ -121,7 +124,8 @@ describe('initScroll', () => {
         const last = frames[frames.length - 1];
         expect(last.scrollY).toBeCloseTo(160);
         // Desktop: a section is active from its offsetTop minus half the viewport (800 / 2 = 400).
-        expect(last.anchors).toEqual([-400, 600, 1600, 2600]);
+        // The last anchor is no further than the bottom of the page (maxScroll 3200).
+        expect(last.anchors).toEqual([-400, 600, 1600, 2600, 3200]);
         expect(last.native).toBe(false);
     });
 
@@ -163,7 +167,7 @@ describe('initScroll', () => {
     it('scrolls to the section of the nav button, within the scrollable range', () => {
         initScroll();
 
-        document.querySelector<HTMLElement>('[data-nav="work"]')!.click();
+        document.querySelector<HTMLElement>('[data-nav="projects"]')!.click();
         expect(scrollTo).toHaveBeenLastCalledWith({ top: 1000, behavior: 'smooth' });
 
         vi.spyOn(HTMLElement.prototype, 'offsetTop', 'get').mockReturnValue(9000);
@@ -174,14 +178,14 @@ describe('initScroll', () => {
     it('marks the section under the middle of the viewport as active', () => {
         initScroll();
         const home = document.querySelector('[data-nav="home"]')!;
-        const about = document.querySelector('[data-nav="about"]')!;
+        const experience = document.querySelector('[data-nav="experience"]')!;
         expect(home.getAttribute('aria-current')).toBe('page');
 
         setScrollY(1700);
         window.dispatchEvent(new Event('scroll'));
 
-        expect(about.getAttribute('aria-current')).toBe('page');
-        expect(about.classList.contains('is-active')).toBe(true);
+        expect(experience.getAttribute('aria-current')).toBe('page');
+        expect(experience.classList.contains('is-active')).toBe(true);
         expect(home.hasAttribute('aria-current')).toBe(false);
     });
 
@@ -198,12 +202,12 @@ describe('initScroll', () => {
         beforeEach(followScrollTo);
 
         it('jumps to the section in the hash, already settled and without easing', () => {
-            history.replaceState(null, '', '#about');
+            history.replaceState(null, '', '#experience');
             const reported = collectFrames(initScroll());
 
             expect(scrollTo).toHaveBeenCalledWith({ top: 2000, behavior: 'instant' });
             expect(contentTransform()).toBe('translateY(-2000px)');
-            expect(document.querySelector('[data-nav="about"]')!.getAttribute('aria-current')).toBe(
+            expect(document.querySelector('[data-nav="experience"]')!.getAttribute('aria-current')).toBe(
                 'page'
             );
 
@@ -224,7 +228,7 @@ describe('initScroll', () => {
         });
 
         it('goes back to the hash section on a page restored from the bfcache', () => {
-            history.replaceState(null, '', '#work');
+            history.replaceState(null, '', '#projects');
             initScroll();
             setScrollY(2500);
 
@@ -245,10 +249,13 @@ describe('initScroll', () => {
             expect(location.hash).toBe('');
 
             scrollTo(1700);
+            expect(location.hash).toBe('#experience');
+
+            scrollTo(2700);
             expect(location.hash).toBe('#about');
 
             scrollTo(700);
-            expect(location.hash).toBe('#work');
+            expect(location.hash).toBe('#projects');
 
             scrollTo(0);
             expect(location.hash).toBe('');
@@ -268,7 +275,7 @@ describe('initScroll', () => {
         });
 
         it('keeps the query string at Home', () => {
-            history.replaceState(null, '', '?ref=mail#work');
+            history.replaceState(null, '', '?ref=mail#projects');
             initScroll();
 
             scrollTo(0);
@@ -280,8 +287,8 @@ describe('initScroll', () => {
 
     it('on the phone, the section the page lands on stays active even when it is short', () => {
         setViewport(390, 844);
-        // Work is 400 px tall, so About starts 400 px below it: the middle of the screen is past About.
-        const tops: Record<string, number> = { home: 0, work: 1000, about: 1400, contact: 1800 };
+        // Projects is 400 px tall, so Experience starts 400 px below it: the middle of the screen is past Experience.
+        const tops: Record<string, number> = { home: 0, projects: 1000, experience: 1400, about: 1800, contact: 2200 };
         vi.spyOn(HTMLElement.prototype, 'offsetTop', 'get').mockImplementation(function (this: HTMLElement) {
             return tops[this.id] ?? 0;
         });
@@ -295,8 +302,8 @@ describe('initScroll', () => {
             setScrollY(1000);
             window.dispatchEvent(new Event('scroll'));
 
-            expect(document.querySelector('[data-nav="work"]')!.getAttribute('aria-current')).toBe('page');
-            expect(document.querySelector('[data-nav="about"]')!.hasAttribute('aria-current')).toBe(false);
+            expect(document.querySelector('[data-nav="projects"]')!.getAttribute('aria-current')).toBe('page');
+            expect(document.querySelector('[data-nav="experience"]')!.hasAttribute('aria-current')).toBe(false);
         } finally {
             delete (document.documentElement as unknown as Record<string, unknown>).scrollHeight;
         }

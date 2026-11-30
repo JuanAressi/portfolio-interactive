@@ -40,7 +40,7 @@ for (const { locale, route, other, otherPath } of ROUTES) {
 
                 await expect(page.locator('html')).toHaveAttribute('lang', locale);
                 await expect(page.locator('h1')).toHaveText('Juan Aressi');
-                await expect(page.locator('#work h2')).toHaveText(t.work.title);
+                await expect(page.locator('#experience h2')).toHaveText(t.experience.title);
                 await expect(page.locator('#about h2')).toHaveText(t.about.title);
                 await expect(page.locator('#contact h2')).toHaveText(t.contact.title);
                 await expect(page.locator('[data-about-copy] p')).toHaveText([
@@ -58,14 +58,15 @@ for (const { locale, route, other, otherPath } of ROUTES) {
                 ]);
                 await expect(page.locator('#bottom-nav .nav-label')).toHaveText([
                     t.navbar.home,
-                    t.navbar.work,
+                    t.navbar.projects,
+                    t.navbar.experience,
                     t.navbar.about,
                     t.navbar.contact,
                     t.navbar.translate,
                 ]);
-                await expect(page.locator('[data-nav="work"]')).toHaveAttribute(
+                await expect(page.locator('[data-nav="experience"]')).toHaveAttribute(
                     'aria-label',
-                    t.navbar.work
+                    t.navbar.experience
                 );
             });
 
@@ -73,8 +74,10 @@ for (const { locale, route, other, otherPath } of ROUTES) {
                 await page.goto(route);
 
                 await expect(page.locator('h1')).toHaveCount(1);
-                await expect(page.locator('h2')).toHaveCount(3);
-                await expect(page.locator('h3')).toHaveCount(0);
+                // Four sections; the two project names are h3 under Work, with their h4 'What I did'.
+                await expect(page.locator('h2')).toHaveCount(4);
+                await expect(page.locator('h3')).toHaveCount(2);
+                await expect(page.locator('h4')).toHaveCount(2);
             });
 
             test('the language menu is made of links to both routes', async ({ page, baseURL }) => {
@@ -93,7 +96,7 @@ for (const { locale, route, other, otherPath } of ROUTES) {
         test('the monitor shows the card in the language of the route', async ({ page }) => {
             await skipWebGLDraws(page);
             await page.setViewportSize({ width: 1440, height: 900 });
-            await page.goto(`${route}#work`);
+            await page.goto(`${route}#experience`);
             await page.locator(CARD).waitFor({ state: 'attached' });
 
             await page.locator('.company-item[data-job-id="capgemini"]').hover();
@@ -116,7 +119,7 @@ for (const { locale, route, other, otherPath } of ROUTES) {
                 // Module scripts have run by DOMContentLoaded, and nothing has been painted.
                 await page.addInitScript(() => {
                     document.addEventListener('DOMContentLoaded', () => {
-                        const work = document.getElementById('work')!;
+                        const work = document.getElementById("experience")!;
                         Object.assign(window, {
                             workTopAtStart: work.getBoundingClientRect().top,
                             workTransformAtStart: getComputedStyle(work).transform,
@@ -126,8 +129,8 @@ for (const { locale, route, other, otherPath } of ROUTES) {
                 await page.setViewportSize(viewport);
                 await page.goto(route);
 
-                await page.locator('[data-nav="work"]').click();
-                await expect(page.locator('[data-nav="work"]')).toHaveAttribute(
+                await page.locator('[data-nav="experience"]').click();
+                await expect(page.locator('[data-nav="experience"]')).toHaveAttribute(
                     'aria-current',
                     'page'
                 );
@@ -139,9 +142,9 @@ for (const { locale, route, other, otherPath } of ROUTES) {
                     await page.locator(`a[data-language="${other}"]`).click();
                 }
 
-                await expect(page).toHaveURL(`${baseURL}${otherPath}#work`);
+                await expect(page).toHaveURL(`${baseURL}${otherPath}#experience`);
                 await expect(page.locator('html')).toHaveAttribute('lang', other);
-                await expect(page.locator('[data-nav="work"]')).toHaveAttribute(
+                await expect(page.locator('[data-nav="experience"]')).toHaveAttribute(
                     'aria-current',
                     'page'
                 );

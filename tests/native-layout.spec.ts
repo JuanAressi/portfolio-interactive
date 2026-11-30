@@ -94,7 +94,7 @@ for (const { name, width, height, isMobile } of VIEWPORTS) {
         test('the last paragraph of each section is fully above the nav', async ({ page }) => {
             await openHome(page);
             await page.addScriptTag({ content: LOWEST_TEXT });
-            for (const id of ['work', 'about', 'contact']) {
+            for (const id of ['experience', 'about', 'contact']) {
                 const bottom = await page.evaluate(sectionId => lowestText(sectionId).rect.bottom + window.scrollY, id);
                 const navTop = await page.evaluate(() => document.getElementById('bottom-nav')!.getBoundingClientRect().top);
                 await page.evaluate(([target, navY]) => window.scrollTo(0, target - navY + 16), [bottom, navTop] as const);
