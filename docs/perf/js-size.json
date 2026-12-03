@@ -12,13 +12,13 @@
     ]
   },
   "after": {
-    "commit": "671eabc (chore/final-qa)",
-    "entryGzip": 2157,
-    "totalGzip": 189073,
-    "lazyGzip": 186916,
+    "commit": "fix/visual-feel",
+    "entryGzip": 2844,
+    "totalGzip": 190330,
+    "lazyGzip": 187486,
     "files": 15,
     "entryFiles": [
-      "_astro/Portfolio.astro_astro_type_script_index_0_lang.DfS_VvdG.js",
+      "_astro/Portfolio.astro_astro_type_script_index_0_lang.D8FHDY-c.js",
       "_astro/Portfolio.astro_astro_type_script_index_1_lang.DgL4Qbci.js"
     ]
   }

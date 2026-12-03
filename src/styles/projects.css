@@ -1,7 +1,7 @@
 /*
  * The Work section (T9) and the screen it shows on the monitor.
  * Desktop: the cards on the left, the monitor in the scene in the middle (the column is empty here), the
- * selected project's detail on the right on a solid panel. Phone: the window above shows the project in
+ * selected project's detail on the right. Text sits straight on the scene: no panels behind it. Phone: the window above shows the project in
  * view; the cards are links to the project pages below it.
  */
 
@@ -19,6 +19,14 @@
     align-items: center;
     gap: 2vw;
     width: 100%;
+    min-height: 100vh;
+}
+
+/* The detail starts high, so that it ends above the books and the cube on the desk (checked on their
+   projected box at 1440×900 in tests/projects.spec.ts). */
+.projects__detail {
+    align-self: start;
+    padding-top: 7vh;
 }
 
 .projects__side {
@@ -74,8 +82,7 @@
 }
 
 .project-card.is-active {
-    background: var(--color-surface);
-    border-color: var(--border-subtle);
+    border-color: var(--border-strong);
 }
 
 .project-card:focus-visible {
@@ -98,15 +105,12 @@
     color: var(--color-meta);
 }
 
-/* The detail: one panel for the selected project; the others are `hidden`. */
+/* The detail of the selected project; the others are `hidden`. */
 .project-detail {
     display: flex;
     flex-direction: column;
     gap: 18px;
     padding: 28px;
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-card);
-    background: var(--color-surface);
     color: var(--color-text-2);
 }
 
@@ -206,11 +210,16 @@ html.is-exploring #projects .projects__detail {
     right: 24px;
     bottom: 110px;
     width: min(20rem, 30vw);
+    padding-top: 0;
 }
 
+/* Here the controls lie over the live site, not over the scene: they keep a card behind them. */
 html.is-exploring #projects .project-detail {
     gap: 12px;
     padding: 16px;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
 }
 
 html.is-exploring #projects .project-detail > :not(.project-detail__actions):not(.project-detail__hint) {
@@ -306,6 +315,7 @@ html.is-exploring #projects .project-detail__hint {
 
     .projects__layout {
         display: block;
+        min-height: 0;
     }
 
     .projects__list,

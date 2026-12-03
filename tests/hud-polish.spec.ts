@@ -213,8 +213,8 @@ test.describe('HUD polish', () => {
     });
 
     for (const width of [1280, 1024]) {
-        // About is a solid panel on the left, clear of the monitor (T11): its reading column stays narrow.
-        test(`About reads in a narrow panel on the left at ${width}px`, async ({ page }) => {
+        // About's text is a column on the left, clear of the monitor (T11): it stays narrow.
+        test(`About reads in a narrow column on the left at ${width}px`, async ({ page }) => {
             await page.setViewportSize({ width, height: 800 });
             await openPortfolio(page);
 

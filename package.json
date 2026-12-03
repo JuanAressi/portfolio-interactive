@@ -32,6 +32,7 @@
         "scene:bake": "node scripts/bake/run.mjs",
         "scene:capture": "node scripts/capture-scene.mjs",
         "camera:measure": "node scripts/measure-camera.mjs",
+        "contrast:measure": "node scripts/measure-contrast.mjs",
         "scene:diff": "node scripts/diff-captures.mjs"
     },
     "devDependencies": {

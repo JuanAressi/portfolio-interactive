@@ -3,7 +3,7 @@ import { collectConsoleProblems } from './console-problems.ts';
 import { waitForSceneRendered } from './scene-ready.ts';
 
 // The Experience section (T10): the list of jobs, the monitor that shows the active one, the phone's
-// accordion, and the panel that must leave the cube on the desk uncovered.
+// accordion, and the list that must leave the cube on the desk uncovered.
 const ROUTES = { es: './', en: './en/' } as const;
 const LANGUAGES = Object.keys(ROUTES) as Array<keyof typeof ROUTES>;
 const CARD = '[data-work-card="monitor"]';
@@ -109,7 +109,7 @@ test.describe('Experience at 1440×900', () => {
         });
     }
 
-    test('the panel never covers the cube on the desk, and the console stays clean', async ({ page }) => {
+    test('the list never covers the cube on the desk, and the console stays clean', async ({ page }) => {
         test.fixme(test.info().project.name === 'firefox', "the monitor's card is the scene's: in Firefox, after several scene boots in one run, the card does not appear within the timeout (the same test passes alone in about 4 s)");
         const problems = collectConsoleProblems(page);
         await page.setViewportSize({ width: 1440, height: 900 });

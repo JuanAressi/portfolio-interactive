@@ -1,0 +1,1323 @@
+{
+ "renderer": "ANGLE (Intel, Mesa Intel(R) Iris(R) Xe Graphics (ADL GT2), OpenGL ES 3.2)",
+ "results": [
+  {
+   "size": "1440×900",
+   "language": "es",
+   "state": "home",
+   "runs": [
+    {
+     "text": "Juan Aressi",
+     "ratio": 16.03775362736796,
+     "bareRatio": 14.895044432644097,
+     "pixels": 9095
+    },
+    {
+     "text": "INGENIERO EN SISTEMAS · DESARROLLADOR FULL STACK",
+     "ratio": 6.707375276305615,
+     "bareRatio": 6.424705595593093,
+     "pixels": 1169
+    },
+    {
+     "text": "Diseño y desarrollo sitios y sistemas web con mo",
+     "ratio": 10.319151493303641,
+     "bareRatio": 9.309900959258002,
+     "pixels": 2230
+    },
+    {
+     "text": "Ver trabajos",
+     "ratio": 12.859211758941088,
+     "bareRatio": 12.859211758941088,
+     "pixels": 373
+    },
+    {
+     "text": "Hablemos",
+     "ratio": 16.312524587400347,
+     "bareRatio": 15.698510164482606,
+     "pixels": 309
+    },
+    {
+     "text": "SCROLL",
+     "ratio": 7.116754041914472,
+     "bareRatio": 7.003734930088481,
+     "pixels": 101
+    }
+   ]
+  },
+  {
+   "size": "1440×900",
+   "language": "es",
+   "state": "projects (Voryn)",
+   "runs": [
+    {
+     "text": "Trabajos",
+     "ratio": 11.695869658567814,
+     "bareRatio": 10.329777292250874,
+     "pixels": 1837
+    },
+    {
+     "text": "Voryn",
+     "ratio": 13.81061212923352,
+     "bareRatio": 12.093896240256479,
+     "pixels": 352
+    },
+    {
+     "text": "2026 · En desarrollo",
+     "ratio": 5.589581578670327,
+     "bareRatio": 5.087532660558784,
+     "pixels": 330
+    },
+    {
+     "text": "SofiGior",
+     "ratio": 13.615306634895498,
+     "bareRatio": 12.267464579315687,
+     "pixels": 550
+    },
+    {
+     "text": "2026 · En línea",
+     "ratio": 5.691506958897192,
+     "bareRatio": 5.235317058964334,
+     "pixels": 233
+    },
+    {
+     "text": "Voryn",
+     "ratio": 12.348809037161137,
+     "bareRatio": 10.499322501316415,
+     "pixels": 974
+    },
+    {
+     "text": "2026 · En desarrollo",
+     "ratio": 5.020298726036001,
+     "bareRatio": 4.485960478123496,
+     "pixels": 350
+    },
+    {
+     "text": "Landing y tienda para una aspiradora antiácaros.",
+     "ratio": 8.554343961742447,
+     "bareRatio": 7.812757181313344,
+     "pixels": 1463
+    },
+    {
+     "text": "Qué hice",
+     "ratio": 5.093540241177075,
+     "bareRatio": 4.518427770971254,
+     "pixels": 147
+    },
+    {
+     "text": "Rebranding con identidad visual propia",
+     "ratio": 8.889931395059694,
+     "bareRatio": 7.799987854925695,
+     "pixels": 876
+    },
+    {
+     "text": "Animaciones y transiciones guiadas por el scroll",
+     "ratio": 8.783244371048248,
+     "bareRatio": 7.799987854925695,
+     "pixels": 1024
+    },
+    {
+     "text": "Tema de Tiendanube editado a medida",
+     "ratio": 8.841880757106997,
+     "bareRatio": 7.8638225775653785,
+     "pixels": 867
+    },
+    {
+     "text": "TIENDANUBE",
+     "ratio": 5.023498668200811,
+     "bareRatio": 4.539989040461218,
+     "pixels": 195
+    },
+    {
+     "text": "EN DESARROLLO",
+     "ratio": 4.99065194858753,
+     "bareRatio": 4.539989040461218,
+     "pixels": 222
+    },
+    {
+     "text": "Visitar el sitio",
+     "ratio": 12.38726030272964,
+     "bareRatio": 10.638368737783555,
+     "pixels": 422
+    },
+    {
+     "text": "Ver caso",
+     "ratio": 12.156089082115932,
+     "bareRatio": 10.970366840025388,
+     "pixels": 159
+    }
+   ]
+  },
+  {
+   "size": "1440×900",
+   "language": "es",
+   "state": "projects (SofiGior)",
+   "runs": [
+    {
+     "text": "Trabajos",
+     "ratio": 11.695869658567814,
+     "bareRatio": 10.329777292250874,
+     "pixels": 1837
+    },
+    {
+     "text": "Voryn",
+     "ratio": 13.81061212923352,
+     "bareRatio": 12.093896240256479,
+     "pixels": 352
+    },
+    {
+     "text": "2026 · En desarrollo",
+     "ratio": 5.589581578670327,
+     "bareRatio": 5.093540241177075,
+     "pixels": 330
+    },
+    {
+     "text": "SofiGior",
+     "ratio": 13.615306634895498,
+     "bareRatio": 12.267464579315687,
+     "pixels": 550
+    },
+    {
+     "text": "2026 · En línea",
+     "ratio": 5.691506958897192,
+     "bareRatio": 5.235317058964334,
+     "pixels": 233
+    },
+    {
+     "text": "SofiGior",
+     "ratio": 12.490667213895113,
+     "bareRatio": 10.499322501316415,
+     "pixels": 1499
+    },
+    {
+     "text": "2026 · En línea",
+     "ratio": 5.020298726036001,
+     "bareRatio": 4.485960478123496,
+     "pixels": 248
+    },
+    {
+     "text": "Sitio para una DJ de melodic techno, pensado par",
+     "ratio": 8.554343961742447,
+     "bareRatio": 7.812757181313344,
+     "pixels": 1810
+    },
+    {
+     "text": "Qué hice",
+     "ratio": 5.093540241177075,
+     "bareRatio": 4.518427770971254,
+     "pixels": 147
+    },
+    {
+     "text": "Hero con parallax en WebGL",
+     "ratio": 8.876485502924172,
+     "bareRatio": 7.812757181313344,
+     "pixels": 608
+    },
+    {
+     "text": "Rutas por idioma en español, inglés y portugués",
+     "ratio": 8.669922902037172,
+     "bareRatio": 7.799987854925695,
+     "pixels": 1057
+    },
+    {
+     "text": "Formulario de booking con mail propio del domini",
+     "ratio": 8.862277307344906,
+     "bareRatio": 7.8638225775653785,
+     "pixels": 1075
+    },
+    {
+     "text": "ASTRO",
+     "ratio": 5.179459546598916,
+     "bareRatio": 4.539989040461218,
+     "pixels": 87
+    },
+    {
+     "text": "WEBGL",
+     "ratio": 5.0292364342005484,
+     "bareRatio": 4.581229940378472,
+     "pixels": 102
+    },
+    {
+     "text": "ES / EN / PT",
+     "ratio": 4.970784780424487,
+     "bareRatio": 4.595308470383011,
+     "pixels": 129
+    },
+    {
+     "text": "Explorar el sitio",
+     "ratio": 12.859211758941088,
+     "bareRatio": 12.859211758941088,
+     "pixels": 496
+    },
+    {
+     "text": "Visitar el sitio",
+     "ratio": 12.651451422751991,
+     "bareRatio": 10.983538798792608,
+     "pixels": 421
+    },
+    {
+     "text": "Ver caso",
+     "ratio": 12.203231435165378,
+     "bareRatio": 11.18092659346641,
+     "pixels": 158
+    }
+   ]
+  },
+  {
+   "size": "1440×900",
+   "language": "es",
+   "state": "experience",
+   "runs": [
+    {
+     "text": "Experiencia",
+     "ratio": 12.538409458262304,
+     "bareRatio": 10.499322501316415,
+     "pixels": 1918
+    },
+    {
+     "text": "Persiscal",
+     "ratio": 12.267464579315687,
+     "bareRatio": 10.588257245021529,
+     "pixels": 372
+    },
+    {
+     "text": "Feb 2025 — Nov 2026",
+     "ratio": 4.867830780445648,
+     "bareRatio": 4.523958905673765,
+     "pixels": 273
+    },
+    {
+     "text": "Ignitix IT Consulting GmbH",
+     "ratio": 12.160032080606918,
+     "bareRatio": 10.575311708090677,
+     "pixels": 1071
+    },
+    {
+     "text": "Feb 2024 — Ene 2025",
+     "ratio": 4.867830780445648,
+     "bareRatio": 4.516564856877646,
+     "pixels": 271
+    },
+    {
+     "text": "Capgemini — Yahoo!",
+     "ratio": 12.23567227062414,
+     "bareRatio": 10.558283464735181,
+     "pixels": 747
+    },
+    {
+     "text": "Jun 2023 — Dic 2023",
+     "ratio": 4.926338084018656,
+     "bareRatio": 4.51115225136558,
+     "pixels": 254
+    },
+    {
+     "text": "Secco",
+     "ratio": 12.505199182660544,
+     "bareRatio": 10.625775532508415,
+     "pixels": 254
+    },
+    {
+     "text": "Dic 2022 — Jun 2023",
+     "ratio": 4.898326887586279,
+     "bareRatio": 4.539989040461218,
+     "pixels": 254
+    },
+    {
+     "text": "SACSI",
+     "ratio": 12.261999739244482,
+     "bareRatio": 10.606129358100025,
+     "pixels": 278
+    },
+    {
+     "text": "Oct 2020 — Nov 2022",
+     "ratio": 4.956321484402428,
+     "bareRatio": 4.545369637271164,
+     "pixels": 265
+    },
+    {
+     "text": "Descargar CV",
+     "ratio": 8.80218705571178,
+     "bareRatio": 7.959931920041719,
+     "pixels": 229
+    }
+   ]
+  },
+  {
+   "size": "1440×900",
+   "language": "es",
+   "state": "about",
+   "runs": [
+    {
+     "text": "Sobre mí",
+     "ratio": 12.77871109496896,
+     "bareRatio": 11.610418210116103,
+     "pixels": 1349
+    },
+    {
+     "text": "Soy Juan, Ingeniero en Sistemas de Rosario, Arge",
+     "ratio": 9.582254134065854,
+     "bareRatio": 8.474359625537504,
+     "pixels": 7139
+    }
+   ]
+  },
+  {
+   "size": "1440×900",
+   "language": "es",
+   "state": "contact",
+   "runs": [
+    {
+     "text": "¿Tenés un proyecto?",
+     "ratio": 17.564721304515828,
+     "bareRatio": 17.427476486474617,
+     "pixels": 2871
+    },
+    {
+     "text": "Contame qué tenés en mente: un sitio, un sistema",
+     "ratio": 12.892119435910514,
+     "bareRatio": 12.859211758941088,
+     "pixels": 1760
+    },
+    {
+     "text": "Escribime",
+     "ratio": 12.859211758941088,
+     "bareRatio": 12.859211758941088,
+     "pixels": 332
+    },
+    {
+     "text": "LinkedIn",
+     "ratio": 17.472074691820325,
+     "bareRatio": 17.427476486474617,
+     "pixels": 266
+    },
+    {
+     "text": "GitHub",
+     "ratio": 12.892119435910514,
+     "bareRatio": 12.859211758941088,
+     "pixels": 117
+    },
+    {
+     "text": "Descargar CV",
+     "ratio": 12.892119435910514,
+     "bareRatio": 12.859211758941088,
+     "pixels": 212
+    },
+    {
+     "text": "© 2026 Juan Aressi ·",
+     "ratio": 6.910309262352531,
+     "bareRatio": 5.856734843296407,
+     "pixels": 277
+    },
+    {
+     "text": "Cofundador de Cubrama",
+     "ratio": 11.263326462893698,
+     "bareRatio": 10.766542896807529,
+     "pixels": 268
+    },
+    {
+     "text": "↗",
+     "ratio": 11.263326462893698,
+     "bareRatio": 10.766542896807529,
+     "pixels": 8
+    },
+    {
+     "text": "Cómo está hecho",
+     "ratio": 11.295308391033148,
+     "bareRatio": 10.766542896807529,
+     "pixels": 259
+    }
+   ]
+  },
+  {
+   "size": "1440×900",
+   "language": "en",
+   "state": "home",
+   "runs": [
+    {
+     "text": "Juan Aressi",
+     "ratio": 16.03775362736796,
+     "bareRatio": 14.895044432644097,
+     "pixels": 9095
+    },
+    {
+     "text": "SYSTEMS ENGINEER · FULL STACK DEVELOPER",
+     "ratio": 6.719640127111248,
+     "bareRatio": 6.424705595593093,
+     "pixels": 936
+    },
+    {
+     "text": "I design and build websites and web systems with",
+     "ratio": 10.308514386722237,
+     "bareRatio": 9.309900959258002,
+     "pixels": 2340
+    },
+    {
+     "text": "See work",
+     "ratio": 12.859211758941088,
+     "bareRatio": 12.859211758941088,
+     "pixels": 272
+    },
+    {
+     "text": "Let's talk",
+     "ratio": 16.352625474647258,
+     "bareRatio": 15.74104886080928,
+     "pixels": 256
+    },
+    {
+     "text": "SCROLL",
+     "ratio": 7.116754041914472,
+     "bareRatio": 7.003734930088481,
+     "pixels": 101
+    }
+   ]
+  },
+  {
+   "size": "1440×900",
+   "language": "en",
+   "state": "projects (Voryn)",
+   "runs": [
+    {
+     "text": "Work",
+     "ratio": 11.770385294493787,
+     "bareRatio": 10.581473456726155,
+     "pixels": 1111
+    },
+    {
+     "text": "Voryn",
+     "ratio": 13.81061212923352,
+     "bareRatio": 12.093896240256479,
+     "pixels": 352
+    },
+    {
+     "text": "2026 · In development",
+     "ratio": 5.521656282649395,
+     "bareRatio": 5.087532660558784,
+     "pixels": 353
+    },
+    {
+     "text": "SofiGior",
+     "ratio": 13.615306634895498,
+     "bareRatio": 12.267464579315687,
+     "pixels": 550
+    },
+    {
+     "text": "2026 · Live",
+     "ratio": 5.685491647943224,
+     "bareRatio": 5.241420221418112,
+     "pixels": 156
+    },
+    {
+     "text": "Voryn",
+     "ratio": 12.348809037161137,
+     "bareRatio": 10.499322501316415,
+     "pixels": 974
+    },
+    {
+     "text": "2026 · In development",
+     "ratio": 5.020298726036001,
+     "bareRatio": 4.485960478123496,
+     "pixels": 372
+    },
+    {
+     "text": "Landing page and store for an anti-mite vacuum.",
+     "ratio": 8.636497826911924,
+     "bareRatio": 7.812757181313344,
+     "pixels": 1398
+    },
+    {
+     "text": "What I did",
+     "ratio": 5.0261484790475555,
+     "bareRatio": 4.518427770971254,
+     "pixels": 177
+    },
+    {
+     "text": "Rebranding with its own visual identity",
+     "ratio": 8.86613588674768,
+     "bareRatio": 7.799987854925695,
+     "pixels": 842
+    },
+    {
+     "text": "Animations and transitions driven by the scroll",
+     "ratio": 8.783244371048248,
+     "bareRatio": 7.799987854925695,
+     "pixels": 994
+    },
+    {
+     "text": "A Tiendanube theme edited to measure",
+     "ratio": 8.900336672321917,
+     "bareRatio": 7.8638225775653785,
+     "pixels": 868
+    },
+    {
+     "text": "TIENDANUBE",
+     "ratio": 5.023498668200811,
+     "bareRatio": 4.539989040461218,
+     "pixels": 195
+    },
+    {
+     "text": "IN DEVELOPMENT",
+     "ratio": 4.99065194858753,
+     "bareRatio": 4.539989040461218,
+     "pixels": 239
+    },
+    {
+     "text": "Visit the site",
+     "ratio": 12.422390845455032,
+     "bareRatio": 10.638368737783555,
+     "pixels": 387
+    },
+    {
+     "text": "View case",
+     "ratio": 12.156089082115932,
+     "bareRatio": 10.970366840025388,
+     "pixels": 193
+    }
+   ]
+  },
+  {
+   "size": "1440×900",
+   "language": "en",
+   "state": "projects (SofiGior)",
+   "runs": [
+    {
+     "text": "Work",
+     "ratio": 11.770385294493787,
+     "bareRatio": 10.581473456726155,
+     "pixels": 1111
+    },
+    {
+     "text": "Voryn",
+     "ratio": 13.81061212923352,
+     "bareRatio": 12.093896240256479,
+     "pixels": 352
+    },
+    {
+     "text": "2026 · In development",
+     "ratio": 5.521656282649395,
+     "bareRatio": 5.093540241177075,
+     "pixels": 353
+    },
+    {
+     "text": "SofiGior",
+     "ratio": 13.615306634895498,
+     "bareRatio": 12.267464579315687,
+     "pixels": 550
+    },
+    {
+     "text": "2026 · Live",
+     "ratio": 5.685491647943224,
+     "bareRatio": 5.241420221418112,
+     "pixels": 156
+    },
+    {
+     "text": "SofiGior",
+     "ratio": 12.490667213895113,
+     "bareRatio": 10.499322501316415,
+     "pixels": 1499
+    },
+    {
+     "text": "2026 · Live",
+     "ratio": 5.0068678010504915,
+     "bareRatio": 4.485960478123496,
+     "pixels": 164
+    },
+    {
+     "text": "Website for a melodic techno DJ, built for booki",
+     "ratio": 8.554343961742447,
+     "bareRatio": 7.812757181313344,
+     "pixels": 1547
+    },
+    {
+     "text": "What I did",
+     "ratio": 5.0261484790475555,
+     "bareRatio": 4.518427770971254,
+     "pixels": 177
+    },
+    {
+     "text": "WebGL parallax hero",
+     "ratio": 8.783244371048248,
+     "bareRatio": 7.812757181313344,
+     "pixels": 470
+    },
+    {
+     "text": "Language routes in Spanish, English and Portugue",
+     "ratio": 8.910550493663425,
+     "bareRatio": 7.799987854925695,
+     "pixels": 1185
+    },
+    {
+     "text": "Booking form sent from the domain’s own email",
+     "ratio": 8.735187811107142,
+     "bareRatio": 7.8638225775653785,
+     "pixels": 1049
+    },
+    {
+     "text": "ASTRO",
+     "ratio": 5.179459546598916,
+     "bareRatio": 4.539989040461218,
+     "pixels": 87
+    },
+    {
+     "text": "WEBGL",
+     "ratio": 5.0292364342005484,
+     "bareRatio": 4.581229940378472,
+     "pixels": 102
+    },
+    {
+     "text": "ES / EN / PT",
+     "ratio": 4.970784780424487,
+     "bareRatio": 4.595308470383011,
+     "pixels": 129
+    },
+    {
+     "text": "Explore the site",
+     "ratio": 12.859211758941088,
+     "bareRatio": 12.859211758941088,
+     "pixels": 499
+    },
+    {
+     "text": "Visit the site",
+     "ratio": 12.651451422751991,
+     "bareRatio": 10.983538798792608,
+     "pixels": 387
+    },
+    {
+     "text": "View case",
+     "ratio": 12.203231435165378,
+     "bareRatio": 11.18092659346641,
+     "pixels": 191
+    }
+   ]
+  },
+  {
+   "size": "1440×900",
+   "language": "en",
+   "state": "experience",
+   "runs": [
+    {
+     "text": "Experience",
+     "ratio": 12.538409458262304,
+     "bareRatio": 10.499322501316415,
+     "pixels": 1827
+    },
+    {
+     "text": "Persiscal",
+     "ratio": 12.267464579315687,
+     "bareRatio": 10.588257245021529,
+     "pixels": 372
+    },
+    {
+     "text": "Feb 2025 — Nov 2026",
+     "ratio": 4.867830780445648,
+     "bareRatio": 4.523958905673765,
+     "pixels": 273
+    },
+    {
+     "text": "Ignitix IT Consulting GmbH",
+     "ratio": 12.160032080606918,
+     "bareRatio": 10.575311708090677,
+     "pixels": 1071
+    },
+    {
+     "text": "Feb 2024 — Jan 2025",
+     "ratio": 4.867830780445648,
+     "bareRatio": 4.516564856877646,
+     "pixels": 261
+    },
+    {
+     "text": "Capgemini — Yahoo!",
+     "ratio": 12.23567227062414,
+     "bareRatio": 10.558283464735181,
+     "pixels": 747
+    },
+    {
+     "text": "Jun 2023 — Dec 2023",
+     "ratio": 4.926338084018656,
+     "bareRatio": 4.51115225136558,
+     "pixels": 259
+    },
+    {
+     "text": "Secco",
+     "ratio": 12.505199182660544,
+     "bareRatio": 10.625775532508415,
+     "pixels": 254
+    },
+    {
+     "text": "Dec 2022 — Jun 2023",
+     "ratio": 4.898326887586279,
+     "bareRatio": 4.539989040461218,
+     "pixels": 259
+    },
+    {
+     "text": "SACSI",
+     "ratio": 12.261999739244482,
+     "bareRatio": 10.606129358100025,
+     "pixels": 278
+    },
+    {
+     "text": "Oct 2020 — Nov 2022",
+     "ratio": 4.956321484402428,
+     "bareRatio": 4.545369637271164,
+     "pixels": 265
+    },
+    {
+     "text": "Download CV",
+     "ratio": 8.792009872959376,
+     "bareRatio": 7.959931920041719,
+     "pixels": 223
+    }
+   ]
+  },
+  {
+   "size": "1440×900",
+   "language": "en",
+   "state": "about",
+   "runs": [
+    {
+     "text": "About me",
+     "ratio": 13.352886976601209,
+     "bareRatio": 11.596533576437093,
+     "pixels": 1487
+    },
+    {
+     "text": "I'm Juan, a Systems Engineer from Rosario, Argen",
+     "ratio": 9.405509320223683,
+     "bareRatio": 8.474359625537504,
+     "pixels": 7023
+    }
+   ]
+  },
+  {
+   "size": "1440×900",
+   "language": "en",
+   "state": "contact",
+   "runs": [
+    {
+     "text": "Got a project?",
+     "ratio": 17.553024563061605,
+     "bareRatio": 17.427476486474617,
+     "pixels": 1947
+    },
+    {
+     "text": "Tell me what you have in mind: a website, a cust",
+     "ratio": 12.892119435910514,
+     "bareRatio": 12.859211758941088,
+     "pixels": 1587
+    },
+    {
+     "text": "Email me",
+     "ratio": 12.859211758941088,
+     "bareRatio": 12.859211758941088,
+     "pixels": 298
+    },
+    {
+     "text": "LinkedIn",
+     "ratio": 17.472074691820325,
+     "bareRatio": 17.427476486474617,
+     "pixels": 266
+    },
+    {
+     "text": "GitHub",
+     "ratio": 12.892119435910514,
+     "bareRatio": 12.859211758941088,
+     "pixels": 117
+    },
+    {
+     "text": "Download CV",
+     "ratio": 12.892119435910514,
+     "bareRatio": 12.859211758941088,
+     "pixels": 202
+    },
+    {
+     "text": "© 2026 Juan Aressi ·",
+     "ratio": 6.822947136090674,
+     "bareRatio": 5.856734843296407,
+     "pixels": 275
+    },
+    {
+     "text": "Co-founder of Cubrama",
+     "ratio": 11.263326462893698,
+     "bareRatio": 10.766542896807529,
+     "pixels": 242
+    },
+    {
+     "text": "↗",
+     "ratio": 11.263326462893698,
+     "bareRatio": 10.766542896807529,
+     "pixels": 8
+    },
+    {
+     "text": "How it's made",
+     "ratio": 11.248030937870464,
+     "bareRatio": 10.766542896807529,
+     "pixels": 210
+    }
+   ]
+  },
+  {
+   "size": "390×844",
+   "language": "es",
+   "state": "home",
+   "runs": [
+    {
+     "text": "Juan Aressi",
+     "ratio": 18.009485062044263,
+     "bareRatio": 18.009485062044263,
+     "pixels": 2641
+    },
+    {
+     "text": "INGENIERO EN SISTEMAS · DESARROLLADOR FULL STACK",
+     "ratio": 7.69476680133947,
+     "bareRatio": 7.69476680133947,
+     "pixels": 755
+    },
+    {
+     "text": "Diseño y desarrollo sitios y sistemas web con mo",
+     "ratio": 13.288658416039041,
+     "bareRatio": 13.288658416039041,
+     "pixels": 1131
+    },
+    {
+     "text": "Ver trabajos",
+     "ratio": 12.859211758941088,
+     "bareRatio": 12.859211758941088,
+     "pixels": 376
+    },
+    {
+     "text": "Hablemos",
+     "ratio": 18.009485062044263,
+     "bareRatio": 18.009485062044263,
+     "pixels": 248
+    },
+    {
+     "text": "SCROLL",
+     "ratio": 7.69476680133947,
+     "bareRatio": 7.69476680133947,
+     "pixels": 71
+    }
+   ]
+  },
+  {
+   "size": "390×844",
+   "language": "es",
+   "state": "projects (Voryn)",
+   "runs": [
+    {
+     "text": "Trabajos",
+     "ratio": 16.004215814730184,
+     "bareRatio": 16.004215814730184,
+     "pixels": 637
+    },
+    {
+     "text": "Voryn",
+     "ratio": 18.009485062044263,
+     "bareRatio": 18.009485062044263,
+     "pixels": 299
+    },
+    {
+     "text": "2026 · En desarrollo",
+     "ratio": 7.69476680133947,
+     "bareRatio": 7.69476680133947,
+     "pixels": 240
+    },
+    {
+     "text": "SofiGior",
+     "ratio": 18.009485062044263,
+     "bareRatio": 18.009485062044263,
+     "pixels": 477
+    },
+    {
+     "text": "2026 · En línea",
+     "ratio": 7.69476680133947,
+     "bareRatio": 7.69476680133947,
+     "pixels": 164
+    }
+   ]
+  },
+  {
+   "size": "390×844",
+   "language": "es",
+   "state": "experience",
+   "runs": [
+    {
+     "text": "Experiencia",
+     "ratio": 18.009485062044263,
+     "bareRatio": 18.009485062044263,
+     "pixels": 1230
+    },
+    {
+     "text": "Persiscal",
+     "ratio": 18.009485062044263,
+     "bareRatio": 18.009485062044263,
+     "pixels": 350
+    },
+    {
+     "text": "Feb 2025 — Nov 2026",
+     "ratio": 7.69476680133947,
+     "bareRatio": 7.69476680133947,
+     "pixels": 165
+    },
+    {
+     "text": "Desarrollador Full Stack Web",
+     "ratio": 7.69476680133947,
+     "bareRatio": 7.69476680133947,
+     "pixels": 363
+    },
+    {
+     "text": "Trabajé en un producto donde la calidad afecta d",
+     "ratio": 13.288658416039041,
+     "bareRatio": 13.288658416039041,
+     "pixels": 1240
+    },
+    {
+     "text": "Next.js",
+     "ratio": 7.69476680133947,
+     "bareRatio": 7.69476680133947,
+     "pixels": 58
+    },
+    {
+     "text": "Laravel",
+     "ratio": 7.69476680133947,
+     "bareRatio": 7.69476680133947,
+     "pixels": 65
+    },
+    {
+     "text": "Ignitix IT Consulting GmbH",
+     "ratio": 18.009485062044263,
+     "bareRatio": 18.009485062044263,
+     "pixels": 918
+    },
+    {
+     "text": "Feb 2024 — Ene 2025",
+     "ratio": 7.69476680133947,
+     "bareRatio": 7.69476680133947,
+     "pixels": 178
+    },
+    {
+     "text": "Capgemini — Yahoo!",
+     "ratio": 18.009485062044263,
+     "bareRatio": 18.009485062044263,
+     "pixels": 405
+    }
+   ]
+  },
+  {
+   "size": "390×844",
+   "language": "es",
+   "state": "about",
+   "runs": [
+    {
+     "text": "Sobre mí",
+     "ratio": 18.009485062044263,
+     "bareRatio": 18.009485062044263,
+     "pixels": 896
+    },
+    {
+     "text": "Soy Juan, Ingeniero en Sistemas de Rosario, Arge",
+     "ratio": 13.288658416039041,
+     "bareRatio": 13.288658416039041,
+     "pixels": 5543
+    }
+   ]
+  },
+  {
+   "size": "390×844",
+   "language": "es",
+   "state": "contact",
+   "runs": [
+    {
+     "text": "¿Tenés un proyecto?",
+     "ratio": 18.009485062044263,
+     "bareRatio": 18.009485062044263,
+     "pixels": 1996
+    },
+    {
+     "text": "Contame qué tenés en mente: un sitio, un sistema",
+     "ratio": 13.288658416039041,
+     "bareRatio": 13.288658416039041,
+     "pixels": 1563
+    },
+    {
+     "text": "Escribime",
+     "ratio": 12.859211758941088,
+     "bareRatio": 12.859211758941088,
+     "pixels": 333
+    },
+    {
+     "text": "LinkedIn",
+     "ratio": 18.009485062044263,
+     "bareRatio": 18.009485062044263,
+     "pixels": 213
+    },
+    {
+     "text": "GitHub",
+     "ratio": 13.288658416039041,
+     "bareRatio": 13.288658416039041,
+     "pixels": 107
+    },
+    {
+     "text": "Descargar CV",
+     "ratio": 13.288658416039041,
+     "bareRatio": 13.288658416039041,
+     "pixels": 163
+    },
+    {
+     "text": "© 2026 Juan Aressi ·",
+     "ratio": 7.69476680133947,
+     "bareRatio": 7.69476680133947,
+     "pixels": 195
+    },
+    {
+     "text": "Cofundador de Cubrama",
+     "ratio": 7.69476680133947,
+     "bareRatio": 7.69476680133947,
+     "pixels": 165
+    },
+    {
+     "text": "↗",
+     "ratio": 7.69476680133947,
+     "bareRatio": 7.69476680133947,
+     "pixels": 2
+    },
+    {
+     "text": "Cómo está hecho",
+     "ratio": 7.69476680133947,
+     "bareRatio": 7.69476680133947,
+     "pixels": 202
+    }
+   ]
+  },
+  {
+   "size": "390×844",
+   "language": "en",
+   "state": "home",
+   "runs": [
+    {
+     "text": "Juan Aressi",
+     "ratio": 18.009485062044263,
+     "bareRatio": 18.009485062044263,
+     "pixels": 2641
+    },
+    {
+     "text": "SYSTEMS ENGINEER · FULL STACK DEVELOPER",
+     "ratio": 7.69476680133947,
+     "bareRatio": 7.69476680133947,
+     "pixels": 586
+    },
+    {
+     "text": "I design and build websites and web systems with",
+     "ratio": 13.288658416039041,
+     "bareRatio": 13.288658416039041,
+     "pixels": 1153
+    },
+    {
+     "text": "See work",
+     "ratio": 12.859211758941088,
+     "bareRatio": 12.859211758941088,
+     "pixels": 276
+    },
+    {
+     "text": "Let's talk",
+     "ratio": 18.009485062044263,
+     "bareRatio": 18.009485062044263,
+     "pixels": 208
+    },
+    {
+     "text": "SCROLL",
+     "ratio": 7.69476680133947,
+     "bareRatio": 7.69476680133947,
+     "pixels": 71
+    }
+   ]
+  },
+  {
+   "size": "390×844",
+   "language": "en",
+   "state": "projects (Voryn)",
+   "runs": [
+    {
+     "text": "Work",
+     "ratio": 16.004215814730184,
+     "bareRatio": 16.004215814730184,
+     "pixels": 355
+    },
+    {
+     "text": "Voryn",
+     "ratio": 18.009485062044263,
+     "bareRatio": 18.009485062044263,
+     "pixels": 299
+    },
+    {
+     "text": "2026 · In development",
+     "ratio": 7.69476680133947,
+     "bareRatio": 7.69476680133947,
+     "pixels": 256
+    },
+    {
+     "text": "SofiGior",
+     "ratio": 18.009485062044263,
+     "bareRatio": 18.009485062044263,
+     "pixels": 477
+    },
+    {
+     "text": "2026 · Live",
+     "ratio": 7.69476680133947,
+     "bareRatio": 7.69476680133947,
+     "pixels": 97
+    }
+   ]
+  },
+  {
+   "size": "390×844",
+   "language": "en",
+   "state": "experience",
+   "runs": [
+    {
+     "text": "Experience",
+     "ratio": 18.009485062044263,
+     "bareRatio": 18.009485062044263,
+     "pixels": 1170
+    },
+    {
+     "text": "Persiscal",
+     "ratio": 18.009485062044263,
+     "bareRatio": 18.009485062044263,
+     "pixels": 350
+    },
+    {
+     "text": "Feb 2025 — Nov 2026",
+     "ratio": 7.69476680133947,
+     "bareRatio": 7.69476680133947,
+     "pixels": 165
+    },
+    {
+     "text": "Full Stack Web Developer",
+     "ratio": 7.69476680133947,
+     "bareRatio": 7.69476680133947,
+     "pixels": 286
+    },
+    {
+     "text": "Working on a product where quality directly affe",
+     "ratio": 13.288658416039041,
+     "bareRatio": 13.288658416039041,
+     "pixels": 997
+    },
+    {
+     "text": "Next.js",
+     "ratio": 7.69476680133947,
+     "bareRatio": 7.69476680133947,
+     "pixels": 58
+    },
+    {
+     "text": "Laravel",
+     "ratio": 7.69476680133947,
+     "bareRatio": 7.69476680133947,
+     "pixels": 65
+    },
+    {
+     "text": "Ignitix IT Consulting GmbH",
+     "ratio": 18.009485062044263,
+     "bareRatio": 18.009485062044263,
+     "pixels": 918
+    },
+    {
+     "text": "Feb 2024 — Jan 2025",
+     "ratio": 7.69476680133947,
+     "bareRatio": 7.69476680133947,
+     "pixels": 155
+    },
+    {
+     "text": "Capgemini — Yahoo!",
+     "ratio": 18.009485062044263,
+     "bareRatio": 18.009485062044263,
+     "pixels": 405
+    }
+   ]
+  },
+  {
+   "size": "390×844",
+   "language": "en",
+   "state": "about",
+   "runs": [
+    {
+     "text": "About me",
+     "ratio": 18.009485062044263,
+     "bareRatio": 18.009485062044263,
+     "pixels": 986
+    },
+    {
+     "text": "I'm Juan, a Systems Engineer from Rosario, Argen",
+     "ratio": 13.288658416039041,
+     "bareRatio": 13.288658416039041,
+     "pixels": 5229
+    }
+   ]
+  },
+  {
+   "size": "390×844",
+   "language": "en",
+   "state": "contact",
+   "runs": [
+    {
+     "text": "Got a project?",
+     "ratio": 18.009485062044263,
+     "bareRatio": 18.009485062044263,
+     "pixels": 1448
+    },
+    {
+     "text": "Tell me what you have in mind: a website, a cust",
+     "ratio": 13.288658416039041,
+     "bareRatio": 13.288658416039041,
+     "pixels": 1297
+    },
+    {
+     "text": "Email me",
+     "ratio": 12.859211758941088,
+     "bareRatio": 12.859211758941088,
+     "pixels": 299
+    },
+    {
+     "text": "LinkedIn",
+     "ratio": 18.009485062044263,
+     "bareRatio": 18.009485062044263,
+     "pixels": 213
+    },
+    {
+     "text": "GitHub",
+     "ratio": 13.288658416039041,
+     "bareRatio": 13.288658416039041,
+     "pixels": 107
+    },
+    {
+     "text": "Download CV",
+     "ratio": 13.288658416039041,
+     "bareRatio": 13.288658416039041,
+     "pixels": 156
+    },
+    {
+     "text": "© 2026 Juan Aressi ·",
+     "ratio": 7.69476680133947,
+     "bareRatio": 7.69476680133947,
+     "pixels": 195
+    },
+    {
+     "text": "Co-founder of Cubrama",
+     "ratio": 7.69476680133947,
+     "bareRatio": 7.69476680133947,
+     "pixels": 147
+    },
+    {
+     "text": "↗",
+     "ratio": 7.69476680133947,
+     "bareRatio": 7.69476680133947,
+     "pixels": 2
+    },
+    {
+     "text": "How it's made",
+     "ratio": 7.69476680133947,
+     "bareRatio": 7.69476680133947,
+     "pixels": 165
+    }
+   ]
+  }
+ ]
+}

@@ -174,9 +174,13 @@ for (const viewport of VIEWPORTS) {
         const historyLength = await page.evaluate(() => history.length);
 
         await page.mouse.move(viewport.width / 2, viewport.height / 2);
+        // To where About is read: the top of the page, or on the phone 16 px under the band (T7). About is
+        // short there, so scrolling its top to the top of the viewport would already be past it.
         await page.evaluate(() => {
             const about = document.getElementById('about')!;
-            window.scrollTo(0, about.getBoundingClientRect().top + window.scrollY);
+            const phone = getComputedStyle(document.querySelector('.native-band')!).display !== 'none';
+            const covered = phone ? document.getElementById('canvas-container')!.getBoundingClientRect().bottom + 28 : 0;
+            window.scrollTo(0, about.getBoundingClientRect().top + window.scrollY - covered);
         });
         await expect(page).toHaveURL(`${baseURL}en/#about`);
         expect(await page.evaluate(() => history.length)).toBe(historyLength);
