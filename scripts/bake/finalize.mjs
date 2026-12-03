@@ -26,7 +26,7 @@ const MAPS = ['base', 'monitor'];
 // The mesh that is drawn apart from the rest, and why.
 const CHAIR = 'chair-00'; // the light tier leaves it out
 const GLOW = 'cube-glow'; // drawn unlit, in the brand's orange
-const CUBE_BODY = 'cube-body'; // its own mesh: the scene gives it a floor of light of its own
+const CUBE_BODY = 'cube-body'; // its own mesh, so the diagnostics can tell where the cube is in the frame
 
 await MeshoptEncoder.ready;
 await MeshoptDecoder.ready;
