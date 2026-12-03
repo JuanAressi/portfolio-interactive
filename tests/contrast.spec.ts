@@ -33,7 +33,8 @@ for (const { name, width, height, isMobile } of VIEWPORTS) {
                     )
                     .toBe(true);
 
-                const runs = await measureContrast(page, `#${section}`);
+                // The helper is plain JavaScript: the shape of what it measures is stated here.
+                const runs: Array<{ text: string; ratio: number }> = await measureContrast(page, `#${section}`);
                 expect(runs.length, `${section}: texts in view`).toBeGreaterThan(1);
                 const failing = runs
                     .filter(run => run.ratio < MIN_RATIO)
