@@ -4,6 +4,7 @@ import { loadBakedRoom } from './baked-room.ts';
 import { setupBlueTint, createHemisphereLight, createSpotLights, createWindowLight } from './lighting.ts';
 import { createMonitor } from './monitor.js';
 import { sectionCameraPose } from './camera-poses.ts';
+import { createCameraDamper } from './camera-damping.ts';
 import { getSceneTier } from './scene-tier.ts';
 import { createQualityController } from './quality.ts';
 import { readRendererName } from './scene-boot.ts';
@@ -326,11 +327,15 @@ export function startScene(scroll, { screen = 'site' } = {}) {
     onMonitorLightChange(requestRender);
 
     const lookAtTarget = new THREE.Vector3();
+    const poseTarget = { position: new THREE.Vector3(), lookAt: new THREE.Vector3() };
+    const damper = createCameraDamper();
+    let dampedLayout = null;
+    let lastFrameAt = null;
     let idleFrames = 0;
     const IDLE_SKIP_AFTER = 8;
 
-    // The camera is still while a section is in view and travels only in the transition band
-    // between two sections, tied to the scroll (camera-poses.ts). Reduced motion jumps instead.
+    // The camera follows the scroll from one section's pose to the next (camera-poses.ts) on a
+    // damped spring (camera-damping.ts). Reduced motion jumps at each section instead.
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
     // Browsing a project's site (T9): the camera leaves the scroll's view for the screen's, and comes
@@ -374,22 +379,31 @@ export function startScene(scroll, { screen = 'site' } = {}) {
         if (explore.blend !== previous) requestRender();
     }
 
+    /** Moves the camera for this frame; returns true once it is on the pose the scroll asks for. */
     function updateCameraPosition(frame) {
-        sectionCameraPose(
-            frame.scrollY,
-            frame.anchors,
-            window.innerHeight,
-            frame.native ? 'native' : 'desktop',
-            reducedMotion.matches,
-            camera.position,
-            lookAtTarget
-        );
+        const layout = frame.native ? 'native' : 'desktop';
+        sectionCameraPose(frame.scrollY, frame, layout, reducedMotion.matches, poseTarget.position, poseTarget.lookAt);
+
+        const seconds = lastFrameAt === null ? 0 : (frame.time - lastFrameAt) / 1000;
+        lastFrameAt = frame.time;
+        let arrived = true;
+        // No move to damp with reduced motion, nor from one layout's poses to the other's.
+        if (reducedMotion.matches || layout !== dampedLayout) {
+            damper.snap(poseTarget.position, poseTarget.lookAt);
+            dampedLayout = layout;
+        } else {
+            arrived = damper.step(poseTarget.position, poseTarget.lookAt, seconds);
+        }
+        camera.position.copy(damper.position);
+        lookAtTarget.copy(damper.lookAt);
+
         updateExploreBlend();
         if (explore.blend > 0) {
             camera.position.lerp(explore.position, explore.blend);
             lookAtTarget.lerp(explore.lookAt, explore.blend);
         }
         camera.lookAt(lookAtTarget);
+        return arrived;
     }
 
     // Frame times of the rendered frames feed the quality controller. A gap longer than this is
@@ -412,11 +426,17 @@ export function startScene(scroll, { screen = 'site' } = {}) {
     // The last frame of the scroll, for the diagnostics (window.__perf.scroll()).
     let lastScrollFrame = null;
     scroll.onFrame(frame => {
-        lastScrollFrame = { scrollY: frame.scrollY, settled: frame.settled, anchors: [...frame.anchors] };
-        updateCameraPosition(frame);
+        const arrived = updateCameraPosition(frame);
+        // `settled` is the scroll's and the camera's: the picture no longer moves.
+        lastScrollFrame = {
+            scrollY: frame.scrollY,
+            settled: frame.settled && arrived,
+            anchors: [...frame.anchors],
+            stops: [...frame.stops],
+        };
         syncProjectScreen(frame.native);
 
-        const isIdle = frame.settled && explore.blend === explore.want;
+        const isIdle = frame.settled && arrived && explore.blend === explore.want;
 
         if (isIdle) {
             idleFrames += 1;

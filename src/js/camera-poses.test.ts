@@ -4,7 +4,7 @@ import {
     CAMERA_POSES,
     CAMERA_SECTIONS,
     FRAMING,
-    TRANSITION_SHARE,
+    HOLD_SHARE,
     cameraPathPose,
     sectionCameraPose,
     type CameraLayout,
@@ -13,9 +13,9 @@ import {
 import { createMonitor } from './monitor.js';
 import { screenInFrame } from './monitor-screen.ts';
 
-// Five sections of 900 px, a 900 px viewport: the band before each next section is 315 px.
-const ANCHORS = [0, 900, 1800, 2700, 3600];
-const VIEWPORT = 900;
+// Five sections of 900 px, a 900 px viewport: each rests at its top and is active half a viewport early.
+const STOPS = [0, 900, 1800, 2700, 3600];
+const ANCHORS = STOPS.map(stop => stop - 450);
 
 interface Pose {
     position: Vec3;
@@ -25,7 +25,7 @@ interface Pose {
 function poseAt(scrollY: number, layout: CameraLayout = 'desktop', reducedMotion = false): Pose {
     const position = { x: NaN, y: NaN, z: NaN };
     const lookAt = { x: NaN, y: NaN, z: NaN };
-    sectionCameraPose(scrollY, ANCHORS, VIEWPORT, layout, reducedMotion, position, lookAt);
+    sectionCameraPose(scrollY, { anchors: ANCHORS, stops: STOPS }, layout, reducedMotion, position, lookAt);
     return { position: { ...position }, lookAt: { ...lookAt } };
 }
 
@@ -33,55 +33,57 @@ const flat = (pose: Pose) => [pose.position.x, pose.position.y, pose.position.z,
 const flatPose = (pose: { position: Vec3; lookAt: Vec3 }) => flat(pose);
 
 describe('sectionCameraPose', () => {
-    it('holds each section’s pose while it is in view', () => {
+    it('is on each section’s pose where the section rests', () => {
         for (const [index, id] of CAMERA_SECTIONS.entries()) {
-            const from = ANCHORS[index];
-            const holdEnd =
-                index < CAMERA_SECTIONS.length - 1
-                    ? ANCHORS[index + 1] - TRANSITION_SHARE * VIEWPORT
-                    : ANCHORS[index] + 500;
-            for (const scrollY of [from, (from + holdEnd) / 2, holdEnd - 1]) {
-                expect(flat(poseAt(scrollY)), `${id} at ${scrollY}`).toEqual(flatPose(CAMERA_POSES.desktop[id]));
-            }
+            expect(flat(poseAt(STOPS[index])), id).toEqual(flatPose(CAMERA_POSES.desktop[id]));
         }
     });
 
-    it('does not move anywhere in the hold, however far the scroll goes inside it', () => {
-        const first = flat(poseAt(100));
-        for (let scrollY = 100; scrollY < 500; scrollY += 37) {
-            expect(flat(poseAt(scrollY))).toEqual(first);
+    it('travels over almost all the way between two sections: the holds at the ends are short', () => {
+        expect(HOLD_SHARE).toBeLessThanOrEqual(0.1);
+        const home = flatPose(CAMERA_POSES.desktop.home);
+        const projects = flatPose(CAMERA_POSES.desktop.projects);
+        const close = (actual: number[], expected: number[]) => actual.forEach((value, i) => expect(value).toBeCloseTo(expected[i], 9));
+        close(flat(poseAt(900 * HOLD_SHARE)), home);
+        close(flat(poseAt(900 * (1 - HOLD_SHARE))), projects);
+        // Inside those, it is on the way.
+        for (const scrollY of [200, 450, 700]) {
+            expect(flat(poseAt(scrollY))).not.toEqual(home);
+            expect(flat(poseAt(scrollY))).not.toEqual(projects);
         }
     });
 
-    it('starts the transition band a 35 % viewport before the next anchor, and ends on the next pose', () => {
-        const bandStart = ANCHORS[1] - TRANSITION_SHARE * VIEWPORT;
-        expect(bandStart).toBeCloseTo(585);
-        expect(flat(poseAt(bandStart))).toEqual(flatPose(CAMERA_POSES.desktop.home));
-        expect(flat(poseAt(ANCHORS[1]))).toEqual(flatPose(CAMERA_POSES.desktop.projects));
+    it('eases softly at both ends: halfway is halfway, and it barely moves next to a section', () => {
+        const home = CAMERA_POSES.desktop.home.position;
+        const projects = CAMERA_POSES.desktop.projects.position;
+        expect(poseAt(450).position.z).toBeCloseTo((home.z + projects.z) / 2, 10);
+
+        const band = 900 * (1 - 2 * HOLD_SHARE);
+        const moved = (share: number) => (poseAt(900 * HOLD_SHARE + band * share).position.z - home.z) / (projects.z - home.z);
+        // Smootherstep: 10 % of the way in, less than 1 % of the move; the same at the other end.
+        expect(moved(0.1)).toBeLessThan(0.01);
+        expect(moved(0.9)).toBeGreaterThan(0.99);
     });
 
-    it('eases in-out through the band: the middle is the middle, the start is slow', () => {
+    it('never moves faster than twice the even pace between two sections, with no step anywhere', () => {
         const home = CAMERA_POSES.desktop.home.position;
-        const work = CAMERA_POSES.desktop.projects.position;
-        const middle = (ANCHORS[1] - TRANSITION_SHARE * VIEWPORT + ANCHORS[1]) / 2;
-        expect(poseAt(middle).position.z).toBeCloseTo((home.z + work.z) / 2, 10);
-
-        // A quarter of the way: easeInOutCubic(0.25) = 0.0625, not 0.25.
-        const quarter = ANCHORS[1] - TRANSITION_SHARE * VIEWPORT + TRANSITION_SHARE * VIEWPORT * 0.25;
-        expect(poseAt(quarter).position.z).toBeCloseTo(home.z + 0.0625 * (work.z - home.z), 10);
+        const projects = CAMERA_POSES.desktop.projects.position;
+        const even = Math.abs(projects.z - home.z) / 900;
+        for (let scrollY = 0; scrollY < 900; scrollY++) {
+            const step = Math.abs(poseAt(scrollY + 1).position.z - poseAt(scrollY).position.z);
+            expect(step, `at ${scrollY}`).toBeLessThan(even * 2.2);
+        }
     });
 
-    it('moves monotonically through the band, between the two poses', () => {
+    it('moves monotonically from one pose to the next', () => {
         const home = CAMERA_POSES.desktop.home.position;
-        const work = CAMERA_POSES.desktop.projects.position;
+        const projects = CAMERA_POSES.desktop.projects.position;
         let previous = home.z;
-        for (let step = 0; step <= 20; step++) {
-            const scrollY = ANCHORS[1] - TRANSITION_SHARE * VIEWPORT + (TRANSITION_SHARE * VIEWPORT * step) / 20;
+        for (let scrollY = 0; scrollY <= 900; scrollY += 15) {
             const { z } = poseAt(scrollY).position;
             // Home to Work on desktop moves the camera towards the monitor: z only goes down.
             expect(z).toBeLessThanOrEqual(previous + 1e-12);
-            expect(z).toBeGreaterThanOrEqual(Math.min(home.z, work.z) - 1e-12);
-            expect(z).toBeLessThanOrEqual(Math.max(home.z, work.z) + 1e-12);
+            expect(z).toBeGreaterThanOrEqual(Math.min(home.z, projects.z) - 1e-12);
             previous = z;
         }
     });
@@ -93,11 +95,19 @@ describe('sectionCameraPose', () => {
     });
 
     it('with reduced motion, jumps from one pose to the next at the anchor', () => {
-        expect(flat(poseAt(899, 'desktop', true))).toEqual(flatPose(CAMERA_POSES.desktop.home));
-        expect(flat(poseAt(900, 'desktop', true))).toEqual(flatPose(CAMERA_POSES.desktop.projects));
-        for (let scrollY = 600; scrollY < 900; scrollY += 30) {
+        expect(flat(poseAt(449, 'desktop', true))).toEqual(flatPose(CAMERA_POSES.desktop.home));
+        expect(flat(poseAt(450, 'desktop', true))).toEqual(flatPose(CAMERA_POSES.desktop.projects));
+        for (let scrollY = 0; scrollY < 450; scrollY += 30) {
             expect(flat(poseAt(scrollY, 'desktop', true))).toEqual(flatPose(CAMERA_POSES.desktop.home));
         }
+    });
+
+    it('holds a pose when two sections rest at the same scroll (a page that ends early)', () => {
+        const position = { x: 0, y: 0, z: 0 };
+        const lookAt = { x: 0, y: 0, z: 0 };
+        const stops = [0, 900, 1800, 2700, 2700];
+        sectionCameraPose(2700, { anchors: stops, stops }, 'desktop', false, position, lookAt);
+        expect(flat({ position, lookAt })).toEqual(flatPose(CAMERA_POSES.desktop.contact));
     });
 
     it('stays on the last section past its anchor', () => {
@@ -145,7 +155,7 @@ describe('framing of the monitor in each section', () => {
     for (const layout of ['desktop', 'native'] as const) {
         for (const section of CAMERA_SECTIONS) {
             it(`${layout} ${section}: the screen is framed by its rules`, () => {
-                const { position, lookAt } = poseAt(ANCHORS[CAMERA_SECTIONS.indexOf(section)] + 10, layout);
+                const { position, lookAt } = poseAt(STOPS[CAMERA_SECTIONS.indexOf(section)], layout);
                 const camera = new THREE.PerspectiveCamera(75, ASPECT[layout], 0.1, 1000);
                 camera.position.set(position.x, position.y, position.z);
                 camera.lookAt(lookAt.x, lookAt.y, lookAt.z);
@@ -166,7 +176,7 @@ describe('framing of the monitor in each section', () => {
     it('keeps the screen whole in view in every section and layout (no section cuts it off)', () => {
         for (const layout of ['desktop', 'native'] as const) {
             for (const section of CAMERA_SECTIONS) {
-                const { position, lookAt } = poseAt(ANCHORS[CAMERA_SECTIONS.indexOf(section)] + 10, layout);
+                const { position, lookAt } = poseAt(STOPS[CAMERA_SECTIONS.indexOf(section)], layout);
                 const camera = new THREE.PerspectiveCamera(75, ASPECT[layout], 0.1, 1000);
                 camera.position.set(position.x, position.y, position.z);
                 camera.lookAt(lookAt.x, lookAt.y, lookAt.z);

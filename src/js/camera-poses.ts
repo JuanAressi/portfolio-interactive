@@ -1,6 +1,8 @@
-// The camera of each section (T7b), as data: one pose per section and layout. The camera holds still
-// while a section is in view and travels only in a transition band between two sections, tied to
-// the scroll. Pure functions, no three.js: the scene copies the numbers into its camera.
+// The camera of each section (T7b), as data: one pose per section and layout. The poses are the
+// waypoints of one continuous move tied to the scroll: the camera is on a section's pose where that
+// section rests on screen, and travels between two of them over almost all the scroll that separates
+// them, easing at both ends. The damping on top is camera-damping.ts. Pure functions, no three.js:
+// the scene copies the numbers into its camera.
 
 export type CameraLayout = 'desktop' | 'native';
 export const CAMERA_SECTIONS = ['home', 'projects', 'experience', 'about', 'contact'] as const;
@@ -74,11 +76,15 @@ export const FRAMING: Record<CameraLayout, Record<CameraSection, Framing>> = {
     },
 };
 
-/** The transition band between two sections, as a share of the viewport's height. */
-export const TRANSITION_SHARE = 0.35;
+/**
+ * The share of the scroll between two sections' rest positions where the camera stays on a pose, at
+ * each end. Small on purpose: the move takes almost the whole way, and there are no long plateaus.
+ */
+export const HOLD_SHARE = 0.06;
 
-function easeInOutCubic(t: number): number {
-    return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+/** Zero speed and zero acceleration at both ends (smootherstep). */
+function ease(t: number): number {
+    return t * t * t * (t * (t * 6 - 15) + 10);
 }
 
 function copyPose(from: CameraPose, position: Vec3, lookAt: Vec3): void {
@@ -90,43 +96,52 @@ function copyPose(from: CameraPose, position: Vec3, lookAt: Vec3): void {
     lookAt.z = from.lookAt.z;
 }
 
+/** Where the sections are along the scroll, each list in CAMERA_SECTIONS order. */
+export interface SectionScroll {
+    /** The scroll position at which each section becomes the active one. */
+    anchors: readonly number[];
+    /** The scroll position at which each section rests on screen: where the nav takes the page. */
+    stops: readonly number[];
+}
+
+/** The last index whose position the scroll has reached. */
+function indexAt(scrollY: number, positions: readonly number[]): number {
+    let index = 0;
+    while (index < positions.length - 1 && scrollY >= positions[index + 1]) index++;
+    return index;
+}
+
 /**
- * Writes the camera for a scroll position. `anchors` holds, for each section in CAMERA_SECTIONS
- * order, the scroll position at which that section becomes the active one. A section holds its
- * pose from its anchor until the transition band that leads into the next one, which starts
- * TRANSITION_SHARE × viewportHeight before the next anchor and eases in-out. With reduced motion
- * there is no band: the camera jumps at the next anchor.
+ * Writes the camera for a scroll position: a section's pose at its stop, and in between a move from
+ * one pose to the next that starts HOLD_SHARE of the way after a stop and ends the same share before
+ * the next one. With reduced motion there is no move: the camera jumps at the section's anchor.
  */
 export function sectionCameraPose(
     scrollY: number,
-    anchors: readonly number[],
-    viewportHeight: number,
+    { anchors, stops }: SectionScroll,
     layout: CameraLayout,
     reducedMotion: boolean,
     position: Vec3,
     lookAt: Vec3
 ): void {
     const poses = CAMERA_POSES[layout];
-    const last = anchors.length - 1;
-    let index = 0;
-    while (index < last && scrollY >= anchors[index + 1]) index++;
+    if (reducedMotion) {
+        copyPose(poses[CAMERA_SECTIONS[indexAt(scrollY, anchors)]], position, lookAt);
+        return;
+    }
 
+    const index = indexAt(scrollY, stops);
     const from = poses[CAMERA_SECTIONS[index]];
-    if (index === last || reducedMotion) {
+    const span = index < stops.length - 1 ? stops[index + 1] - stops[index] : 0;
+    if (span <= 0) {
         copyPose(from, position, lookAt);
         return;
     }
 
-    const end = anchors[index + 1];
-    const bandStart = Math.max(anchors[index], end - TRANSITION_SHARE * viewportHeight);
-    if (scrollY < bandStart || end <= bandStart) {
-        copyPose(from, position, lookAt);
-        return;
-    }
-
+    const travel = (scrollY - stops[index]) / span;
+    const t = ease(Math.min(Math.max((travel - HOLD_SHARE) / (1 - 2 * HOLD_SHARE), 0), 1));
     const to = poses[CAMERA_SECTIONS[index + 1]];
-    const t = easeInOutCubic((scrollY - bandStart) / (end - bandStart));
-    const mix = (a: number, b: number) => a + (b - a) * t;
+    const mix = (a: number, b: number) => a * (1 - t) + b * t;
     position.x = mix(from.position.x, to.position.x);
     position.y = mix(from.position.y, to.position.y);
     position.z = mix(from.position.z, to.position.z);
@@ -135,17 +150,16 @@ export function sectionCameraPose(
     lookAt.z = mix(from.lookAt.z, to.lookAt.z);
 }
 
-// The camera path the bake and the scene inventory sample: 0..1 across the five sections, with the
-// same holds and bands as the page at a 900 px viewport (a section is 900 px of scroll).
-const PATH_ANCHORS = [0, 900, 1800, 2700, 3600];
-const PATH_VIEWPORT = 900;
+// The camera path the bake and the scene inventory sample: 0..1 across the five sections, as on the
+// page at a 900 px viewport (a section is 900 px of scroll, and is active half a viewport early).
+const PATH_STOPS = [0, 900, 1800, 2700, 3600];
+const PATH_ANCHORS = PATH_STOPS.map(stop => stop - 450);
 
 /** The camera at `progress` (0..1) along the path of the five sections. */
 export function cameraPathPose(progress: number, layout: CameraLayout, position: Vec3, lookAt: Vec3): void {
     sectionCameraPose(
-        progress * PATH_ANCHORS[PATH_ANCHORS.length - 1],
-        PATH_ANCHORS,
-        PATH_VIEWPORT,
+        progress * PATH_STOPS[PATH_STOPS.length - 1],
+        { anchors: PATH_ANCHORS, stops: PATH_STOPS },
         layout,
         false,
         position,

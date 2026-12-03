@@ -13,7 +13,7 @@ export interface PerfDebugContext {
     camera: THREE.PerspectiveCamera;
     parts: { monitor: THREE.Object3D };
     /** The scroll controller's last frame: where the eased scroll is, and whether it has settled. */
-    scrollFrame: () => { scrollY: number; settled: boolean; anchors?: number[] } | null;
+    scrollFrame: () => { scrollY: number; settled: boolean; anchors?: number[]; stops?: number[] } | null;
 }
 
 export interface DrawStats {
@@ -158,7 +158,7 @@ export function installPerfDebug({ renderer, scene, camera, parts, scrollFrame }
             recording = null;
             return result;
         },
-        /** The eased scroll of the last frame, and whether it has settled (T7b): the camera waits for it. */
+        /** The eased scroll of the last frame, and whether it and the camera have settled (T7b). */
         scroll: () => scrollFrame(),
         /** Where the camera is and the direction it looks at, now (`npm run camera:measure`). */
         camera() {
