@@ -137,6 +137,14 @@ keys (`src/i18n/dictionaries.test.ts`). The monitor's job cards stay in `src/js/
   images. **If the static geometry or the lights change (room, desk, props, cube, light
   parameters), run it in the same ticket**: the scene does not build them at run time any more.
   Light units, calibration and numbers: `docs/perf/bake-notes.md`
+- `npm run camera:measure -- --out <file.json> [--dist dist]` — the camera's linear and angular speed per frame
+  while the page scrolls (slow, flicked, and a nav jump), on the real GPU, 1440×900 and 390×844.
+  `-- --report <before.json> <after.json> --out <file.md>` writes the comparison table and a chart. Needs a build
+  with `?debug=perf`'s `camera()`; the numbers of the damped camera are in `docs/perf/camera-motion.md`
+- `npm run contrast:measure [-- --dist dist --out docs/perf/contrast]` — the WCAG ratio of every text of every
+  section, in both languages, over what is really behind it, on the real GPU (method in `scripts/contrast-lib.mjs`:
+  the worst pixel under the glyphs). Fails under 4.5:1. `tests/contrast.spec.ts` runs the same check in CI on
+  software WebGL. Needs a fresh build. **Rerun when the lights, the poses, a text color or a section's layout change**
 - `npm run scene:capture -- --out <dir> [--dist dist] [--viewport desktop|mobile] [--points 6,7]` —
   screenshots of the scene at nine points of the camera path, 1440×900 and 390×844, on the real GPU,
   from any built `dist/` (to compare against `main`, build it in a worktree and pass its `dist`).
@@ -154,9 +162,19 @@ light the monitor now). The room takes the color of what the monitor shows with
 `setMonitorLight(color, intensity)` (exported by `src/js/scene.js`, 400 ms, none with reduced
 motion): 1 is the screen's light as it was baked (`MONITOR_BAKE_INTENSITY`), 0 is off.
 
+Camera (visual-feel): the poses of `camera-poses.ts` are waypoints. The scroll moves the camera from one
+section's rest position to the next over 88 % of the way (`HOLD_SHARE`, smootherstep), and
+`camera-damping.ts` follows that on a critically damped spring with a top speed; the scene reports itself
+settled only once both are still. Reduced motion jumps at each section's anchor, undamped.
+
+Texts (visual-feel): on the desktop they sit straight on the scene, with `--text-shadow-scene` and no panels
+(Contact keeps its card). `[data-reveal]` elements fade in and out with the scroll (`src/js/reveal.ts`,
+IntersectionObserver; nothing is hidden without JS or with reduced motion). New text in a section gets
+the attribute.
+
 Loading any page with `?debug=perf` loads `src/js/perf-debug.ts` (a separate chunk) and exposes
 `window.__perf` (`snapshot()`, `start()`/`stop()` for a recording, `inventory()`, `scroll()` for the
-eased scroll and whether it settled, `cubeInFrame()` for the box of the cube on the desk (T10: the Experience panel
+eased scroll, each section's rest position and whether scroll and camera settled, `camera()`, `cubeInFrame()` for the box of the cube on the desk (T10: the Experience panel
 must not cover it), `monitorScreen()` for where the monitor's screen lands in the
 frame: the section camera's rules are checked on it) and
 `window.__scene.setMonitorLight` (what `scene:capture` uses) and `monitorLight()` (the light the screen gives
@@ -194,6 +212,10 @@ keep them in the foreground (Playwright's `webServer` relies on this).
 - Section titles have no numbering ("02 / projects" style is banned).
 - Text entrance: the glitch runs over text already in the HTML (`[data-glitch]`), on the first load
   of the session and on arrival from a language link. Never with prefers-reduced-motion.
+- Hero entrance: the one the site had before T8 (the line's marks slide in, the name comes from the right,
+  the texts in sequence, the nav last at 1.3 s). The nav is clickable from the first frame.
+- Texts fade in (14 px rise, staggered) as they come into view and out as they leave.
+- No solid blocks behind texts: legibility comes from framing and a soft shadow, 4.5:1 at least.
 - The URL hash follows the active section (`replaceState`, no hash at Home), so a reload or a
   language link stays on the section.
 - Fonts: Manrope for text; JetBrains Mono only for metadata (years, role, tech tags).
@@ -202,8 +224,8 @@ keep them in the foreground (Playwright's `webServer` relies on this).
 - Mobile: 3D scene in a fixed top window (~40% of the viewport), content below on a solid
   background; text never over the 3D scene. Bottom nav pill stays, showing the active
   section label; content reserves bottom space so the nav never covers it.
-- Camera: still while a section is in view, moves only in a short scroll-tied transition band
-  between sections (reversible). Never block or hijack native scroll.
+- Camera: one continuous, damped move tied to the scroll, as the original site felt: each section's pose
+  is a waypoint, with soft ends and no long plateaus (reversible). Never block or hijack native scroll.
 - Scroll hint: in the hero, a gray line filling with color, hidden after first scroll.
   Desktop: right progress bar split into one segment per section.
 - Projects: Voryn and SofiGior (sofigior.com). On desktop the monitor shows the live site.
@@ -393,3 +415,20 @@ Phase D — client pages
   the OG image of `/og/how/` (real GPU), and the sitemap. e2e: `tests/how-its-made.spec.ts`; units: `how-its-made`.
   Screenshots in `docs/screens/t12b/`. Honest notes: the total JavaScript grew from T9 to T11 (the page says so), and the
   frame p95 before and after are not comparable (Intel and AMD GPUs), so the page shows the frame only on the real GPU.
+
+Phase E — feel (after the first client review)
+
+- [x] Visual adjustments (`fix/visual-feel`)
+  - Camera: continuous and damped (`HOLD_SHARE`, `camera-damping.ts`); the poses are waypoints. Replaces T7b's holds and
+    bands. Max step per frame on the real GPU, flicked scroll: desktop 0.352 → 0.015 units and 13.4° → 0.87°, phone
+    0.119 → 0.014 and 10.2° → 0.88° (`docs/perf/camera-motion.md`).
+  - No panels behind Work's detail, Experience and About (Contact keeps its card). Every text is 4.5:1 or better over
+    the scene on both viewports (`docs/perf/contrast.md`). The project detail starts high, clear of the cube at 1440×900;
+    at 1280×720 the end of the detail and of the Experience list still cross it.
+  - The hero's entrance is the one from before T8; texts fade in and out with the scroll (`reveal.ts`).
+  - Cube: no `CUBE_OWN_LIGHT`, one neutral sticker grey with the books' luminance, re-baked on Linux. Replaces the
+    greys and the own light of T0b. About has no technology chips. The re-bake also has the left wall the previous
+    `room.glb` lacked (a blue strip at the left of the desktop Home).
+  - Known: a blue patch at the bottom right of the Contact view (phone window and share image) is still there.
+  - Posters and OG regenerated on the real GPU. e2e: `reveal.spec.ts`, `contrast.spec.ts`, `section-camera.spec.ts`.
+    Screenshots and scroll videos in `docs/screens/visual-feel/`.
