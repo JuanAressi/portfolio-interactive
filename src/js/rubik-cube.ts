@@ -1,11 +1,11 @@
 // The Rubik's cube that sits on the books: Cubrama's logo, in three dimensions. 3×3, low poly
-// (every piece is a box with its edges chamfered once), every sticker a grey of the brand and
+// (every piece is a box with its edges chamfered once), every sticker the same neutral grey and
 // the one lit part is the top of the corner piece, in the brand's orange. It is static: the bake
-// (npm run scene:bake) lights the room with it, so the orange shows on the books around it.
+// (npm run scene:bake) lights it with the room, so its greys take the room's color as the books
+// do, and the orange shows on the books around it.
 //
-// Colors and layout come from the brand's own rules (Cubrama's `docs/design-system/cubo.md`): the
-// cube is solved and grey, one sticker per face of the six, and the corner the logo looks at has
-// the orange one on top, `#C9C9C9` on its left and `#6B6B6B` on its right.
+// The corner the logo looks at (Cubrama's `docs/design-system/cubo.md`) has the orange sticker on
+// top. The shading between faces is the room's light, not the albedo.
 import * as THREE from 'three';
 import { tagMesh } from './geometry-parts.ts';
 
@@ -19,23 +19,16 @@ export const CUBE_GLOW_LIGHT_INTENSITY = 0.0007;
 // +y up, +z on the left, +x on the right when the corner (+x, +y, +z) points at the viewer.
 const CORNER = [1, 1, 1] as const;
 
-// Greys of the logo, not the colors of a real cube, raised so the stickers read as medium and light
-// greys in the room's light: the top is lighter than the two visible sides (+z is the logo's left,
-// +x its right), so the three faces read as three planes. The top sticker of the corner piece is the
-// orange one; every other sticker keeps its grey.
-const STICKER_COLORS = {
-    '+y': 0xe9e9e9,
-    '+z': 0xd0d0d0,
-    '+x': 0xa8a8a8,
-    '-z': 0xededed,
-    '-x': 0x595959,
-    '-y': 0x888888,
-} as const;
+/**
+ * Every sticker but the lit one: a neutral grey with the luminance of the books' color (ITEM_COLOR
+ * in static-source.js), so that the lightmap tints both alike.
+ */
+export const STICKER_COLOR = 0xb6b6b6;
 // The grooves between pieces: a dark grey, not black, so the cube reads as grey from every side.
 const BODY_COLOR = 0x3a3a3a;
 
 type Axis = 0 | 1 | 2;
-type Face = keyof typeof STICKER_COLORS;
+type Face = '+x' | '-x' | '+y' | '-y' | '+z' | '-z';
 
 const FACES: Array<{ face: Face; axis: Axis; sign: 1 | -1 }> = [
     { face: '+x', axis: 0, sign: 1 },
@@ -90,7 +83,7 @@ function unit(axis: Axis, sign: number): THREE.Vector3 {
 
 export interface RubikCube {
     group: THREE.Group;
-    /** The 26 pieces, stickers and edges, in the brand's greys. */
+    /** The 26 pieces, stickers and edges, in grey. */
     body: THREE.Mesh;
     /** The top of the corner piece: the one part that is lit. */
     glow: THREE.Mesh;
@@ -107,6 +100,7 @@ export function createRubikCube(edge = 0.055): RubikCube {
     const glow = newBuilder();
     const bodyColor = new THREE.Color(BODY_COLOR);
     const orange = new THREE.Color(CUBRAMA_ORANGE);
+    const stickerColor = new THREE.Color(STICKER_COLOR);
 
     for (const x of [-1, 0, 1]) {
         for (const y of [-1, 0, 1]) {
@@ -138,7 +132,7 @@ export function createRubikCube(edge = 0.055): RubikCube {
                             lit ? glow : body,
                             corners,
                             unit(axis, sign),
-                            lit ? orange : new THREE.Color(STICKER_COLORS[face])
+                            lit ? orange : stickerColor
                         );
                     }
                 }

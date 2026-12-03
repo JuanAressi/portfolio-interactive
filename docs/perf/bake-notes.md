@@ -63,6 +63,13 @@ Captured on the baked build at the About section, desktop, with `setMonitorLight
 - Blue `#38bdf8` and rose `#fb7185` tint the keyboard, the desk and the wall behind it.
 - The cube's lit face is orange and reads clearly; its light on the books is subtle, as asked.
 
+**The cube since visual-feel:** it has no light of its own (`CUBE_OWN_LIGHT` is gone) and one sticker
+grey (`#b6b6b6`, the luminance of the books' color), so the lightmap tints it like the books: its faces
+read darker or lighter as the room lights them. The orange sticker is still the only lit part, and the
+cube's other pieces still do not get its light (light linking in `bake.py`). `bake-cube-crop.png` is
+the About view of that bake. Rendered at 1440×900 on the real GPU: the cube's lit side face 55–58
+(sRGB), the books' page edges 51–66, the side in shade 22–27. Bakes of this ticket ran on Linux, which closes the open Linux run below.
+
 ## Profile (`npm run scene:profile`, budget from T13)
 
 Desktop budget ≤ 30 draw calls and ≤ 50,000 triangles. Mobile budget ≤ 30 draw calls and
@@ -86,6 +93,6 @@ Both budgets pass on every section. Baseline (`847e1bc`) desktop was 201–259 d
 
 ## Open
 
-- Real-GPU profile (frame time), and a Linux run of `scene:bake`.
+- Real-GPU profile (frame time).
 - Re-bake only if the static geometry or the light parameters change; the exposure is not a bake
   input.

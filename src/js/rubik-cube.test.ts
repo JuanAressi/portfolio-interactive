@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
-import { CUBRAMA_ORANGE, createRubikCube } from './rubik-cube.ts';
+import { CUBRAMA_ORANGE, STICKER_COLOR, createRubikCube } from './rubik-cube.ts';
 
 function trianglesOf(mesh: THREE.Mesh): number {
     return mesh.geometry.getAttribute('position').count / 3;
@@ -70,7 +70,7 @@ describe('rubik cube', () => {
         expect(checked).toBeGreaterThan(0);
     });
 
-    it('shows the logo\'s three greys around that corner', () => {
+    it('has every other sticker in one neutral medium grey: the shading is the room\'s light', () => {
         const colors = body.geometry.getAttribute('color');
         const normals = body.geometry.getAttribute('normal');
         const seen = new Map<string, string>();
@@ -81,8 +81,8 @@ describe('rubik cube', () => {
             seen.set(sign + axis, `#${new THREE.Color().setRGB(colors.getX(i), colors.getY(i), colors.getZ(i)).getHexString()}`);
         }
 
-        expect(seen.get('+y')).toBe('#e9e9e9');
-        expect(seen.get('+z')).toBe('#d0d0d0');
-        expect(seen.get('+x')).toBe('#a8a8a8');
+        const grey = `#${new THREE.Color(STICKER_COLOR).getHexString()}`;
+        expect([...seen.keys()].sort()).toEqual(['+x', '+y', '+z', '-x', '-y', '-z']);
+        expect(new Set(seen.values())).toEqual(new Set([grey]));
     });
 });
