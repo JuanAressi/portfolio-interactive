@@ -9,6 +9,10 @@ export interface ScrollFrame {
     scrollY: number;
     /** The scroll position at which each section of CAMERA_SECTIONS becomes the active one. */
     anchors: readonly number[];
+    /** The scroll position at which each of them rests on screen: where the nav takes the page. */
+    stops: readonly number[];
+    /** The animation frame's timestamp, in ms: steady from one frame to the next. */
+    time: number;
     /** True on the phone layout. */
     native: boolean;
     /** False while the position is easing, and on the frame after the page height changes. */
@@ -77,17 +81,40 @@ export function initScroll(): ScrollHandle {
     let useNativeLayout = false;
     let layoutChanged = false;
 
+    /**
+     * On the phone, a section lands under the band that hides the window's edge (T7), 16 px below it.
+     * On the desktop, at the top of the viewport.
+     */
+    function restOffset(): number {
+        if (!useNativeLayout) return 0;
+        return (document.getElementById('canvas-container')?.getBoundingClientRect().bottom ?? 0) + 12 + 16;
+    }
+
+    /** Where each section rests: the positions the camera's poses are tied to (camera-poses.ts). */
+    function readStops(bottom: number): number[] {
+        const offset = restOffset();
+        let previous = 0;
+        return sectionElements.map((section, index) => {
+            const top = index === 0 || !section ? 0 : section.offsetTop - offset;
+            previous = Math.max(previous, Math.min(top, bottom));
+            return previous;
+        });
+    }
+
+    /** The phone's page height can change after the last update of maxScroll (fonts, the job cards), so
+     * the phone reads it now. */
+    function pageBottom(): number {
+        return useNativeLayout ? Math.max(0, document.documentElement.scrollHeight - window.innerHeight) : maxScroll;
+    }
+
     /** The activation points: a section is active from its offsetTop minus the layout's reading line. */
     function readAnchors(): number[] {
         const line = useNativeLayout ? nativeReadingLine() : window.innerHeight * 0.5;
         const anchors = sectionElements.map(section => (section ? section.offsetTop - line : 0));
         // The last section may never reach its line: the page ends first. It is the one active at the
         // bottom, so its anchor is no further than the bottom of the page (T7b).
-        // The phone's page height can change after the last update of maxScroll (fonts, the job cards), so
-        // the phone reads it now.
-        const bottom = useNativeLayout ? Math.max(0, document.documentElement.scrollHeight - window.innerHeight) : maxScroll;
         const last = anchors.length - 1;
-        anchors[last] = Math.min(anchors[last], bottom);
+        anchors[last] = Math.min(anchors[last], pageBottom());
         return anchors;
     }
 
@@ -181,13 +208,11 @@ export function initScroll(): ScrollHandle {
         const section = document.getElementById(id);
         if (!section) return null;
         updateFakeScroll();
-        // On the phone, a section lands under the band that hides the window's edge (T7): Home is
-        // the top of the page, the others start 16 px below the band.
-        const bandBottom = (document.getElementById('canvas-container')?.getBoundingClientRect().bottom ?? 0) + 12;
+        // Home is the top of the page; the others land at their rest position (restOffset).
         const top = useNativeLayout
             ? id === 'home'
                 ? 0
-                : section.getBoundingClientRect().top + readScrollY() - bandBottom - 16
+                : section.getBoundingClientRect().top + readScrollY() - restOffset()
             : section.offsetTop;
         const clamped = Math.max(0, Math.min(top, maxScroll || top));
         window.scrollTo({ top: clamped, behavior });
@@ -221,7 +246,7 @@ export function initScroll(): ScrollHandle {
         snapToScrollPosition();
     }
 
-    function tick(): void {
+    function tick(time: number = performance.now()): void {
         requestAnimationFrame(tick);
 
         targetScrollY = readScrollY();
@@ -240,6 +265,8 @@ export function initScroll(): ScrollHandle {
         const frame: ScrollFrame = {
             scrollY: smoothScrollY,
             anchors,
+            stops: readStops(pageBottom()),
+            time,
             native: useNativeLayout,
             settled: !layoutChanged && Math.abs(targetScrollY - smoothScrollY) < SETTLED_DISTANCE,
         };

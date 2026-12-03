@@ -129,6 +129,14 @@ describe('initScroll', () => {
         expect(last.native).toBe(false);
     });
 
+    it('hands every frame where each section rests: its top on the desktop, never past the bottom', () => {
+        const scroll = initScroll();
+        const frames = collectFrames(scroll);
+        runFrame();
+
+        expect(frames[frames.length - 1].stops).toEqual([0, 1000, 2000, 3000, 3200]);
+    });
+
     it('sizes the fake scroll after the content', () => {
         initScroll();
 

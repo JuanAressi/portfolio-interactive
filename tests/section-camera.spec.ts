@@ -1,9 +1,10 @@
 import { expect, test, type Page } from '@playwright/test';
-import { CAMERA_SECTIONS, FRAMING, TRANSITION_SHARE, type CameraLayout } from '../src/js/camera-poses.ts';
+import { CAMERA_DAMPING } from '../src/js/camera-damping.ts';
+import { CAMERA_SECTIONS, FRAMING, type CameraLayout } from '../src/js/camera-poses.ts';
 import { collectConsoleProblems } from './console-problems.ts';
 
-// The section camera (T7b): each section frames the monitor by its rules, the camera holds still
-// inside a section, and it travels only in the transition band, tied to the scroll.
+// The section camera: each section frames the monitor by its rules where it rests, and between two of
+// them the camera follows the scroll in one damped move, with no jump (reduced motion jumps instead).
 const LAYOUTS: Array<{ layout: CameraLayout; width: number; height: number; isMobile: boolean }> = [
     { layout: 'desktop', width: 1440, height: 900, isMobile: false },
     { layout: 'native', width: 390, height: 844, isMobile: true },
@@ -16,8 +17,27 @@ interface Screen {
     area: number;
 }
 
-/** Opens the page with the perf diagnostics, which expose the monitor's screen in the frame. */
+interface ScrollState {
+    scrollY: number;
+    settled: boolean;
+    stops: number[];
+}
+
+type PerfWindow = Window & {
+    __perf: { scroll(): ScrollState | null; monitorScreen(): Screen; camera(): { position: number[] } };
+};
+
+/** Opens the page with the perf diagnostics. The camera is read, not the pixels: draws are skipped. */
 async function open(page: Page) {
+    // Chromium only: Firefox and WebKit draw the scene for real (replacing the draw calls breaks their WebGL).
+    if (test.info().project.name === 'chromium') {
+        await page.addInitScript(() => {
+            for (const context of [WebGLRenderingContext, WebGL2RenderingContext]) {
+                context.prototype.drawArrays = () => {};
+                context.prototype.drawElements = () => {};
+            }
+        });
+    }
     await page.goto('./?debug=perf');
     await page.waitForFunction(() => document.getElementById('canvas-container')?.classList.contains('is-rendered'), null, {
         timeout: 180_000,
@@ -25,51 +45,40 @@ async function open(page: Page) {
     await page.evaluate(() => document.fonts.ready);
 }
 
-/** The anchor of each section, as the scroll controller computes it for the layout. */
-async function anchorsOf(page: Page, native: boolean): Promise<number[]> {
-    return page.evaluate(isNative => {
-        const line = isNative
-            ? (document.getElementById('canvas-container')!.getBoundingClientRect().bottom + 12 + 32)
-            : window.innerHeight * 0.5;
-        return ['home', 'projects', 'experience', 'about', 'contact'].map(id => document.getElementById(id)!.offsetTop - line);
-    }, native);
-}
-
-async function scrollTo(page: Page, y: number) {
-    await page.evaluate(top => window.scrollTo({ top, behavior: 'instant' }), y);
-}
+const nextFrame = (page: Page) => page.evaluate(() => new Promise<void>(resolve => requestAnimationFrame(() => resolve())));
+const scrollState = (page: Page) => page.evaluate(() => (window as unknown as PerfWindow).__perf.scroll()!);
+const screenNow = (page: Page) => page.evaluate(() => (window as unknown as PerfWindow).__perf.monitorScreen());
 
 /**
- * Reads the screen once the eased scroll has settled (the scroll controller's own flag). A frame is
- * waited for first, so the flag is not the one of the position before the jump.
+ * Scrolls and reads the screen once the eased scroll and the camera have settled. A frame is waited
+ * for first, so the flag is not the one of the position before the jump.
  */
-async function settledScreen(page: Page): Promise<Screen> {
-    await page.evaluate(() => new Promise<void>(resolve => requestAnimationFrame(() => resolve())));
-    await expect
-        .poll(
-            () => page.evaluate(() => (window as unknown as { __perf: { scroll(): { settled: boolean } | null } }).__perf.scroll()?.settled ?? false),
-            { timeout: 30_000, intervals: [100] }
-        )
-        .toBe(true);
-    return page.evaluate(() => (window as unknown as { __perf: { monitorScreen(): Screen } }).__perf.monitorScreen());
+async function screenAt(page: Page, y: number): Promise<Screen> {
+    await page.evaluate(top => window.scrollTo({ top, behavior: 'instant' }), y);
+    await nextFrame(page);
+    await nextFrame(page);
+    await expect.poll(async () => (await scrollState(page)).settled, { timeout: 60_000, intervals: [100] }).toBe(true);
+    return screenNow(page);
 }
 
-async function screenAt(page: Page, y: number): Promise<Screen> {
-    await scrollTo(page, y);
-    return settledScreen(page);
+/** Where each section rests, as the scroll controller reports it. */
+async function stopsOf(page: Page): Promise<number[]> {
+    await nextFrame(page);
+    await nextFrame(page);
+    return (await scrollState(page)).stops;
 }
 
 for (const { layout, width, height, isMobile } of LAYOUTS) {
     test.describe(`section camera at ${width}×${height}`, () => {
         test.use({ viewport: { width, height }, isMobile, hasTouch: isMobile });
 
-        test('each section frames the monitor by its rules', async ({ page }) => {
+        test('each section frames the monitor by its rules where it rests', async ({ page }) => {
             const problems = collectConsoleProblems(page);
             await open(page);
-            const anchors = await anchorsOf(page, layout === 'native');
+            const stops = await stopsOf(page);
 
             for (const [index, section] of CAMERA_SECTIONS.entries()) {
-                const screen = await screenAt(page, anchors[index] + 10);
+                const screen = await screenAt(page, stops[index]);
                 const rules = FRAMING[layout][section];
                 expect(screen.centerX, `${section}: centre x`).toBeGreaterThanOrEqual(rules.centerX[0]);
                 expect(screen.centerX, `${section}: centre x`).toBeLessThanOrEqual(rules.centerX[1]);
@@ -80,59 +89,65 @@ for (const { layout, width, height, isMobile } of LAYOUTS) {
             }
             expect(problems).toEqual([]);
         });
-
-        test('the camera does not move while the scroll goes through a section', async ({ page }) => {
-            await open(page);
-            const anchors = await anchorsOf(page, layout === 'native');
-            const viewport = height;
-            // Work: from its anchor until the band that leads into About starts.
-            const holdStart = anchors[1];
-            const holdEnd = anchors[2] - TRANSITION_SHARE * viewport;
-            expect(holdEnd).toBeGreaterThan(holdStart + 20);
-
-            const positions = [holdStart + 10, (holdStart + holdEnd) / 2, holdEnd - 2];
-            const screens: Screen[] = [];
-            for (const y of positions) screens.push(await screenAt(page, y));
-            for (const screen of screens.slice(1)) {
-                expect(screen.centerX).toBeCloseTo(screens[0].centerX, 6);
-                expect(screen.centerY).toBeCloseTo(screens[0].centerY, 6);
-                expect(screen.width).toBeCloseTo(screens[0].width, 6);
-            }
-        });
     });
 }
 
-test.describe('section camera travels in the band', () => {
+test.describe('section camera with motion', () => {
     test.use({
         viewport: { width: 1440, height: 900 },
         contextOptions: { reducedMotion: 'no-preference' },
     });
 
-    test('from Experience to About the camera moves only inside the band, tied to the scroll', async ({ page }) => {
+    test('moves all the way between two sections, tied to the scroll, and back', async ({ page }) => {
         await open(page);
-        const anchors = await anchorsOf(page, false);
-        const bandStart = anchors[3] - TRANSITION_SHARE * 900;
-
-        const work = await screenAt(page, anchors[2] + 10);
-        const about = await screenAt(page, anchors[3] + 10);
-        const beforeBand = await screenAt(page, bandStart - 20);
-        expect(beforeBand.centerX).toBeCloseTo(work.centerX, 6);
-        expect(beforeBand.width).toBeCloseTo(work.width, 6);
-
+        const stops = await stopsOf(page);
         // Experience's and About's screens differ mostly in height in the frame (0.5 against 0.3).
-        const middle = await screenAt(page, (bandStart + anchors[3]) / 2);
-        expect(middle.centerY).toBeLessThan(work.centerY - 0.05);
-        expect(middle.centerY).toBeGreaterThan(about.centerY + 0.05);
+        const [from, to] = [stops[2], stops[3]];
+        const at = (share: number) => from + (to - from) * share;
 
-        const afterBand = await screenAt(page, anchors[3] + 2);
-        expect(afterBand.width).toBeCloseTo(about.width, 6);
-        expect(afterBand.centerY).toBeCloseTo(about.centerY, 6);
+        const heights: number[] = [];
+        for (const share of [0, 0.3, 0.5, 0.7, 1]) heights.push((await screenAt(page, at(share))).centerY);
+        for (let i = 1; i < heights.length; i++) expect(heights[i], `step ${i}`).toBeLessThan(heights[i - 1] - 0.005);
+
+        const back = await screenAt(page, at(0.5));
+        expect(back.centerY).toBeCloseTo(heights[2], 3);
+    });
+
+    test('a nav jump across the page is a steady move: no frame moves the camera far', async ({ page }) => {
+        await open(page);
+        await screenAt(page, 0);
+
+        const steps = await page.evaluate(
+            () =>
+                new Promise<number[]>(resolve => {
+                    const perf = (window as unknown as PerfWindow).__perf;
+                    const moved: number[] = [];
+                    let previous = perf.camera().position;
+                    let still = 0;
+                    document.querySelector<HTMLElement>('[data-nav="contact"]')!.click();
+                    function frame() {
+                        const position = perf.camera().position;
+                        const step = Math.hypot(...position.map((value, i) => value - previous[i]));
+                        previous = position;
+                        moved.push(step);
+                        still = perf.scroll()!.settled ? still + 1 : 0;
+                        if (still < 5) requestAnimationFrame(frame);
+                        else resolve(moved);
+                    }
+                    requestAnimationFrame(frame);
+                })
+        );
+
+        // The longest step a frame may take (camera-damping.ts): its top speed for a twentieth of a second.
+        const top = CAMERA_DAMPING.maxPositionSpeed / 20;
+        expect(Math.max(...steps)).toBeLessThanOrEqual(top * 1.01);
+        expect(steps.filter(step => step > 0).length, 'the move takes many frames').toBeGreaterThan(10);
     });
 });
 
 test('the desktop progress bar has one segment per section', async ({ page }) => {
     await open(page);
-    const anchors = await anchorsOf(page, false);
+    const anchors = (await page.evaluate(() => ['home', 'projects'].map(id => document.getElementById(id)!.offsetTop - window.innerHeight * 0.5)));
     await screenAt(page, anchors[1] + 10);
 
     await expect
