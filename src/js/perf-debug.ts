@@ -160,6 +160,13 @@ export function installPerfDebug({ renderer, scene, camera, parts, scrollFrame }
         },
         /** The eased scroll of the last frame, and whether it has settled (T7b): the camera waits for it. */
         scroll: () => scrollFrame(),
+        /** Where the camera is and the direction it looks at, now (`npm run camera:measure`). */
+        camera() {
+            return {
+                position: camera.position.toArray(),
+                direction: camera.getWorldDirection(new THREE.Vector3()).toArray(),
+            };
+        },
         /** The light the screen gives the room now: its color and intensity (T9: the project's color). */
         monitorLight() {
             return {
