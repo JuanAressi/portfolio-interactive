@@ -34,8 +34,6 @@ const ACCENT_LINES = [
     { kind: 'bar' as const, gradient: 'orange' as const },
     { kind: 'dot' as const, gradient: 'orange' as const },
 ];
-// The stack shown in About, as the project lists it (T11).
-const STACK = ['LARAVEL', 'NEXT.JS', 'REACT', 'ASTRO', 'THREE.JS', 'TYPESCRIPT'];
 const CV_URL = `${import.meta.env.BASE_URL}assets/Juan-Aressi-CV.pdf`;
 // The page that tells how the site is made: Spanish at /, English at /en/ (T12b).
 const howItsMadePath = locale === 'en' ? `${import.meta.env.BASE_URL}en/how-its-made/` : `${import.meta.env.BASE_URL}como-esta-hecho/`;
@@ -121,6 +119,7 @@ const cardLines = (project: Project) => [
                     <!-- The identity: one row of lines, active in blue (T8). -->
                     <LineSignature
                         class="hero__signature"
+                        data-reveal
                         active
                         items={[
                             { kind: 'bar', gradient: 'blue' },
@@ -130,11 +129,11 @@ const cardLines = (project: Project) => [
                         ]}
                     />
 
-                    <h1 data-glitch class="hero__name">Juan Aressi</h1>
-                    <p data-glitch class="hero__role">{t.hero.role}</p>
-                    <p data-glitch class="hero__pitch">{t.hero.pitch}</p>
+                    <h1 data-glitch data-reveal class="hero__name">Juan Aressi</h1>
+                    <p data-glitch data-reveal class="hero__role">{t.hero.role}</p>
+                    <p data-glitch data-reveal class="hero__pitch">{t.hero.pitch}</p>
 
-                    <div class="hero__actions">
+                    <div class="hero__actions" data-reveal>
                         <Button href="#projects" variant="primary" data-scroll-to="projects">{t.hero.work}</Button>
                         <Button href="#contact" variant="secondary" data-scroll-to="contact">
                             {t.hero.contact}
@@ -153,11 +152,11 @@ const cardLines = (project: Project) => [
                 <section id="projects" class="projects" aria-labelledby="projects-title">
                     <div class="projects__layout">
                         <div class="projects__side">
-                            <h2 id="projects-title" data-glitch class="projects__title">{t.projects.title}</h2>
+                            <h2 id="projects-title" data-glitch data-reveal class="projects__title">{t.projects.title}</h2>
                             <ul class="projects__list" aria-label={t.projects.list}>
                                 {
                                     PROJECTS.map(project => (
-                                        <li>
+                                        <li data-reveal>
                                             <button
                                                 type="button"
                                                 class="project-card"
@@ -190,27 +189,27 @@ const cardLines = (project: Project) => [
                                         data-project-detail={project.slug}
                                         hidden={project !== firstProject}
                                     >
-                                        <h3 class="project-detail__name">{project.name}</h3>
-                                        <p class="project-detail__meta">
+                                        <h3 class="project-detail__name" data-reveal>{project.name}</h3>
+                                        <p class="project-detail__meta" data-reveal>
                                             {project.year} · {statusLabel(project)}
                                         </p>
-                                        <p class="project-detail__description">{project.description[locale]}</p>
+                                        <p class="project-detail__description" data-reveal>{project.description[locale]}</p>
 
-                                        <h4 class="project-detail__heading">{t.projects.whatIDid}</h4>
+                                        <h4 class="project-detail__heading" data-reveal>{t.projects.whatIDid}</h4>
                                         <ul class="project-detail__list">
                                             {project.highlights[locale].map(item => (
-                                                <li>{item}</li>
+                                                <li data-reveal>{item}</li>
                                             ))}
                                         </ul>
 
-                                        <ul class="project-detail__tags">
+                                        <ul class="project-detail__tags" data-reveal>
                                             {project.tags[locale].map(tag => (
                                                 <li>{tag}</li>
                                             ))}
                                         </ul>
 
                                         <p class="project-detail__hint">{t.projects.escHint}</p>
-                                        <div class="project-detail__actions">
+                                        <div class="project-detail__actions" data-reveal>
                                             {project.embeddable && (
                                                 <Button variant="primary" data-explore>
                                                     {t.projects.explore}
@@ -230,7 +229,7 @@ const cardLines = (project: Project) => [
                                                 {t.projects.visit}
                                             </Button>
                                         </div>
-                                        <a class="project-detail__case" href={projectPath(locale, project.slug)}>
+                                        <a class="project-detail__case" href={projectPath(locale, project.slug)} data-reveal>
                                             {t.projects.caseStudy}
                                         </a>
                                     </article>
@@ -242,7 +241,7 @@ const cardLines = (project: Project) => [
                     <ul class="projects__phone-list" aria-label={t.projects.list}>
                         {
                             PROJECTS.map(project => (
-                                <li>
+                                <li data-reveal>
                                     <a
                                         class="project-card project-card--link"
                                         href={projectPath(locale, project.slug)}
@@ -260,15 +259,15 @@ const cardLines = (project: Project) => [
                     </ul>
                 </section>
 
-                <!-- Experience (T10): the list on a solid panel on the right. The monitor in the scene shows the
+                <!-- Experience (T10): the list on the right, over the scene. The monitor in the scene shows the
                      active job; on the phone each row opens its own detail (an accordion). -->
                 <section id="experience" class="experience" aria-labelledby="experience-title">
                     <div class="experience__panel">
-                        <h2 id="experience-title" data-glitch class="experience__title">{t.experience.title}</h2>
+                        <h2 id="experience-title" data-glitch data-reveal class="experience__title">{t.experience.title}</h2>
                         <ul class="experience__list" aria-label={t.experience.title}>
                             {
                                 jobs.map((job, index) => (
-                                    <li class="experience__item">
+                                    <li class="experience__item" data-reveal>
                                         <button
                                             type="button"
                                             class="experience__row"
@@ -308,6 +307,7 @@ const cardLines = (project: Project) => [
                             }
                         </ul>
                         <a
+                            data-reveal
                             class="experience__cv"
                             href={`${import.meta.env.BASE_URL}assets/Juan-Aressi-CV.pdf`}
                             download
@@ -317,36 +317,29 @@ const cardLines = (project: Project) => [
                     </div>
                 </section>
 
-                <!-- About me (T11): the text on a solid panel on the left on the desktop; in the column on the phone.
+                <!-- About me (T11): the text on the left, over the scene, on the desktop; in the column on the phone.
                      Its line signature is gray at rest and orange while the section is in view (section-signature.ts). -->
                 <section id="about" class="about" aria-labelledby="about-title" data-section-signature>
                     <div class="about__panel">
-                        <h2 id="about-title" data-glitch class="about__title">{t.about.title}</h2>
-                        <LineSignature class="about__lines" items={ACCENT_LINES} />
-                        <p class="about__text" data-about-copy data-glitch>{t.about.text}</p>
-                        <ul class="about__stack" aria-label="Stack">
-                            {
-                                STACK.map(item => (
-                                    <li>{item}</li>
-                                ))
-                            }
-                        </ul>
+                        <h2 id="about-title" data-glitch data-reveal class="about__title">{t.about.title}</h2>
+                        <LineSignature class="about__lines" items={ACCENT_LINES} data-reveal />
+                        <p class="about__text" data-about-copy data-glitch data-reveal>{t.about.text}</p>
                     </div>
                 </section>
 
                 <!-- Contact (T11): the message to write, the links, and the credits. The line signature works as in About. -->
                 <section id="contact" class="contact" aria-labelledby="contact-title" data-section-signature>
                     <div class="contact__panel">
-                        <h2 id="contact-title" data-glitch class="contact__title">{t.contact.title}</h2>
-                        <LineSignature class="contact__lines" items={ACCENT_LINES} />
-                        <p class="contact__text">{t.contact.text}</p>
-                        <div class="contact__actions">
+                        <h2 id="contact-title" data-glitch data-reveal class="contact__title">{t.contact.title}</h2>
+                        <LineSignature class="contact__lines" items={ACCENT_LINES} data-reveal />
+                        <p class="contact__text" data-reveal>{t.contact.text}</p>
+                        <div class="contact__actions" data-reveal>
                             <Button href="mailto:Juan.Aressi@hotmail.com" variant="primary">{t.contact.email}</Button>
                             <Button href={LINKEDIN_URL} variant="secondary" target="_blank" rel="noopener noreferrer">
                                 {t.contact.linkedin}
                             </Button>
                         </div>
-                        <ul class="contact__links">
+                        <ul class="contact__links" data-reveal>
                             <li>
                                 <a class="contact__link" href={GITHUB_URL} target="_blank" rel="noopener noreferrer">
                                     {t.contact.github}
@@ -359,13 +352,13 @@ const cardLines = (project: Project) => [
                     </div>
 
                     <footer class="contact__footer">
-                        <p class="contact__credit">
+                        <p class="contact__credit" data-reveal>
                             {t.footer.rights} ·{' '}
                             <a href={COMPANY.url} target="_blank" rel="noopener noreferrer">
                                 {t.footer.cubrama} <span aria-hidden="true">↗</span>
                             </a>
                         </p>
-                        <a class="contact__how" href={howItsMadePath}>{t.footer.how}</a>
+                        <a class="contact__how" href={howItsMadePath} data-reveal>{t.footer.how}</a>
                     </footer>
                 </section>
             </div>

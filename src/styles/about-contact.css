@@ -1,6 +1,7 @@
 /*
- * About and Contact (T11). Desktop: About's text on a solid panel on the left, clear of the monitor; Contact's
- * panel on the right, low enough that the cube on the books stays uncovered (checked in tests/about-contact.spec.ts).
+ * About and Contact (T11). Desktop: About's text on the left, straight over the scene and clear of the monitor;
+ * Contact's panel on the right, low enough that the cube on the books stays uncovered (checked in
+ * tests/about-contact.spec.ts).
  * Contact's footer sits in the bottom right corner. Phone: both read in one column from the left edge.
  */
 
@@ -30,9 +31,6 @@
     flex-direction: column;
     gap: 18px;
     padding: 28px;
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-card);
-    background: var(--color-surface);
 }
 
 .about__panel {
@@ -42,6 +40,9 @@
 .contact__panel {
     width: clamp(18rem, 28vw, 24rem);
     margin-right: clamp(0rem, 2vw, 2rem);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
 }
 
 .about__title,
@@ -60,25 +61,6 @@
     font-size: 1.0625rem;
     line-height: 1.6;
     color: var(--color-text-2);
-}
-
-.about__stack {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-}
-
-.about__stack li {
-    padding: 4px 10px;
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-pill);
-    font-family: var(--font-mono);
-    font-size: 11px;
-    letter-spacing: 0.06em;
-    color: var(--color-meta);
 }
 
 .contact__actions {

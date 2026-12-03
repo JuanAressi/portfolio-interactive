@@ -34,6 +34,21 @@ const screenOf = (page: Page) =>
 test.describe('Work section at 1440×900', () => {
     test.use({ viewport: { width: 1440, height: 900 }, isMobile: false, contextOptions: { reducedMotion: 'reduce' } });
 
+    test('the detail ends above the cube on the desk, whichever the project', async ({ page }) => {
+        test.fixme(test.info().project.name === 'firefox', 'waits for the scene after several boots in one run, as in the Experience spec');
+        await open(page, './?debug=perf#projects');
+        const cube = await page.evaluate(() =>
+            (window as unknown as { __perf: { cubeInFrame(): { left: number; top: number } } }).__perf.cubeInFrame()
+        );
+        for (const slug of ['voryn', 'sofigior']) {
+            await page.locator(`button[data-project="${slug}"]`).click();
+            const bottom = await page
+                .locator(`[data-project-detail="${slug}"] > *`)
+                .evaluateAll(elements => Math.max(...elements.map(element => element.getBoundingClientRect().bottom)));
+            expect(bottom, `${slug}: bottom of the detail`).toBeLessThan(cube.top * 900);
+        }
+    });
+
     test('the nav has the five sections, and the hero button goes to Work', async ({ page }) => {
         await open(page, './');
         const nav = page.locator('#bottom-nav [data-nav]:not([data-nav="translate"])');

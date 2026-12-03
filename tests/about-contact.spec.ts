@@ -5,10 +5,10 @@ import { collectConsoleProblems, collectConsoleSignature } from './console-probl
 import { waitForSceneRendered } from './scene-ready.ts';
 
 // About and Contact (T11): the copy in both languages, the links, the redirect of the old #work hash, the
-// line signature that turns on in view, the console (only the signature), and the cube left uncovered.
+// line signature that turns on in view, the console (only the signature), no solid block behind About's
+// text, and the cube left uncovered.
 const ROUTES = { es: './', en: './en/' } as const;
 const LANGUAGES = Object.keys(ROUTES) as Array<keyof typeof ROUTES>;
-const STACK = ['LARAVEL', 'NEXT.JS', 'REACT', 'ASTRO', 'THREE.JS', 'TYPESCRIPT'];
 const HOW_PATH = { es: '/como-esta-hecho/', en: '/en/how-its-made/' } as const;
 
 // The DOM tests do not need the scene's pixels: draws are skipped as in hud-polish.spec.ts.
@@ -34,13 +34,13 @@ test.describe('About and Contact at 1440×900', () => {
     for (const language of LANGUAGES) {
         const t = dictionaries[language];
 
-        test(`${language}: About has its title, its text and the stack`, async ({ page }) => {
+        test(`${language}: About has its title and its text, with no technology chips`, async ({ page }) => {
             await skipWebGLDraws(page);
             await open(page, ROUTES[language]);
 
             await expect(page.locator('#about h2')).toHaveText(t.about.title);
             await expect(page.locator('#about [data-about-copy]')).toHaveText(t.about.text);
-            await expect(page.locator('#about .about__stack li')).toHaveText(STACK);
+            await expect(page.locator('#about li')).toHaveCount(0);
             await expect(page.locator('#about .about__lines')).toHaveCount(1);
         });
 
@@ -86,6 +86,17 @@ test.describe('About and Contact at 1440×900', () => {
             await expect(page.locator('#contact .line-signature')).not.toHaveClass(/is-active/);
         });
     }
+
+    test('no solid block behind the text of Work, Experience or About: it sits on the scene', async ({ page }) => {
+        await skipWebGLDraws(page);
+        await open(page, './');
+
+        for (const selector of ['.project-detail', '.projects__list .project-card.is-active', '.experience__panel', '.experience__row.is-active', '.about__panel']) {
+            const element = page.locator(selector).first();
+            await expect(element, selector).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+            await expect(element, selector).toHaveCSS('background-image', 'none');
+        }
+    });
 
     test('the old #work hash lands on Projects and the address shows #projects', async ({ page }) => {
         await skipWebGLDraws(page);
